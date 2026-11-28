@@ -89,6 +89,10 @@ _ALD = _piper("es_MX-ald-medium", 67196497, "c60cf7bc853eb01a875fba0756523fecf9d
 _DANIELA = _piper("es_AR-daniela-high", 115562134, "71cbf6b7f646ab74f3c51336151abef41e6c54467ac929ffdb19ed706a07dd7b")
 _SHARVARD = _piper("es_ES-sharvard-medium", 80318184,
                    "b30a7a83df0518f0ee1c7039506648cade99f1f9b498fc49ed2ced2e2536bb5a")
+_AMY = _piper("en_US-amy-medium", 67223746, "9a5d1fc497f85e8022b785bff5f8105203b1e33099ee6265203efc70b0cb0264")
+_RYAN = _piper("en_US-ryan-medium", 67213100, "c546af78b6395b4e7c4ce1ed899438b64426a362f5d4ec5fecd090ded9ad7505")
+_DII = _piper("pt_BR-dii-high", 67238016, "76bdf009bb29e69b12336de833d0d219ffa558f4281330eb141e4a0569c108a2")
+_FABER = _piper("pt_BR-faber-medium", 67183065, "7add3f923ad6bc25ca8a192805fd1a64d1b3893e4611c4a9719545a825039a83")
 _SUPERTONIC = Archive(f"{_RELEASES}/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2", 128774318,
                       "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427",
                       "sherpa-onnx-supertonic-3-tts-int8-2026-05-11", "tts")
@@ -136,9 +140,21 @@ VOICES: list[Voice] = [
     Voice("es_MX-ald-medium", "Ald (México)", "es-MX", "m", "vits", _ALD, _piper_files("es_MX-ald-medium")),
     *[_supertonic_2("m", n) for n in (4, 2, 1, 3, 5)],
     *[_supertonic("m", n) for n in range(1, 6)],
+    Voice("en_US-amy-medium", "Amy (inglés, Estados Unidos)", "en-US", "f", "vits", _AMY,
+          _piper_files("en_US-amy-medium")),
+    Voice("en_US-ryan-medium", "Ryan (inglés, Estados Unidos)", "en-US", "m", "vits", _RYAN,
+          _piper_files("en_US-ryan-medium")),
+    Voice("pt_BR-dii-high", "Dii (portugués, Brasil)", "pt-BR", "f", "vits", _DII, _piper_files("pt_BR-dii-high")),
+    Voice("pt_BR-faber-medium", "Faber (portugués, Brasil)", "pt-BR", "m", "vits", _FABER,
+          _piper_files("pt_BR-faber-medium")),
 ]
 
 DEFAULT_VOICES = ["es_MX-claude-high", "es_ES-sharvard-medium-m"]
+LANGUAGE_VOICES = {
+    "es": {"f": "es_MX-claude-high", "m": "es_ES-sharvard-medium-m"},
+    "en": {"f": "en_US-amy-medium", "m": "en_US-ryan-medium"},
+    "pt": {"f": "pt_BR-dii-high", "m": "pt_BR-faber-medium"},
+}
 GENDERS = ("f", "m")
 
 
@@ -164,4 +180,5 @@ def gender_of(wanted: str | None) -> str | None:
 
 
 def auto_voice(gender: str) -> Voice | None:
-    return next((v for v in installed_voices() if v.gender == gender), None)
+    found = [v for v in installed_voices() if v.gender == gender]
+    return next((v for v in found if v.language.startswith("es")), found[0] if found else None)

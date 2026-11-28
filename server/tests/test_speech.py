@@ -84,7 +84,7 @@ def test_catalog_defaults_are_one_female_and_one_male_spanish_voice():
     for gender, default in zip(catalog.GENDERS, catalog.DEFAULT_VOICES):
         assert next(v for v in catalog.VOICES if v.gender == gender).id == default
     for voice in catalog.VOICES:
-        assert voice.language.startswith("es") and voice.gender in catalog.GENDERS
+        assert voice.language[:2] in catalog.LANGUAGE_VOICES and voice.gender in catalog.GENDERS
         assert voice.archive.size > 0 and len(voice.archive.sha256) == 64
     speakers = {v.id: v.speaker for v in catalog.VOICES}
     assert (speakers["es_ES-sharvard-medium-m"], speakers["es_ES-sharvard-medium-f"]) == (0, 1)

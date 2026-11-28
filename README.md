@@ -236,6 +236,20 @@ trazabilidad, rentabilidad), un carácter, sentimientos hacia ti y despedidas, y
 su rol, quién es, su temperamento y su sensibilidad (vacíos, para escribirlos), y `"personas": {"trio": true,
 "start_mode": "trio"}` vuelve a mostrar a varios juntos con su debate. Las dos cosas hacen que conteste más tarde.
 
+## Cambiar la voz y el idioma
+
+Se lo pides hablando y cambia al instante, sin pasar por el modelo:
+
+- **Voz:** «habla como mujer», «háblame como una chica», «pon voz femenina», «habla como hombre», «usa una voz de
+  hombre». «Vuelve a tu voz normal» devuelve la de siempre.
+- **Idioma:** «habla en inglés» (o «speak English»), «habla en portugués» (o «fala português»), «habla en español».
+  Por defecto habla en español. Se puede pedir junto: «habla en inglés y como mujer».
+
+Las voces son locales: en inglés, Amy (mujer) y Ryan (hombre); en portugués de Brasil, Dii (mujer) y Faber (hombre);
+`setup.ps1` las instala (unos 270 MB). No cambia lo rápido que contesta: las instrucciones del modelo no cambian, solo
+se le pide el idioma en cada mensaje. La primera frase con una voz nueva tarda unos segundos más mientras se carga.
+Al cerrar jotahcron vuelve a la voz y el idioma de siempre.
+
 ## Interrumpir
 
 Mientras un personaje piensa o habla, **solo un «no» lo para**: un «no» claro y corto («no» o «no, no») dicho cerca

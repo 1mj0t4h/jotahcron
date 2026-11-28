@@ -48,7 +48,7 @@ def main() -> int:
     try:
         explicit = bool(args.voice or args.stt or args.samples or args.speaker)
         stt_ids = args.stt or ([] if explicit else [catalog.STT_MODELS[0].id])
-        voice_ids = args.voice or ([] if explicit else catalog.DEFAULT_VOICES)
+        voice_ids = args.voice or ([] if explicit else [*catalog.DEFAULT_VOICES, *(v for lang in catalog.LANGUAGE_VOICES.values() for v in lang.values() if v not in catalog.DEFAULT_VOICES)])
         items = [lookup(catalog.find_stt, i, "el modelo de STT") for i in stt_ids]
         items += [lookup(catalog.find_voice, i, "la voz") for i in voice_ids]
     except SetupError as exc:

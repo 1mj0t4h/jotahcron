@@ -176,13 +176,15 @@ def history_messages(history: list[Turn]) -> list[dict]:
 
 def build_messages(system: str, history: list[Turn], memories: list[str], now: datetime, *,
                    images: list[str] | None = None, blind: bool = False, documents: list[str] | None = None,
-                   clock: bool = True) -> list[dict]:
+                   clock: bool = True, reply_in: str | None = None) -> list[dict]:
     messages = history_messages(history)
     if not messages or messages[-1]["role"] != "user":
         raise ValueError("the history must end with the user turn being answered")
     block = context_block(memories, now, seeing=bool(images), blind=blind, documents=documents, clock=clock)
     if block:
         messages[-1]["content"] += "\n\n" + block
+    if reply_in:
+        messages[-1]["content"] += "\n\n" + reply_in
     if images:
         messages[-1]["images"] = list(images)
     return [{"role": "system", "content": system}, *messages]

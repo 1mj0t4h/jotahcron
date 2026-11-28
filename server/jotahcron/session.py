@@ -22,6 +22,7 @@ import numpy as np
 
 from . import personas as characters
 from . import prompts
+from . import speech_style
 from . import vision as seeing
 from .config import Config
 from .hub import Hub
@@ -314,6 +315,9 @@ class Session:
         self._looks: dict[str, asyncio.Future] = {}
         self._look_ids = itertools.count(1)
         self._last_filler: str | None = None
+        self.style_gender: str | None = None
+        self.style_language = "es"
+        self._styles: dict[tuple, Persona] = {}
         self._ram_ids = itertools.count(1)
         start_mode = str(cfg.get("personas.start_mode") or SOLO).strip().lower()
         self.layout = TRIO if start_mode == TRIO and self._trio_allowed() else SOLO
@@ -606,7 +610,7 @@ class Session:
             await asyncio.wait({previous})
         if draft.cancelled:
             return None
-        language = str(self.cfg.get("stt.language") or "auto")
+        language = self._stt_language()
         started = time.monotonic()
         draft.running = True
         try:
@@ -958,7 +962,7 @@ class Session:
             text, error = result
             early = {"draft_stt_ms": draft.stt_ms or 0, "draft_ready_ms": round((arrived - draft.done_at) * 1000)}
         else:
-            language = str(self.cfg.get("stt.language") or "auto")
+            language = self._stt_language()
             try:
                 transcript = await _in_thread(self._stt_lock, stt.transcribe, pcm, rate,
                                               None if language == "auto" else language)
@@ -1074,6 +1078,8 @@ class Session:
     async def _gates(self, turn: ActiveTurn) -> bool:
         if self._remembers() and await self._memory_gates(turn):
             return True
+        if await self._style_gate(turn):
+            return True
         if await self._mode_gate(turn):
             return True
         if await self._lots_gate(turn):
@@ -1183,7 +1189,7 @@ class Session:
         return True
 
     async def _lots_gate(self, turn: ActiveTurn) -> bool:
-        if self.verticals is None or self.verticals.active_id() == "normal":
+        if self.verticals is None or self.verticals.active_id() == "normal" or self.style_language != "es":
             return False
         line = self.verticals.lots_reply(turn.text)
         if not line:
@@ -1550,7 +1556,8 @@ class Session:
         self._histories[persona.id] = thread
         clock = self._personality() or bool(images) or prompts.asks_time(thread[-1].text if thread else "")
         return prompts.build_messages(self._system_prompt(persona), thread, memories, datetime.now(), images=images,
-                                      blind=blind, documents=documents, clock=clock)
+                                      blind=blind, documents=documents, clock=clock,
+                                      reply_in=speech_style.REPLY_IN.get(self.style_language))
 
     async def _generate(self, turn: ActiveTurn, messages: list[dict], *, role: str = "chat",
                         model: str | None = None, persona_id: str | None = None) -> None:
@@ -1626,7 +1633,7 @@ class Session:
         text = speakable(raw)
         if not text:
             return
-        if self.verticals is not None and self.verticals.active_id() != "normal":
+        if self.verticals is not None and self.verticals.active_id() != "normal" and self.style_language == "es":
             before = next((c.text for c in reversed(turn.chunks) if not c.reaction), "")
             text = decimal_comma(text, before)
             if not open_end and logged:
@@ -1697,6 +1704,8 @@ class Session:
     def _persona_fillers(self, persona: Persona) -> list[str]:
         out: list[str] = []
         for text in self._fillers():
+            if self.style_language != "es" and text not in (REACTION_HUM, REACTION_OKEY):
+                continue
             if text == REACTION_HUM and self._reaction_key(persona, text) in self._no_hum:
                 text = REACTION_OKEY
             if text not in out:
@@ -1733,7 +1742,7 @@ class Session:
                 return
             if tts is not self._reactions_tts:
                 self._reactions, self._reactions_tts, self._no_hum = {}, tts, set()
-            cast = sorted(self.personas, key=lambda p: p.id != self.personas.active_id)
+            cast = [self._styled(p) for p in sorted(self.personas, key=lambda p: p.id != self.personas.active_id)]
             wanted = {self._reaction_key(p, f): p for p in cast for f in self._persona_fillers(p)}
             for key in [k for k in self._reactions if k not in wanted]:
                 del self._reactions[key]
@@ -1802,7 +1811,7 @@ class Session:
         stt, found = self.stt, kit.wav_pcm(audio)
         if stt is None or found is None:
             return ""
-        language = str(self.cfg.get("stt.language") or "auto")
+        language = self._stt_language()
         try:
             transcript = await _in_thread(self._stt_lock, stt.transcribe, found[0], found[1],
                                           None if language == "auto" else language)
@@ -2096,7 +2105,66 @@ class Session:
         self._histories[self.personas.active_id] = turns
 
     def _persona(self, persona_id: str | None) -> Persona:
-        return self.personas.get(persona_id) or self.personas.active
+        return self._styled(self.personas.get(persona_id) or self.personas.active)
+
+    def _stt_language(self) -> str:
+        if self.style_language != "es":
+            return self.style_language
+        return str(self.cfg.get("stt.language") or "auto")
+
+    @staticmethod
+    def _voice_gender(persona: Persona) -> str:
+        voice = str(persona.voice or "")
+        if voice.startswith("auto:"):
+            return "f" if voice.endswith("f") else "m"
+        try:
+            from .speech import catalog
+            found = catalog.find_voice(voice)
+        except Exception:
+            found = None
+        if found is not None:
+            return found.gender
+        return persona.gender if persona.gender in ("f", "m") else "m"
+
+    def _styled(self, persona: Persona) -> Persona:
+        if self.style_gender is None and self.style_language == "es":
+            return persona
+        key = (persona, self.style_gender, self.style_language)
+        if key not in self._styles:
+            gender = self.style_gender or self._voice_gender(persona)
+            voice = self._style_voice(self.style_language, gender)
+            pitch = 0.0 if self.style_gender is not None else persona.pitch
+            self._styles[key] = persona.with_voice(voice, pitch) if voice else persona
+        return self._styles[key]
+
+    @staticmethod
+    def _style_voice(language: str, gender: str) -> str | None:
+        try:
+            from .speech import catalog
+        except Exception:
+            return None
+        voice_id = catalog.LANGUAGE_VOICES.get(language, {}).get(gender)
+        voice = catalog.find_voice(voice_id) if voice_id else None
+        return voice.id if voice is not None and voice.installed() else None
+
+    async def _style_gate(self, turn: ActiveTurn) -> bool:
+        request = speech_style.parse(turn.text)
+        if request is None:
+            return False
+        turn.text_handled = True
+        language = request.language or self.style_language
+        gender = request.gender if request.gender is not None else (None if request.reset_voice else self.style_gender)
+        wanted = gender or self._voice_gender(self.personas.get(turn.persona_id) or self.personas.active)
+        if (gender is not None or language != "es") and self._style_voice(language, wanted) is None:
+            await self._speak_lines(turn, speech_style.missing(self.style_language), logged=False)
+            return True
+        self.style_language, self.style_gender = language, gender
+        self._styles.clear()
+        turn.metrics["style"] = {"language": language, "gender": gender}
+        log.info("voice style: language %s, voice %s", language, gender or "own")
+        await self._speak_lines(turn, speech_style.confirmation(request, language), logged=False)
+        self.schedule_reactions()
+        return True
 
     def _profile(self) -> list[str]:
         if not self._remembers():
