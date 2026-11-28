@@ -38,6 +38,7 @@ class Definition:
     own: PurePosixPath | None
     module: ModuleType | None
     raw: dict = field(repr=False, default_factory=dict)
+    more: list[Path] = field(default_factory=list)
 
     def mode(self) -> dict:
         return {"id": self.id, "name": self.name, "summary": self.summary}
@@ -143,9 +144,19 @@ def load_definition(folder: Path) -> Definition:
         if rel.is_absolute() or ".." in rel.parts or ":" in str(files["own"]):
             raise ValueError("data.own tiene que ser una ruta dentro de la carpeta de documentos")
         own = rel
+    more = []
+    extra = files.get("more") if isinstance(files, dict) else None
+    if extra is not None:
+        if not isinstance(extra, list):
+            raise ValueError("data.more tiene que ser una lista de archivos")
+        for item in extra:
+            path = _inside(folder, str(item or ""))
+            if path is None or not path.is_file():
+                raise ValueError(f"falta el archivo {item!r} de data.more")
+            more.append(path)
     return Definition(id=vertical_id, name=name.strip(), summary=summary.strip(), host=str(raw.get("host") or "jota"),
                       tracks=tracks, scenes=scenes, folder=folder, example=example, own=own,
-                      module=_module(vertical_id), raw=raw)
+                      module=_module(vertical_id), raw=raw, more=more)
 
 
 def load_definitions(folder: Path) -> dict[str, Definition]:
@@ -159,7 +170,8 @@ def load_definitions(folder: Path) -> dict[str, Definition]:
             continue
         try:
             definition = load_definition(entry)
-            _build(definition, _read_json(definition.example), date.today())
+            for path in (definition.example, *definition.more):
+                _build(definition, _read_json(path), date.today())
         except Exception as exc:
             log.warning("vertical %s skipped: %s", entry.name, exc)
             continue
@@ -194,7 +206,20 @@ class _Computed:
     own: bool = False
     blocks: dict[str, str | None] = field(default_factory=dict)
     marks: dict[tuple[str, str], list[re.Pattern]] = field(default_factory=dict)
+    lots: list[dict] = field(default_factory=list)
+    focus: int | None = None
 
+
+_ALL_LOTS = re.compile(r" (?:mis|tus|los|todos (?:mis |los )?|que|cuales|cuantos|ver|muestrame|mostrame) "
+                       r"(?:lotes|campos) ")
+_ONE_LOT = re.compile(r" (?:lote|campo) ")
+_EVERYTHING = re.compile(r" (?:todo|resumen|resumi\w*|resume\w*) ")
+_LISTING_WORDS = frozenset("muestrame mostrame muestra mostra dibujame dibuja ver quiero mis tus los las lotes campos que "
+                           "cuales cuantos tengo tenemos todos son hay dime decime me a de sobre hablame y por favor "
+                           "jota hola oye cuales".split())
+_NOT_A_LOT = frozenset("a gran puerto hasta hacia desde ciudad".split())
+_PICK_WORDS = frozenset("el la los de del lote campo en por favor y ese este quiero ver muestrame mostrame pasame "
+                        "hablame habla sobre a ok bueno dale si".split())
 
 EXAMPLE_TAIL = "Es un dato de ejemplo."
 ESTIMATE_TAIL = "Es una fecha estimada."
@@ -235,6 +260,7 @@ class VerticalState:
         self.definitions = load_definitions(self.folder)
         self._computed: _Computed | None = None
         self._sent: str | None = None
+        self._focus: str | None = None
         log.info("verticals in %s: %s", self.folder, ", ".join(self.definitions) or "none")
 
 
@@ -276,7 +302,8 @@ class VerticalState:
             return None
         own = self._own_path(definition)
         today = self.today()
-        key = (definition.id, _signature(definition.example), own, _signature(own), today)
+        key = (definition.id, _signature(definition.example), own, _signature(own), today,
+               tuple(_signature(path) for path in definition.more), self._focus)
         if self._computed is not None and self._computed.key == key:
             return self._computed
         problem = None
@@ -314,8 +341,94 @@ class VerticalState:
             name = source.get("nombre") if isinstance(source, dict) else None
             meanwhile = "los datos de ejemplo" if example else f"el lote de {name}" if name else "el lote del modo"
             problem = f"{refused} Mientras tanto, uso {meanwhile}."
-        self._computed = _Computed(key=key, data=data, example=example, problem=problem, own=own_used)
+        lots = [data]
+        for path in definition.more:
+            try:
+                lots.append(_build(definition, _read_json(path), today))
+            except Exception as exc:
+                log.warning("lot %s of %s unusable: %s", path.name, definition.id, exc)
+        named = getattr(definition.module, "lot_name", None)
+        focus = None
+        if callable(named) and self._focus is not None:
+            focus = next((i for i, lot in enumerate(lots) if isinstance(lot, dict) and lot.get("lote")
+                          and fold(named(lot)) == self._focus), None)
+        if focus is not None:
+            data = lots[focus]
+            example = bool(data.get("ejemplo"))
+        self._computed = _Computed(key=key, data=data, example=example, problem=problem, own=own_used, lots=lots,
+                                   focus=focus)
         return self._computed
+
+    def _lot_tools(self) -> tuple[Definition, _Computed, ModuleType] | None:
+        definition, computed = self.current(), self._compute()
+        module = definition.module if definition is not None else None
+        if (definition is None or computed is None or module is None or len(computed.lots) < 2
+                or not callable(getattr(module, "lot_keys", None))):
+            return None
+        return definition, computed, module
+
+    def _named_lots(self, text: str, computed: _Computed, module: ModuleType) -> list[int]:
+        tokens = words(text)
+        joined = " " + " ".join(tokens) + " "
+        found = []
+        for index, lot in enumerate(computed.lots):
+            for key in module.lot_keys(lot):
+                parts = words(key)
+                if not parts:
+                    continue
+                if len(parts) > 1:
+                    hit = f" {' '.join(parts)} " in joined
+                else:
+                    hit = any(t == parts[0] and (i == 0 or tokens[i - 1] not in _NOT_A_LOT)
+                              for i, t in enumerate(tokens))
+                if hit:
+                    found.append(index)
+                    break
+        return found
+
+    def notice(self, text: str) -> bool:
+        tools = self._lot_tools()
+        if tools is None:
+            return False
+        _, computed, module = tools
+        named = self._named_lots(text, computed, module)
+        if len(named) != 1:
+            return False
+        wanted = fold(module.lot_name(computed.lots[named[0]]))
+        if wanted == self._focus:
+            return False
+        self._focus = wanted
+        log.info("lot in focus: %s", wanted)
+        return True
+
+    def focus(self) -> str | None:
+        return self._focus
+
+    def lots_reply(self, text: str) -> str | None:
+        tools = self._lot_tools()
+        if tools is None:
+            return None
+        _, computed, module = tools
+        tokens = words(text)
+        if not tokens:
+            return None
+        joined = " " + " ".join(tokens) + " "
+        named = self._named_lots(text, computed, module)
+        lots = computed.lots
+        if not named and _ALL_LOTS.search(joined) and set(tokens) <= _LISTING_WORDS:
+            return module.overview(lots)
+        if _EVERYTHING.search(joined) and (named or _ONE_LOT.search(joined)):
+            if len(named) == 1:
+                return module.summary(lots[named[0]])
+            if not named and computed.focus is not None:
+                return module.summary(lots[computed.focus])
+            return module.which(lots)
+        if len(named) == 1 and len(tokens) <= 6:
+            keys = {w for key in module.lot_keys(lots[named[0]]) for w in words(key)}
+            rest = [t for t in tokens if t not in keys and t not in _PICK_WORDS]
+            if not rest:
+                return module.intro(lots[named[0]])
+        return None
 
     def problem(self) -> str | None:
         problems = []
@@ -331,9 +444,15 @@ class VerticalState:
         definition, computed = self.current(), self._compute()
         current = None
         if definition is not None and computed is not None:
+            data = computed.data
+            named = getattr(definition.module, "lot_name", None)
+            if len(computed.lots) > 1 and callable(named) and isinstance(data, dict):
+                data = {**data, "lotes": [{"nombre": named(lot), "data": lot} for lot in computed.lots
+                                          if isinstance(lot, dict) and lot.get("lote")],
+                        "foco": named(computed.lots[computed.focus]) if computed.focus is not None else None}
             current = {**definition.mode(), "host": definition.host, "tracks": definition.tracks,
                        "scenes": definition.scenes, "example": computed.example, "own": computed.own,
-                       "data": computed.data}
+                       "data": data}
         return {"active": self.active_id(), "modes": self.modes(), "current": current, "problem": self.problem()}
 
     def message(self) -> dict:
@@ -440,6 +559,17 @@ class VerticalState:
             lines = [f"Modo {definition.name}, track {track}: {about}."]
         else:
             lines = [f"Modo {definition.name}: presentas el lote."]
+        several = len(computed.lots) > 1 and callable(getattr(module, "lot_name", None))
+        if several:
+            names = [module.lot_name(lot) for lot in computed.lots]
+            listed = ", ".join(names[:-1]) + " y " + names[-1]
+            lines[0] = lines[0].replace("presentas el lote.", f"presentas los lotes de la persona: {listed}.")
+            if computed.focus is None:
+                lines.append(f"Todavía no eligió lote: si pregunta por «mi lote» o «el lote» sin decir cuál, "
+                             f"pregúntale cuál ({listed.replace(' y ', ' o ')}). Lo de abajo es de {names[0]}.")
+            else:
+                lines.append(f"Lote elegido: {names[computed.focus]}. Lo de abajo es de ese lote; si pregunta por otro, "
+                             "que lo nombre.")
         unassigned = [key for key, spec in definition.tracks.items() if not spec.get("persona")]
         try:
             ficha = list(facts(computed.data, track)) if facts is not None and computed.data else []
@@ -460,6 +590,11 @@ class VerticalState:
                      f"{covers.get(key) or focus.get(key) or str(spec.get('title') or '').lower()}"
                      for key, spec in others]
             lines.append("Otros temas: " + "; ".join(parts) + ".")
+        if several and callable(getattr(module, "compare", None)):
+            try:
+                lines.append(module.compare(computed.lots))
+            except Exception:
+                log.exception("could not compare the lots of %s", definition.id)
         rule = ("Del campo di solo estos datos, con sus cifras en números, tal cual; si es de otro tema, di quién lo ve; "
                 "si falta un dato, di que no lo tienes.")
         source = computed.data.get("fuente") if isinstance(computed.data, dict) else None

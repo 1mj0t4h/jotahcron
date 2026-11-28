@@ -11,7 +11,75 @@ GRID = 12
 STORE_MONTHS = 3
 _MONTHS = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
            "noviembre", "diciembre")
+N_PER_TON = {"maiz": 22, "trigo": 30, "cebada": 26, "girasol": 40, "sorgo": 25, "avena": 28}
+P_PER_TON = {"maiz": 2.7, "trigo": 3.5, "cebada": 3.3, "girasol": 5.0, "sorgo": 2.8, "soja": 5.4, "avena": 3.2}
+FIXES_N = ("soja", "arveja", "garbanzo", "lenteja", "vicia", "alfalfa", "trebol", "poroto", "mani")
+GRASSES = ("maiz", "trigo", "cebada", "sorgo", "avena", "centeno", "pastura")
 _MONTH_YEAR = re.compile(r"^\s*([a-záéíóú]+)\s+(?:de\s+)?(\d{4})\s*$", re.I)
+
+
+def plain(text: Any) -> str:
+    folded = unicodedata.normalize("NFKD", str(text or "").lower())
+    return "".join(ch for ch in folded if not unicodedata.combining(ch)).strip()
+
+
+def crop_key(name: Any) -> str:
+    text = plain(name)
+    return next((key for key in (*N_PER_TON, *FIXES_N, "soja") if text.startswith(key)), text.split(" ")[0])
+
+
+def fertilization(fert: dict, lote: dict, today: date) -> dict:
+    plan = [item for item in fert.get("plan") or [] if isinstance(item, dict)]
+    soil = fert.get("analisis") if isinstance(fert.get("analisis"), dict) else {}
+
+    def nutrient(key: str, items: list[dict]) -> float:
+        return sum(float(i.get("kg_ha") or 0) * float(i.get(key) or 0) / 100 for i in items)
+
+    done = [i for i in plan if i.get("hecho")]
+    ahead = [i for i in plan if not i.get("hecho") and date.fromisoformat(i["fecha"]) >= today]
+    missing = [i for i in plan if not i.get("hecho") and date.fromisoformat(i["fecha"]) < today]
+    crop = crop_key(lote.get("cultivo"))
+    rinde = float(lote.get("rinde_esperado_t_ha") or 0)
+    fixes = crop in FIXES_N
+    need_n = None if fixes or crop not in N_PER_TON else rinde * N_PER_TON[crop]
+    soil_n = soil.get("nitratos_kg_ha")
+    plan_n = nutrient("n_pct", plan)
+    gap_n = None
+    if need_n is not None:
+        gap_n = need_n - plan_n - (float(soil_n) if isinstance(soil_n, (int, float)) else 0)
+    removed_p = rinde * P_PER_TON.get(crop, 3.0)
+    plan_p = nutrient("p_pct", plan)
+    phosphorus = soil.get("fosforo_ppm")
+    p_level = None
+    if isinstance(phosphorus, (int, float)) and not isinstance(phosphorus, bool):
+        p_level = "bajo" if phosphorus < 15 else "medio" if phosphorus < 20 else "bueno"
+    return {
+        "cultivo_fija_nitrogeno": fixes,
+        "nitrogeno_necesario_kg_ha": r(need_n) if need_n is not None else None,
+        "nitrogeno_del_suelo_kg_ha": soil_n,
+        "nitrogeno_del_plan_kg_ha": r(plan_n),
+        "nitrogeno_aplicado_kg_ha": r(nutrient("n_pct", done)),
+        "nitrogeno_faltante_kg_ha": r(max(0.0, gap_n)) if gap_n is not None else None,
+        "urea_extra_kg_ha": r(max(0.0, gap_n) / 0.46) if gap_n is not None and gap_n > 0 else 0,
+        "fosforo_del_plan_kg_ha": r(plan_p, 1),
+        "fosforo_que_se_lleva_kg_ha": r(removed_p, 1),
+        "reposicion_fosforo_pct": r(100 * plan_p / removed_p) if removed_p else None,
+        "nivel_fosforo": p_level,
+        "azufre_del_plan_kg_ha": r(nutrient("s_pct", plan), 1),
+        "hechas": len(done), "pendientes": len(ahead), "sin_registro": len(missing),
+        "proxima": min(ahead, key=lambda i: i["fecha"]) if ahead else None,
+    }
+
+
+def rotation(campaigns: list) -> dict | None:
+    crops = [c for c in campaigns if isinstance(c, dict) and c.get("cultivo")]
+    if len(crops) < 2:
+        return None
+    keys = [crop_key(c["cultivo"]) for c in crops]
+    grasses = sum(1 for c in crops if any(plain(c["cultivo"]).count(g) for g in GRASSES))
+    repeated = len(keys) > 1 and keys[-1] == keys[-2]
+    return {"campanas": len(crops), "gramineas": grasses, "repite": repeated,
+            "pct_gramineas": r(100 * grasses / len(crops))}
 
 
 def r(value: float, digits: int = 0) -> float | int:
@@ -199,6 +267,12 @@ def build(source: dict, today: date) -> dict:
         "compra_conjunta": {"ahorro_us_ha": r(saved, 1), "ahorro_total_us": r(saved * ha)},
     }
 
+    if isinstance(data.get("fertilizacion"), dict):
+        data["fertilizacion"]["calculos"] = fertilization(data["fertilizacion"], lote, today)
+    use = data.get("uso_del_suelo")
+    if isinstance(use, dict):
+        use["rotacion"] = rotation(use.get("campanas") or [])
+
     steps = data["trazabilidad"]["pasos"]
     done = [s for s in steps if s.get("hecho")]
     data["trazabilidad"]["calculos"] = {
@@ -329,6 +403,10 @@ def validate(source: Any) -> None:
     lote = _block(source, "lote")
     for key in ("nombre", "lugar", "cultivo"):
         _text(lote, key, "lote")
+    if "apodos" in lote:
+        names = _list(lote, "apodos", "lote", least=1, most=12)
+        if any(not isinstance(n, str) or not n.strip() for n in names):
+            raise Invalid("«lote.apodos» tiene que ser una lista de nombres, como [\"rosario\", \"zavalla\"]")
     _num(lote, "latitud", "lote", -90, 90)
     _num(lote, "longitud", "lote", -180, 180)
     ha = _num(lote, "hectareas", "lote", 0.5, 100000)
@@ -459,6 +537,29 @@ def validate(source: Any) -> None:
             raise Invalid(f"el rubro «{item}» de «finanzas.compra_conjunta.rubros» no está en «finanzas.costos_us_ha»")
     if price - port_freight - price * commission / 100 <= 0:
         raise Invalid("el precio no alcanza a pagar el flete al puerto y la comercialización")
+
+    if "fertilizacion" in source:
+        fert = _block(source, "fertilizacion")
+        if "analisis" in fert:
+            soil = _block(fert, "analisis", "fertilizacion")
+            _date(soil.get("fecha"), _at("fertilizacion.analisis.fecha"))
+            for key, high in (("fosforo_ppm", 300), ("materia_organica_pct", 30), ("nitratos_kg_ha", 1000),
+                              ("azufre_ppm", 300)):
+                if key in soil:
+                    _num(soil, key, "fertilizacion.analisis", 0, high)
+        for i, item in enumerate(_list(fert, "plan", "fertilizacion", most=30)):
+            where = f"fertilizacion.plan[{i + 1}]"
+            if not isinstance(item, dict):
+                raise Invalid(f"{_at(where)} tiene que ser un bloque")
+            _text(item, "producto", where)
+            _text(item, "momento", where)
+            _date(item.get("fecha"), _at(f"{where}.fecha"))
+            _num(item, "kg_ha", where, 0, 5000)
+            for key in ("n_pct", "p_pct", "s_pct"):
+                if key in item:
+                    _num(item, key, where, 0, 100)
+            if not isinstance(item.get("hecho"), bool):
+                raise Invalid(f"{_at(where + '.hecho')} tiene que ser true o false")
 
     traza = _block(source, "trazabilidad")
     for i, step in enumerate(_list(traza, "pasos", "trazabilidad", least=1, most=30)):

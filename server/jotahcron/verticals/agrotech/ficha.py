@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import unicodedata
 from datetime import date
 from typing import Any
 
@@ -12,6 +13,7 @@ HOST_FOCUS = "tu lote, el clima, la logística y las finanzas"
 COVERS = {"A": "fletes, acopio, silobolsas y puerto", "B": "margen, precios, vender o guardar, seguro y crédito",
           "C": "el cultivo, la floración, el clima y la trazabilidad"}
 YIELD, TASKS, ZONES, FORECAST = "lote.rinde_esperado_t_ha", "campana.tareas", "monitoreo.zonas", "clima.pronostico"
+FERTILIZATION = "fertilizacion"
 
 
 def num(value: Any) -> str:
@@ -219,6 +221,75 @@ class Ficha:
         out = f"Uso del suelo: {use['clase']} {years}, según {str(use.get('fuente') or 'el satélite').split()[0]}"
         if len(use.get("campanas") or []) < 2:
             out += "; la rotación no está registrada"
+        return out + "."
+
+    def rotation(self) -> str | None:
+        use = self.d.get("uso_del_suelo")
+        rot = use.get("rotacion") if isinstance(use, dict) else None
+        if not rot:
+            return None
+        seasons = "; ".join(f"{c['campana']} {c['cultivo']}" for c in use["campanas"] if c.get("cultivo"))
+        out = f"Rotación: {seasons}; gramíneas en {num(rot['gramineas'])} de {num(rot['campanas'])} campañas"
+        out += ", repite cultivo, conviene rotar" if rot["repite"] else ", sin repetir cultivo"
+        return out + "."
+
+    def soil_test(self) -> str | None:
+        fert = self.d.get("fertilizacion")
+        soil = fert.get("analisis") if isinstance(fert, dict) else None
+        if not isinstance(soil, dict):
+            return None
+        calc = fert.get("calculos") or {}
+        parts = []
+        if soil.get("fosforo_ppm") is not None:
+            level = f", {calc['nivel_fosforo']}" if calc.get("nivel_fosforo") else ""
+            parts.append(f"fósforo {num(soil['fosforo_ppm'])} partes por millón{level}")
+        if soil.get("materia_organica_pct") is not None:
+            parts.append(f"materia orgánica {num(soil['materia_organica_pct'])} por ciento")
+        if soil.get("nitratos_kg_ha") is not None:
+            parts.append(f"nitrógeno de nitratos {num(soil['nitratos_kg_ha'])} kilos por hectárea")
+        if soil.get("azufre_ppm") is not None:
+            parts.append(f"azufre {num(soil['azufre_ppm'])} partes por millón")
+        if not parts:
+            return None
+        lead = "Análisis de suelo de ejemplo" if self.mixed and self.example(FERTILIZATION) else "Análisis de suelo"
+        return f"{lead} del {day(soil['fecha'], self.today)}: " + "; ".join(parts) + "."
+
+    def fertilizer_plan(self) -> str | None:
+        fert = self.d.get("fertilizacion")
+        plan = [i for i in (fert.get("plan") or []) if i.get("kg_ha")] if isinstance(fert, dict) else []
+        if not plan:
+            return None
+        items = []
+        for item in plan:
+            when = date.fromisoformat(item["fecha"])
+            state = ("hecho" if item.get("hecho") else f"pendiente para el {day(item['fecha'], self.today)}"
+                     if when >= self.today else "sin registro")
+            items.append(f"{item['producto']}, {num(item['kg_ha'])} kilos por hectárea {item['momento']}, {state}")
+        lead = "Fertilización de ejemplo" if self.mixed and self.example(FERTILIZATION) else "Fertilización"
+        return f"{lead}: " + "; ".join(items) + "."
+
+    def nutrients(self) -> str | None:
+        fert = self.d.get("fertilizacion")
+        calc = fert.get("calculos") if isinstance(fert, dict) else None
+        if not calc:
+            return None
+        crop = self.d["lote"]["cultivo"]
+        if calc["cultivo_fija_nitrogeno"]:
+            out = f"Nitrógeno: la {crop} lo fija con el inoculante, no hace falta urea"
+        elif calc["nitrogeno_necesario_kg_ha"] is not None:
+            out = (f"Nitrógeno: el {crop} necesita unos {num(calc['nitrogeno_necesario_kg_ha'])} kilos por hectárea "
+                   f"para {_tons(self.d['lote']['rinde_esperado_t_ha'])}; el suelo aporta "
+                   f"{num(calc['nitrogeno_del_suelo_kg_ha'] or 0)} y el plan {num(calc['nitrogeno_del_plan_kg_ha'])}")
+            gap = calc["nitrogeno_faltante_kg_ha"]
+            out += (f"; faltan unos {num(gap)}, unos {num(calc['urea_extra_kg_ha'])} kilos más de urea" if gap
+                    else "; alcanza")
+        else:
+            out = "Nitrógeno: sin dato de lo que necesita este cultivo"
+        if calc.get("reposicion_fosforo_pct") is not None:
+            out += (f". Fósforo: el plan repone el {num(calc['reposicion_fosforo_pct'])} por ciento de lo que se lleva "
+                    "la cosecha")
+        if calc.get("azufre_del_plan_kg_ha"):
+            out += f"; azufre, {num(calc['azufre_del_plan_kg_ha'])} kilos por hectárea"
         return out + "."
 
     def town(self) -> str | None:
@@ -447,6 +518,10 @@ def _general(f: Ficha) -> list[str | None]:
             f.land_use(), f.town(), f.forest(), f.said_zones(), f.said_forecast(frost=True), f.said_task()]
 
 
+def _agronomy(f: Ficha) -> list[str | None]:
+    return [f.rotation(), f.soil_test(), f.fertilizer_plan(), f.nutrients()]
+
+
 def _host(f: Ficha) -> list[str | None]:
     if not f.mixed:
         return [f.lot(), f.harvest(tons=True), f.vigour(short=True), f.weather(), f.margin()]
@@ -463,7 +538,7 @@ def lines_for(data: dict, track: str | None) -> list[str]:
         out = [f.price(), f.margin(), f.break_even(), f.scenarios(), f.keep_or_sell(), f.insurance(), f.credit(),
                f.joint(), f.sold()]
     else:
-        out = _general(f) if track == "C" else _host(f)
+        out = (_general(f) + _agronomy(f)) if track == "C" else _host(f)
     return [line for line in out if line]
 
 
@@ -514,3 +589,130 @@ def estimate_marks(data: dict, track: str | None) -> list[str]:
             marks += [day(stage["fecha"], f.today), _days(days)]
     real = " ".join(line for line in lines_for(data, track) if not line.startswith("Estimado:")).lower()
     return [m.lower() for m in dict.fromkeys(marks) if m.lower() not in real]
+
+
+def _fold(text: Any) -> str:
+    folded = unicodedata.normalize("NFKD", str(text or "").lower())
+    return "".join(ch for ch in folded if not unicodedata.combining(ch)).strip()
+
+
+def lot_name(data: dict) -> str:
+    lote = data.get("lote") or {}
+    names = lote.get("apodos") or []
+    if names:
+        name = str(names[0]).strip()
+        return name[0].upper() + name[1:]
+    return str(lote.get("lugar") or lote.get("nombre") or "el lote").split(",")[0].strip()
+
+
+def lot_keys(data: dict) -> list[str]:
+    lote = data.get("lote") or {}
+    keys = [_fold(n) for n in lote.get("apodos") or [] if str(n).strip()]
+    place = str(lote.get("lugar") or "").split(",")[0]
+    for extra in (place, lote.get("nombre")):
+        if extra and _fold(extra) not in keys:
+            keys.append(_fold(extra))
+    return [k for k in keys if k]
+
+
+def _said_list(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " y " + items[-1]
+
+
+def _brief(data: dict) -> str:
+    lote = data["lote"]
+    return f"{lot_name(data)}, {_ha(lote['hectareas'])} de {lote['cultivo']}"
+
+
+def overview(lots: list[dict]) -> str:
+    numbers = {2: "dos", 3: "tres", 4: "cuatro", 5: "cinco", 6: "seis"}
+    count = numbers.get(len(lots), num(len(lots)))
+    parts = [_brief(d) for d in lots]
+    listed = "; ".join(parts[:-1]) + "; y " + parts[-1] if len(parts) > 1 else parts[0]
+    return f"Tienes {count} lotes: {listed}. ¿Cuál?"
+
+
+def which(lots: list[dict]) -> str:
+    names = [lot_name(d) for d in lots]
+    said = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " o " + names[-1]
+    return f"¿De cuál lote? {said}."
+
+
+def intro(data: dict) -> str:
+    lote, calc = data["lote"], data["campana"]["calculos"]
+    out = f"{lot_name(data)}: {lote['nombre']}, {_ha(lote['hectareas'])} de {lote['cultivo']} en {lote['lugar']}"
+    if calc["etapa_actual"] and calc["dias_a_cosecha"] > 0:
+        out += f", en {calc['etapa_actual']}"
+    return out + ". ¿Qué quieres saber?"
+
+
+def compare(lots: list[dict]) -> str:
+    parts = []
+    for d in lots:
+        f = Ficha(d)
+        harvest = f._stage("cosecha")
+        fin = d["finanzas"]["calculos"]
+        parts.append(f"{lot_name(d)}, {d['lote']['cultivo']}, {_ha(d['lote']['hectareas'])}, margen "
+                     f"{f.m(fin['margen_us_ha'])} por hectárea ({num(fin['margen_total_us'])} en total), cosecha el "
+                     f"{day(harvest['fecha'], f.today)}, trazabilidad {num(d['trazabilidad']['calculos']['hechos'])} de "
+                     f"{num(d['trazabilidad']['calculos']['total'])} pasos")
+    best = max(lots, key=lambda d: d["finanzas"]["calculos"]["margen_us_ha"])
+    return ("Tus lotes: " + "; ".join(parts) + f". El de mayor margen por hectárea es {lot_name(best)}; "
+            "los márgenes son de ejemplo.")
+
+
+def summary(data: dict) -> str:
+    f = Ficha(data)
+    lote, camp = data["lote"], data["campana"]["calculos"]
+    fin, log, mon, c = data["finanzas"]["calculos"], data["logistica"], data["monitoreo"], data["clima"]
+    out = [f"El lote de {lot_name(data)}, {lote['nombre']}, en {lote['lugar']}: {_ha(lote['hectareas'])} de "
+           f"{lote['cultivo']}" + (f", en {camp['etapa_actual']}" if camp["etapa_actual"] and camp["dias_a_cosecha"] > 0
+                                   else "") + "."]
+    harvest = f._stage("cosecha")
+    if camp["dias_a_cosecha"] > 0:
+        out.append(f"La cosecha {'se estima para' if harvest.get('estimada') else 'es'} el "
+                   f"{day(harvest['fecha'], f.today)}, en {_days(camp['dias_a_cosecha'])}, con "
+                   f"{_tons(lote['calculos']['toneladas'])} esperadas.")
+    zones = {z["nombre"]: z for z in mon["zonas"]}
+    if mon["calculos"]["ndvi_actual"] is not None:
+        trend = mon["calculos"]["cambio_ndvi"] or 0
+        good = zones.get("alto")
+        out.append(f"El cultivo tiene índice verde {num(mon['calculos']['ndvi_actual'])}, "
+                   f"{'en subida' if trend > 0 else 'en baja' if trend < 0 else 'estable'}"
+                   + (f"; vigor bueno en el {num(good['pct'])} por ciento" if good else "")
+                   + (f", y hay que revisar {mon['zona_baja']}" if mon["calculos"]["hectareas_a_revisar"] else "")
+                   + ".")
+    out.append(f"Llovieron {_mm(c['lluvia_30_dias_mm'])} en el último mes, {f._versus()}; se esperan "
+               f"{num(c['pronostico_7_dias_mm'])} esta semana y el riesgo de helada es {c['riesgo_helada']}.")
+    ground = data.get("suelo") or {}
+    fert = (data.get("fertilizacion") or {}).get("calculos")
+    soil_bits = []
+    if ground.get("textura"):
+        soil_bits.append(f"El suelo es {str(ground['textura']).split(',')[0]}")
+    if fert and fert.get("nivel_fosforo"):
+        soil_bits.append(f"el fósforo está {fert['nivel_fosforo']}")
+    if fert:
+        if fert["cultivo_fija_nitrogeno"]:
+            soil_bits.append(f"la {lote['cultivo']} fija su nitrógeno")
+        elif fert["nitrogeno_faltante_kg_ha"]:
+            soil_bits.append(f"faltan unos {num(fert['nitrogeno_faltante_kg_ha'])} kilos de nitrógeno por hectárea")
+        elif fert["nitrogeno_necesario_kg_ha"]:
+            soil_bits.append("el nitrógeno alcanza")
+    if soil_bits:
+        out.append(_said_list(soil_bits) + ".")
+    out.append(f.rotation() or "La rotación no está registrada.")
+    t = data["trazabilidad"]
+    done = [s["nombre"] for s in t["pasos"] if s.get("hecho")]
+    out.append(f"Trazabilidad: {num(len(done))} de {_n(len(t['pasos']), 'paso', 'pasos')} registrados"
+               + (f": {_said_list(done)}" if done else "") + ".")
+    out.append(f"Rentabilidad: margen de {f.m(fin['margen_us_ha'])} por hectárea, {num(fin['margen_total_us'])} en "
+               f"total; el rinde de indiferencia es {_tons(fin['rinde_de_indiferencia_t_ha'])} por hectárea.")
+    port = str(log["puerto"]["nombre"])
+    port = "al " + port[3:] if port.startswith("el ") else "a " + port
+    out.append(f"Logística: {_trucks(log['calculos']['camiones'])} para sacar la cosecha; flete {port}, "
+               f"{f.m(log['puerto']['flete_us_t'])} por tonelada.")
+    if data.get("ejemplo") is True:
+        out.append("Todos estos datos son de ejemplo.")
+    elif f.mixed:
+        out.append("La siembra, el verdor, la lluvia, el suelo y la trazabilidad son reales; el resto es de ejemplo.")
+    return " ".join(out)

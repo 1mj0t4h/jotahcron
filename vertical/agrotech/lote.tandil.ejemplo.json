@@ -1,0 +1,138 @@
+{
+  "_ayuda": "Tercer lote del modo Agrotech: trigo en Gardey, partido de Tandil. Todos los valores son de ejemplo.",
+  "ejemplo": true,
+  "moneda": "dólares",
+  "simbolo_moneda": "US$",
+  "lote": {
+    "nombre": "El Mirador",
+    "lugar": "Gardey, Tandil, Buenos Aires",
+    "apodos": ["tandil", "gardey", "el mirador", "mirador"],
+    "latitud": -37.283,
+    "longitud": -59.362,
+    "hectareas": 150,
+    "cultivo": "trigo",
+    "rinde_esperado_t_ha": 5.2,
+    "contorno": [[0.0, 0.0], [0.62, 0.0], [0.62, 0.45], [1.0, 0.45], [1.0, 1.0], [0.0, 1.0]],
+    "proporcion": 0.8,
+    "altura_m": 230,
+    "cultivo_origen": "declarado"
+  },
+  "campana": {
+    "nombre": "2026/27",
+    "etapas": [
+      {"nombre": "siembra", "fecha": "2026-06-20"},
+      {"nombre": "emergencia", "fecha": "2026-07-02"},
+      {"nombre": "macollaje", "fecha": "2026-08-05"},
+      {"nombre": "encañazón", "fecha": "2026-09-15"},
+      {"nombre": "espigazón", "fecha": "2026-10-22"},
+      {"nombre": "madurez", "fecha": "2026-12-06", "estimada": true},
+      {"nombre": "cosecha", "fecha": "2026-12-20", "estimada": true}
+    ],
+    "tareas": [
+      {"fecha": "2026-12-02", "tarea": "Reservar cosechadora y camiones para la cosecha"},
+      {"fecha": "2026-12-12", "tarea": "Medir humedad de grano antes de cosechar"}
+    ]
+  },
+  "monitoreo": {
+    "fuente": "satélite Sentinel-2, celdas de 10 metros",
+    "fecha": "2026-11-22",
+    "zonas": [
+      {"nombre": "alto", "hectareas": 108, "ndvi": [0.55, 0.68]},
+      {"nombre": "medio", "hectareas": 30, "ndvi": [0.45, 0.55]},
+      {"nombre": "bajo", "hectareas": 12, "ndvi": [0.32, 0.45]}
+    ],
+    "zona_baja": "la loma con tosca del noreste",
+    "serie_ndvi": [["2026-10-20", 0.78], ["2026-11-22", 0.61]]
+  },
+  "clima": {
+    "lluvia_30_dias_mm": 58,
+    "lluvia_normal_30_dias_mm": 84,
+    "lluvia_7_dias_mm": 6,
+    "pronostico_7_dias_mm": 14,
+    "probabilidad_mas_de_20_mm_pct": 20,
+    "humedad_suelo_pct": 18,
+    "temperatura_maxima_c": 27,
+    "riesgo_helada": "medio",
+    "lluvia_mensual_mm": [["jun", 41, 52], ["jul", 38, 48], ["ago", 55, 50], ["sep", 49, 61], ["oct", 92, 88], ["nov", 58, 84]]
+  },
+  "suelo": {
+    "textura": "franco, Argiudol típico con tosca a 80 centímetros",
+    "arcilla_pct": 22,
+    "limo_pct": 40,
+    "arena_pct": 38,
+    "materia_organica_pct": 4.8,
+    "ph": 6.0
+  },
+  "uso_del_suelo": {
+    "desde": 2023,
+    "hasta": 2026,
+    "clase": "cultivo",
+    "campanas": [
+      {"campana": "2023/24", "cultivo": "soja"},
+      {"campana": "2024/25", "cultivo": "maíz"},
+      {"campana": "2025/26", "cultivo": "girasol"},
+      {"campana": "2026/27", "cultivo": "trigo"}
+    ]
+  },
+  "fertilizacion": {
+    "analisis": {"fecha": "2026-05-28", "fosforo_ppm": 9, "materia_organica_pct": 4.8, "nitratos_kg_ha": 55, "azufre_ppm": 8},
+    "plan": [
+      {"producto": "fosfato monoamónico", "kg_ha": 90, "n_pct": 11, "p_pct": 22.7, "s_pct": 0, "momento": "a la siembra", "fecha": "2026-06-20", "hecho": true},
+      {"producto": "urea", "kg_ha": 200, "n_pct": 46, "p_pct": 0, "s_pct": 0, "momento": "en macollaje", "fecha": "2026-08-10", "hecho": true},
+      {"producto": "sulfato de amonio", "kg_ha": 60, "n_pct": 21, "p_pct": 0, "s_pct": 24, "momento": "en macollaje", "fecha": "2026-08-10", "hecho": true}
+    ]
+  },
+  "territorio": {
+    "zona_urbana": {
+      "localidad": "Gardey",
+      "distancia_m": 4300,
+      "franja_terrestre_m": 500,
+      "dentro_franja_terrestre_pct": 0,
+      "franja_aerea_m": 3000,
+      "dentro_franja_aerea_pct": 0,
+      "estado": "sin conflicto"
+    },
+    "bosque_nativo": {"superpone": false, "mas_cercano_m": 2600, "estado": "sin conflicto detectado"}
+  },
+  "logistica": {
+    "acopio": {"nombre": "el acopio de Gardey", "km": 12, "km_de_tierra": 8, "flete_us_t": 7},
+    "puerto": {"nombre": "el puerto de Quequén", "km": 165, "flete_us_t": 24},
+    "camion_t": 30,
+    "silobolsa_t": 200,
+    "silobolsa_costo_us_t": 5,
+    "cosechadora_ha_dia": 35,
+    "camino_cortado_desde_mm": 20,
+    "camino_cortado_dias": 3
+  },
+  "finanzas": {
+    "precio_us_t": 212,
+    "serie_precio_us_t": [["jun", 228], ["jul", 224], ["ago", 219], ["sep", 216], ["oct", 214], ["nov", 212]],
+    "futuros": [{"mes": "enero de 2027", "us_t": 208}, {"mes": "marzo de 2027", "us_t": 221}],
+    "vendido_pct": 40,
+    "vendido_us_t": 220,
+    "costos_us_ha": {
+      "semilla": 60,
+      "fertilizante": 190,
+      "agroquímicos": 55,
+      "labores": 70,
+      "cosecha": 75,
+      "alquiler": 260
+    },
+    "comercializacion_pct": 2,
+    "costo_financiero_us_t_mes": 0.6,
+    "seguro": {"cubre": "granizo y helada", "suma_asegurada_us_ha": 900, "prima_pct": 4},
+    "credito": {"monto_us": 35000, "tasa_anual_pct": 9, "dias": 210},
+    "compra_conjunta": {"descuento_pct": 7, "rubros": ["fertilizante", "semilla"]}
+  },
+  "trazabilidad": {
+    "pasos": [
+      {"nombre": "siembra", "hecho": true, "fecha": "2026-06-20"},
+      {"nombre": "fertilización", "hecho": true, "fecha": "2026-08-10"},
+      {"nombre": "monitoreo", "hecho": true, "fecha": "2026-11-22"},
+      {"nombre": "cosecha", "hecho": false},
+      {"nombre": "transporte", "hecho": false},
+      {"nombre": "acopio", "hecho": false},
+      {"nombre": "puerto", "hecho": false}
+    ]
+  }
+}

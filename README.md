@@ -351,6 +351,21 @@ campo: tu lote, el clima, la logística y las finanzas, con escenas 3D). Más ad
     rotación no está registrada» y no inventan una.
   - La lluvia y el verdor llegan hasta la fecha en que LoTestigo procesó el lote (mediados de noviembre): por eso
     los personajes dicen «al 14 de noviembre» y no «este mes».
+- **Tus tres lotes:** además del de Casilda (maíz, datos reales de LoTestigo), el modo trae dos lotes de ejemplo:
+  **Rosario** (La Rinconada, en Zavalla: 120 hectáreas de soja de primera) y **Tandil** (El Mirador, en Gardey: 150
+  hectáreas de trigo, cerca de la cosecha). Cada uno tiene su campaña, clima, suelo, análisis y plan de fertilización,
+  rotación de cuatro campañas, trazabilidad, logística y finanzas.
+  - «Muéstrame mis lotes» o «¿qué lotes tengo?»: aparecen los tres dibujados y Jota los nombra y pregunta «¿Cuál?».
+  - Nombrar un lote («el de Rosario», «Tandil», «la Rinconada») lo elige: la escena muestra ese lote y Jota contesta
+    con sus datos. Si dices solo el nombre, te lo presenta y pregunta qué quieres saber.
+  - «Dime todo sobre el lote de Rosario»: un resumen completo de ese lote (estado del cultivo, lluvia, suelo y
+    fertilización, rotación, trazabilidad, rentabilidad y logística), sin el límite de dos frases.
+  - Comparaciones («¿cuál de mis lotes es más rentable?») las contesta con los tres.
+  - Fertilización: cuánto nitrógeno necesita el cultivo para el rinde esperado, cuánto aporta el suelo y el plan, y si
+    falta, cuántos kilos de urea más; si el fósforo está bajo y qué parte repone el plan. La soja fija su nitrógeno.
+  - Al nombrar otro lote, la primera respuesta tarda unos segundos más (el modelo lee los datos del lote nuevo).
+  - Los lotes están en `vertical/agrotech/` (`lote.rosario.ejemplo.json`, `lote.tandil.ejemplo.json`) y se listan en
+    `data.more` de `vertical.json`.
 - **Qué sabe Jota:** en Agrotech conoce tu lote y contesta con sus números, no con generalidades. Los números no
   los inventa el modelo: los calcula jotahcron a partir del archivo del lote y se los da a Jota como frases listas
   para decir. El modo tiene tres temas (tracks): **A, Logística** (camiones, días de cosecha, flete al acopio y al

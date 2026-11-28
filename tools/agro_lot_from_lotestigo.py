@@ -24,7 +24,7 @@ TEXTURES = {"clay": "arcilloso", "silty clay": "arcillo limoso", "sandy clay": "
             "silt": "limoso", "sandy loam": "franco arenoso", "loamy sand": "arenoso franco", "sand": "arenoso"}
 IGBP_CROP = {12: "cultivo", 14: "cultivo con vegetación natural"}
 EXAMPLE_PARTS = ["lote.rinde_esperado_t_ha", "campana.tareas", "monitoreo.zonas", "clima.pronostico", "logistica",
-                 "finanzas"]
+                 "finanzas", "fertilizacion"]
 
 
 class Plane:
@@ -452,7 +452,7 @@ def build(nasa: Path, template: dict) -> tuple[dict, list[str]]:
     if before.get("generado") and {**out, "fuente": {**out["fuente"], "generado": before["generado"]}} == template:
         out["fuente"]["generado"] = before["generado"]
     order = ["_ayuda", "ejemplo", "fuente", "de_ejemplo", "moneda", "simbolo_moneda", "lote", "campana", "monitoreo",
-             "clima", "suelo", "uso_del_suelo", "territorio", "logistica", "finanzas", "trazabilidad"]
+             "clima", "suelo", "uso_del_suelo", "fertilizacion", "territorio", "logistica", "finanzas", "trazabilidad"]
     return {k: out[k] for k in order if k in out} | {k: v for k, v in out.items() if k not in order}, notes
 
 

@@ -21,7 +21,6 @@
   "tracks": {
    "A": {
     "title": "Logística",
-    "persona": "mateo",
     "areas": [
      "caminos rurales",
      "puerto y terminales",
@@ -29,11 +28,11 @@
      "acopio",
      "cadenas cortas",
      "maquinaria"
-    ]
+    ],
+    "persona": "mateo"
    },
    "B": {
     "title": "Finanzas",
-    "persona": "marina",
     "areas": [
      "cobros",
      "crédito",
@@ -41,20 +40,43 @@
      "precios",
      "seguros",
      "compras conjuntas"
-    ]
+    ],
+    "persona": "marina"
    },
    "C": {
     "title": "General",
-    "persona": "bruno",
     "areas": [
      "trazabilidad",
      "clima y riesgo",
      "gestión del campo",
      "sanidad y monitoreo"
-    ]
+    ],
+    "persona": "bruno"
    }
   },
   "scenes": [
+   {
+    "id": "lotes",
+    "type": "lotes",
+    "track": "C",
+    "title": "Tus lotes",
+    "words": [],
+    "phrases": [
+     "mis lotes",
+     "tus lotes",
+     "los tres lotes",
+     "todos los lotes",
+     "todos mis lotes",
+     "que lotes",
+     "cuales lotes",
+     "cuantos lotes",
+     "mis campos",
+     "tus campos",
+     "tres lotes",
+     "cual lote",
+     "cual de los lotes"
+    ]
+   },
    {
     "id": "lote",
     "type": "lote",
@@ -70,14 +92,27 @@
      "maiz",
      "rinde",
      "sembrado",
-     "plantado"
+     "plantado",
+     "casilda",
+     "tandil",
+     "zavalla",
+     "gardey",
+     "rinconada",
+     "mirador"
     ],
     "phrases": [
      "mi campo",
      "el campo",
      "mi lote",
      "como esta el lote",
-     "como esta mi campo"
+     "como esta mi campo",
+     "lote de rosario",
+     "el de rosario",
+     "campo de rosario",
+     "lote de tandil",
+     "el de tandil",
+     "lote de casilda",
+     "el de casilda"
     ]
    },
    {
@@ -617,13 +652,18 @@
     "monitoreo.zonas",
     "clima.pronostico",
     "logistica",
-    "finanzas"
+    "finanzas",
+    "fertilizacion"
    ],
    "moneda": "dólares",
    "simbolo_moneda": "US$",
    "lote": {
     "nombre": "Lote de prueba",
     "lugar": "Casilda, Santa Fe",
+    "apodos": [
+     "casilda",
+     "lote de prueba"
+    ],
     "latitud": -33.084,
     "longitud": -61.1891,
     "hectareas": 86.7,
@@ -1030,7 +1070,66 @@
       "cultivo": "maíz",
       "origen": "estimado"
      }
-    ]
+    ],
+    "rotacion": null
+   },
+   "fertilizacion": {
+    "analisis": {
+     "fecha": "2026-08-25",
+     "fosforo_ppm": 14,
+     "materia_organica_pct": 3.1,
+     "nitratos_kg_ha": 45,
+     "azufre_ppm": 9
+    },
+    "plan": [
+     {
+      "producto": "fosfato monoamónico",
+      "kg_ha": 100,
+      "n_pct": 11,
+      "p_pct": 22.7,
+      "s_pct": 0,
+      "momento": "a la siembra",
+      "fecha": "2026-09-07",
+      "hecho": false
+     },
+     {
+      "producto": "urea",
+      "kg_ha": 220,
+      "n_pct": 46,
+      "p_pct": 0,
+      "s_pct": 0,
+      "momento": "en V6",
+      "fecha": "2026-12-02",
+      "hecho": false
+     }
+    ],
+    "calculos": {
+     "cultivo_fija_nitrogeno": false,
+     "nitrogeno_necesario_kg_ha": 209,
+     "nitrogeno_del_suelo_kg_ha": 45,
+     "nitrogeno_del_plan_kg_ha": 112,
+     "nitrogeno_aplicado_kg_ha": 0,
+     "nitrogeno_faltante_kg_ha": 52,
+     "urea_extra_kg_ha": 113,
+     "fosforo_del_plan_kg_ha": 22.7,
+     "fosforo_que_se_lleva_kg_ha": 25.7,
+     "reposicion_fosforo_pct": 88,
+     "nivel_fosforo": "bajo",
+     "azufre_del_plan_kg_ha": 0.0,
+     "hechas": 0,
+     "pendientes": 1,
+     "sin_registro": 1,
+     "proxima": {
+      "producto": "urea",
+      "kg_ha": 220,
+      "n_pct": 46,
+      "p_pct": 0,
+      "s_pct": 0,
+      "momento": "en V6",
+      "fecha": "2026-12-02",
+      "hecho": false
+     }
+    }
    },
    "territorio": {
     "zona_urbana": {

@@ -50,6 +50,8 @@ def _test_verticals() -> Path:
     shutil.copytree(source, target, dirs_exist_ok=True)
     for definition in target.glob("*/vertical.json"):
         raw = json.loads(definition.read_text(encoding="utf-8"))
+        if isinstance(raw.get("data"), dict):
+            raw["data"].pop("more", None)
         for key, track in (raw.get("tracks") or {}).items():
             if key in TRACK_CAST:
                 track["persona"] = TRACK_CAST[key]

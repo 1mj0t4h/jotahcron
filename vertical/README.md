@@ -28,6 +28,7 @@ archivos de ese proyecto (sin internet, sin tocar nada allí). En un archivo as�
 | `id` | minúsculas, igual que la carpeta (`agrotech`); nunca `normal` |
 | `name`, `summary` | lo que muestran la lista de modos y el panel |
 | `data.example` | el archivo de ejemplo, dentro de esta carpeta |
+| `data.more` | otros lotes de ejemplo (`["lote.rosario.ejemplo.json", …]`): la persona los nombra para elegirlos |
 | `data.own` | dónde puede poner la persona sus propios datos, dentro de la carpeta de documentos (`kb/`): `agrotech/lote.json` |
 | `host` | el personaje que presenta (`jota`) |
 | `tracks` | `{"A": {"title", "areas", "persona"?}, …}`: los temas; `persona` (opcional) da el track a un personaje. Un track sin personaje lo cubre el que presenta |

@@ -110,9 +110,9 @@ def test_agrotech_is_defined_with_a_track_for_each_specialist_and_the_sixteen_sc
     assert {k: v.get("persona") for k, v in definition.tracks.items()} == {"A": None, "B": None, "C": None}
     by_track = {}
     for scene in definition.scenes:
-        assert scene["id"] == scene["type"] and scene["words"]
+        assert scene["id"] == scene["type"] and (scene["words"] or scene["phrases"])
         by_track.setdefault(scene["track"], []).append(scene["id"])
-    assert by_track == {"C": ["lote", "satelite", "sanidad", "clima", "campana", "trazabilidad"],
+    assert by_track == {"C": ["lotes", "lote", "satelite", "sanidad", "clima", "campana", "trazabilidad"],
                         "A": ["cosecha", "flete", "acopio", "puerto", "caminos"],
                         "B": ["margen", "precio", "seguro", "credito", "compras"]}
 
@@ -120,8 +120,8 @@ def test_agrotech_is_defined_with_a_track_for_each_specialist_and_the_sixteen_sc
 def test_a_broken_definition_is_skipped_and_the_others_load(tmp_path, caplog):
     good = tmp_path / "agrotech"
     good.mkdir()
-    for name in ("vertical.json", "lote.ejemplo.json"):
-        (good / name).write_bytes((ROOT / "vertical" / "agrotech" / name).read_bytes())
+    for path in (ROOT / "vertical" / "agrotech").glob("*.json"):
+        (good / path.name).write_bytes(path.read_bytes())
     for folder, text in (("roto", "{no es json"), ("otro", json.dumps({"id": "distinto", "name": "X", "summary": ""})),
                          ("fuera", json.dumps({"id": "fuera", "name": "F", "summary": "",
                                                "data": {"example": "../agrotech/lote.ejemplo.json"}}))):
@@ -439,7 +439,7 @@ FIGURES_RULE = ("si es de otro tema, di quién lo ve; si falta un dato, di que n
         "Modo Agrotech, track B: margen, precios, seguro y crédito.",
         "Rinde de indiferencia: 6,5 toneladas por hectárea.", "Margen si el precio baja 10 por ciento: 331 dólares por hectárea",
         "Seguro de granizo: 27 dólares por hectárea", "1332 de intereses", "ahorras 3191 dólares"]),
-    ("bruno", "C", "Datos del lote:", REAL_RULE, 520, [
+    ("bruno", "C", "Datos del lote:", REAL_RULE, 700, [
         "Modo Agrotech, track C: el cultivo, el clima y la trazabilidad.",
         "Siembra: el 7 de septiembre, con 6 días de margen; la detectó el radar NISAR, verificada.",
         "Cultivo: índice verde 0,34 el 31 de octubre, en subida desde 0,23; satélite HLS.",
@@ -479,7 +479,7 @@ def test_what_is_real_what_is_estimated_and_what_is_an_example_in_the_modes_own_
     assert view["current"]["example"] is False and view["current"]["own"] is False and view["problem"] is None
     assert data["fuente"]["nombre"] == "LoTestigo" and data["fuente"]["nota"] == "datos abiertos de la NASA"
     assert data["de_ejemplo"] == ["lote.rinde_esperado_t_ha", "campana.tareas", "monitoreo.zonas", "clima.pronostico",
-                                  "logistica", "finanzas"]
+                                  "logistica", "finanzas", "fertilizacion"]
     sowing = data["campana"]["etapas"][0]
     assert (sowing["fecha"], sowing["margen_dias"], sowing["sensor"], sowing["origen"]) == ("2026-09-07", 6, "NISAR",
                                                                                            "verificado")

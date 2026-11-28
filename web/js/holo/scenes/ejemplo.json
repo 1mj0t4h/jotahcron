@@ -53,6 +53,28 @@
   },
   "scenes": [
    {
+    "id": "lotes",
+    "type": "lotes",
+    "track": "C",
+    "title": "Tus lotes",
+    "words": [],
+    "phrases": [
+     "mis lotes",
+     "tus lotes",
+     "los tres lotes",
+     "todos los lotes",
+     "todos mis lotes",
+     "que lotes",
+     "cuales lotes",
+     "cuantos lotes",
+     "mis campos",
+     "tus campos",
+     "tres lotes",
+     "cual lote",
+     "cual de los lotes"
+    ]
+   },
+   {
     "id": "lote",
     "type": "lote",
     "track": "C",
@@ -67,14 +89,27 @@
      "maiz",
      "rinde",
      "sembrado",
-     "plantado"
+     "plantado",
+     "casilda",
+     "tandil",
+     "zavalla",
+     "gardey",
+     "rinconada",
+     "mirador"
     ],
     "phrases": [
      "mi campo",
      "el campo",
      "mi lote",
      "como esta el lote",
-     "como esta mi campo"
+     "como esta mi campo",
+     "lote de rosario",
+     "el de rosario",
+     "campo de rosario",
+     "lote de tandil",
+     "el de tandil",
+     "lote de casilda",
+     "el de casilda"
     ]
    },
    {
@@ -598,620 +633,648 @@
     ]
    }
   ],
-  "example": false,
+  "example": true,
   "own": false,
   "data": {
-   "ejemplo": false,
-   "fuente": {
-    "nombre": "LoTestigo",
-    "nota": "datos abiertos de la NASA",
-    "resumen": "Lote de prueba de LoTestigo. El lote, la siembra, el verdor, la lluvia, el suelo y la trazabilidad son reales (datos abiertos de la NASA); el rinde, las tareas, las zonas de vigor, el pronóstico, la logística y las finanzas son valores de ejemplo.",
-    "generado": "2026-11-26"
-   },
-   "de_ejemplo": [
-    "lote.rinde_esperado_t_ha",
-    "campana.tareas",
-    "monitoreo.zonas",
-    "clima.pronostico",
-    "logistica",
-    "finanzas"
-   ],
+   "ejemplo": true,
    "moneda": "dólares",
    "simbolo_moneda": "US$",
    "lote": {
-    "nombre": "Lote de prueba",
-    "lugar": "Casilda, Santa Fe",
-    "latitud": -33.084,
-    "longitud": -61.1891,
-    "hectareas": 86.7,
-    "cultivo": "maíz",
-    "rinde_esperado_t_ha": 9.5,
+    "nombre": "La Rinconada",
+    "lugar": "Zavalla, Rosario, Santa Fe",
+    "apodos": [
+     "rosario",
+     "zavalla",
+     "la rinconada",
+     "rinconada"
+    ],
+    "latitud": -33.021,
+    "longitud": -60.884,
+    "hectareas": 120,
+    "cultivo": "soja",
+    "rinde_esperado_t_ha": 3.6,
     "contorno": [
      [
       0.0,
-      0.323
-     ],
-     [
-      0.531,
       0.0
      ],
      [
       1.0,
-      0.677
+      0.0
      ],
      [
-      0.469,
+      1.0,
+      1.0
+     ],
+     [
+      0.0,
       1.0
      ]
     ],
-    "proporcion": 0.94,
-    "altura_m": 80,
-    "cultivo_origen": "estimado",
+    "proporcion": 0.55,
+    "altura_m": 42,
+    "cultivo_origen": "declarado",
     "calculos": {
-     "toneladas": 824
+     "toneladas": 432
     }
    },
    "campana": {
+    "nombre": "2026/27",
     "etapas": [
      {
       "nombre": "siembra",
-      "fecha": "2026-09-07",
-      "margen_dias": 6,
-      "sensor": "NISAR",
-      "origen": "verificado",
-      "nota": "detectada por el radar NISAR, con 6 días de margen"
+      "fecha": "2026-11-05"
      },
      {
       "nombre": "emergencia",
-      "fecha": "2026-09-17",
-      "estimada": true
+      "fecha": "2026-11-12"
      },
      {
       "nombre": "crecimiento",
-      "fecha": "2026-10-01",
-      "nota": "hojas y tallo, antes de la floración",
-      "estimada": true
+      "fecha": "2026-12-15",
+      "estimada": true,
+      "nota": "hojas, hasta seis nudos"
      },
      {
       "nombre": "floración",
-      "fecha": "2026-12-12",
+      "fecha": "2027-01-10",
+      "estimada": true
+     },
+     {
+      "nombre": "llenado de granos",
+      "fecha": "2027-02-10",
       "estimada": true
      },
      {
       "nombre": "madurez",
-      "fecha": "2027-02-20",
+      "fecha": "2027-03-25",
       "estimada": true
      },
      {
       "nombre": "cosecha",
-      "fecha": "2027-03-10",
+      "fecha": "2027-04-10",
       "estimada": true
      }
     ],
     "tareas": [
      {
-      "fecha": "2026-12-01",
-      "tarea": "Recorrer a pie la zona de vigor bajo"
+      "fecha": "2026-12-03",
+      "tarea": "Controlar malezas en postemergencia"
      },
      {
-      "fecha": "2026-12-09",
-      "tarea": "Monitorear plagas antes de la floración"
+      "fecha": "2026-12-20",
+      "tarea": "Monitorear orugas y chinches"
+     },
+     {
+      "fecha": "2027-01-15",
+      "tarea": "Evaluar fungicida en floración"
      }
     ],
-    "nombre": "2026/27",
     "calculos": {
      "hoy": "2026-11-26",
-     "dias_desde_siembra": 80,
-     "etapa_actual": "crecimiento",
-     "proxima_etapa": "floración",
-     "dias_a_proxima_etapa": 16,
-     "dias_a_cosecha": 104,
-     "avance_pct": 43,
+     "dias_desde_siembra": 21,
+     "etapa_actual": "emergencia",
+     "proxima_etapa": "crecimiento",
+     "dias_a_proxima_etapa": 19,
+     "dias_a_cosecha": 135,
+     "avance_pct": 13,
      "proxima_tarea": {
-      "fecha": "2026-12-01",
-      "tarea": "Recorrer a pie la zona de vigor bajo"
+      "fecha": "2026-12-03",
+      "tarea": "Controlar malezas en postemergencia"
      }
     }
    },
    "monitoreo": {
-    "fuente": "satélite HLS, celdas de 30 metros",
-    "fecha": "2026-10-31",
+    "fuente": "satélite Sentinel-2, celdas de 10 metros",
+    "fecha": "2026-11-24",
     "zonas": [
      {
       "nombre": "alto",
-      "hectareas": 55.3,
+      "hectareas": 84,
       "ndvi": [
-       0.33,
-       0.41
+       0.28,
+       0.36
       ],
-      "pct": 64
+      "pct": 70
      },
      {
       "nombre": "medio",
-      "hectareas": 22.7,
+      "hectareas": 27.6,
       "ndvi": [
-       0.27,
-       0.33
+       0.22,
+       0.28
       ],
-      "pct": 26
+      "pct": 23
      },
      {
       "nombre": "bajo",
-      "hectareas": 8.7,
+      "hectareas": 8.4,
       "ndvi": [
-       0.21,
-       0.27
+       0.15,
+       0.22
       ],
-      "pct": 10
+      "pct": 7
      }
     ],
-    "zona_baja": "la esquina norte",
+    "zona_baja": "el bajo del sur",
     "serie_ndvi": [
      [
-      "2026-08-28",
-      0.23
+      "2026-11-14",
+      0.19
      ],
      [
-      "2026-10-31",
-      0.34
+      "2026-11-24",
+      0.29
      ]
     ],
-    "radar": {
-     "sensor": "NISAR",
-     "producto": "GCOV",
-     "pasada": "path 111 frame 105 descendente",
-     "fechas_comparadas": [
-      "2026-09-01",
-      "2026-09-13"
-     ],
-     "cambio_hh_db": -1.78,
-     "cambio_hv_db": 0.81,
-     "umbral_db": 1.03,
-     "umbral_validado": false
-    },
     "grilla": {
      "filas": 12,
      "columnas": 12,
      "ndvi": [
       [
-       null,
-       null,
-       null,
-       null,
-       null,
-       null,
-       0.21,
-       null,
-       null,
-       null,
-       null,
-       null
+       0.36,
+       0.36,
+       0.36,
+       0.35,
+       0.35,
+       0.35,
+       0.34,
+       0.34,
+       0.34,
+       0.33,
+       0.33,
+       0.33
       ],
       [
-       null,
-       null,
-       null,
-       null,
-       0.24,
-       0.23,
-       0.22,
-       null,
-       null,
-       null,
-       null,
-       null
+       0.36,
+       0.36,
+       0.35,
+       0.35,
+       0.35,
+       0.34,
+       0.33,
+       0.33,
+       0.32,
+       0.32,
+       0.32,
+       0.31
       ],
       [
-       null,
-       null,
+       0.36,
+       0.35,
+       0.35,
+       0.34,
+       0.34,
+       0.33,
+       0.32,
+       0.31,
+       0.31,
+       0.31,
        0.3,
+       0.3
+      ],
+      [
+       0.35,
+       0.35,
+       0.34,
+       0.34,
+       0.32,
+       0.32,
+       0.31,
+       0.3,
+       0.3,
+       0.3,
+       0.29,
+       0.29
+      ],
+      [
+       0.35,
+       0.35,
+       0.34,
+       0.32,
+       0.32,
+       0.31,
+       0.3,
+       0.29,
+       0.29,
+       0.28,
+       0.28,
+       0.28
+      ],
+      [
+       0.35,
+       0.34,
+       0.33,
+       0.32,
+       0.31,
+       0.3,
+       0.29,
+       0.29,
+       0.28,
+       0.27,
+       0.27,
+       0.26
+      ],
+      [
+       0.34,
+       0.33,
+       0.32,
+       0.31,
+       0.3,
+       0.29,
        0.28,
        0.27,
        0.26,
        0.25,
-       0.27,
-       null,
-       null,
-       null,
-       null
+       0.25,
+       0.24
       ],
       [
-       null,
        0.34,
+       0.33,
+       0.31,
+       0.3,
+       0.29,
+       0.29,
+       0.28,
+       0.26,
+       0.25,
+       0.24,
+       0.23,
+       0.23
+      ],
+      [
+       0.34,
+       0.32,
+       0.31,
+       0.3,
+       0.29,
+       0.28,
+       0.26,
+       0.25,
+       0.24,
+       0.23,
+       0.22,
+       0.21
+      ],
+      [
+       0.33,
+       0.32,
+       0.31,
+       0.3,
+       0.29,
+       0.27,
+       0.26,
+       0.24,
+       0.23,
+       0.22,
+       0.2,
+       0.18
+      ],
+      [
+       0.33,
        0.32,
        0.3,
        0.29,
        0.28,
        0.27,
-       0.28,
-       0.29,
-       null,
-       null,
-       null
+       0.25,
+       0.24,
+       0.22,
+       0.2,
+       0.17,
+       0.16
       ],
       [
-       0.36,
-       0.35,
        0.33,
-       0.32,
        0.31,
        0.3,
        0.29,
-       0.31,
-       0.31,
-       null,
-       null,
-       null
-      ],
-      [
-       null,
-       0.36,
-       0.35,
-       0.34,
-       0.33,
-       0.33,
-       0.32,
-       0.33,
-       0.33,
-       0.34,
-       null,
-       null
-      ],
-      [
-       null,
-       null,
-       0.36,
-       0.35,
-       0.35,
-       0.34,
-       0.34,
-       0.34,
-       0.35,
-       0.36,
-       0.37,
-       null
-      ],
-      [
-       null,
-       null,
-       null,
-       0.37,
-       0.37,
-       0.36,
-       0.36,
-       0.37,
-       0.37,
-       0.37,
-       0.38,
-       0.39
-      ],
-      [
-       null,
-       null,
-       null,
-       0.39,
-       0.38,
-       0.38,
-       0.38,
-       0.38,
-       0.38,
-       0.39,
-       0.39,
-       null
-      ],
-      [
-       null,
-       null,
-       null,
-       null,
-       0.4,
-       0.4,
-       0.39,
-       0.4,
-       0.4,
-       0.4,
-       null,
-       null
-      ],
-      [
-       null,
-       null,
-       null,
-       null,
-       null,
-       0.41,
-       0.4,
-       0.41,
-       null,
-       null,
-       null,
-       null
-      ],
-      [
-       null,
-       null,
-       null,
-       null,
-       null,
-       0.41,
-       null,
-       null,
-       null,
-       null,
-       null,
-       null
+       0.28,
+       0.26,
+       0.24,
+       0.23,
+       0.22,
+       0.19,
+       0.17,
+       0.15
       ]
      ]
     },
     "calculos": {
-     "ndvi_actual": 0.34,
-     "cambio_ndvi": 0.11,
-     "dias_entre_imagenes": 64,
-     "hectareas_a_revisar": 8.7,
-     "pct_a_revisar": 10
+     "ndvi_actual": 0.29,
+     "cambio_ndvi": 0.1,
+     "dias_entre_imagenes": 10,
+     "hectareas_a_revisar": 8.4,
+     "pct_a_revisar": 7
     }
    },
    "clima": {
-    "lluvia_30_dias_mm": 76,
-    "lluvia_normal_30_dias_mm": 91,
-    "lluvia_7_dias_mm": 12,
-    "pronostico_7_dias_mm": 38,
-    "probabilidad_mas_de_20_mm_pct": 75,
-    "humedad_suelo_pct": 20.7,
-    "temperatura_maxima_c": 33,
+    "lluvia_30_dias_mm": 104,
+    "lluvia_normal_30_dias_mm": 98,
+    "lluvia_7_dias_mm": 22,
+    "pronostico_7_dias_mm": 30,
+    "probabilidad_mas_de_20_mm_pct": 55,
+    "humedad_suelo_pct": 31,
+    "temperatura_maxima_c": 31,
     "riesgo_helada": "bajo",
     "lluvia_mensual_mm": [
      [
-      "may",
-      19,
-      53
-     ],
-     [
       "jun",
-      22,
-      7
+      18,
+      30
      ],
      [
       "jul",
-      55,
-      27
+      22,
+      26
      ],
      [
       "ago",
-      37,
-      47
+      35,
+      31
      ],
      [
       "sep",
-      46,
-      44
+      52,
+      55
      ],
      [
       "oct",
-      82,
-      92
+      118,
+      102
+     ],
+     [
+      "nov",
+      104,
+      98
      ]
     ],
-    "humedad_suelo_fecha": "2026-11-02",
-    "fuente_humedad": "satélite SMAP, humedad volumétrica",
-    "lluvia_al": "2026-11-14",
-    "fuente_lluvia": "satélite IMERG",
-    "producto_lluvia": "GPM_3IMERGDF V07 (Final) y GPM_3IMERGDL V07 (Late)",
-    "lluvia_normal_de": "2020 a 2025",
     "calculos": {
-     "anomalia_lluvia_pct": -16,
+     "anomalia_lluvia_pct": 6,
      "riesgo_falta_de_agua": "bajo",
-     "riesgo_lluvia_fuerte": "alto",
+     "riesgo_lluvia_fuerte": "medio",
      "camino_en_riesgo": true
     }
    },
    "suelo": {
-    "textura": "franco arcillo limoso",
-    "arcilla_pct": 27.4,
-    "limo_pct": 66.0,
-    "arena_pct": 6.7,
-    "a_km": 0.0,
-    "fuente": "SoilGrids 2.0 (ISRIC), de 0 a 30 centímetros, celdas de 250 metros"
+    "textura": "franco limoso, Argiudol típico de la serie Roldán",
+    "arcilla_pct": 24,
+    "limo_pct": 66,
+    "arena_pct": 10,
+    "materia_organica_pct": 2.6,
+    "ph": 6.1
    },
    "uso_del_suelo": {
-    "desde": 2020,
-    "hasta": 2025,
+    "desde": 2023,
+    "hasta": 2026,
     "clase": "cultivo",
-    "cambios": false,
-    "fuente": "MODIS MCD12Q1, celdas de 500 metros",
-    "consulta": "2026-11-14",
-    "nota": "orientativo: ve que hubo cultivo, no cuál",
     "campanas": [
      {
+      "campana": "2023/24",
+      "cultivo": "maíz"
+     },
+     {
+      "campana": "2024/25",
+      "cultivo": "trigo y soja de segunda"
+     },
+     {
+      "campana": "2025/26",
+      "cultivo": "maíz"
+     },
+     {
       "campana": "2026/27",
-      "cultivo": "maíz",
-      "origen": "estimado"
+      "cultivo": "soja"
      }
-    ]
+    ],
+    "rotacion": {
+     "campanas": 4,
+     "gramineas": 3,
+     "repite": false,
+     "pct_gramineas": 75
+    }
+   },
+   "fertilizacion": {
+    "analisis": {
+     "fecha": "2026-09-20",
+     "fosforo_ppm": 11,
+     "materia_organica_pct": 2.6,
+     "nitratos_kg_ha": 38,
+     "azufre_ppm": 7
+    },
+    "plan": [
+     {
+      "producto": "superfosfato simple",
+      "kg_ha": 120,
+      "n_pct": 0,
+      "p_pct": 9,
+      "s_pct": 12,
+      "momento": "a la siembra",
+      "fecha": "2026-11-05",
+      "hecho": true
+     },
+     {
+      "producto": "inoculante y tratamiento de semilla",
+      "kg_ha": 0,
+      "momento": "a la siembra",
+      "fecha": "2026-11-05",
+      "hecho": true
+     }
+    ],
+    "calculos": {
+     "cultivo_fija_nitrogeno": true,
+     "nitrogeno_necesario_kg_ha": null,
+     "nitrogeno_del_suelo_kg_ha": 38,
+     "nitrogeno_del_plan_kg_ha": 0,
+     "nitrogeno_aplicado_kg_ha": 0,
+     "nitrogeno_faltante_kg_ha": null,
+     "urea_extra_kg_ha": 0,
+     "fosforo_del_plan_kg_ha": 10.8,
+     "fosforo_que_se_lleva_kg_ha": 19.4,
+     "reposicion_fosforo_pct": 56,
+     "nivel_fosforo": "bajo",
+     "azufre_del_plan_kg_ha": 14.4,
+     "hechas": 2,
+     "pendientes": 0,
+     "sin_registro": 0,
+     "proxima": null
+    }
    },
    "territorio": {
     "zona_urbana": {
-     "localidad": "Casilda",
-     "distancia_m": 830,
+     "localidad": "Zavalla",
+     "distancia_m": 1900,
      "franja_terrestre_m": 500,
      "dentro_franja_terrestre_pct": 0,
      "franja_aerea_m": 3000,
-     "dentro_franja_aerea_pct": 100,
-     "estado": "posible conflicto",
-     "norma": "Ley 11.273 de Santa Fe, artículos 33 y 34",
-     "fuente": "áreas urbanas aproximadas de OpenStreetMap"
+     "dentro_franja_aerea_pct": 35,
+     "estado": "posible conflicto"
     },
     "bosque_nativo": {
      "superpone": false,
-     "mas_cercano_m": 1370,
-     "categoria": "II",
-     "estado": "sin conflicto detectado",
-     "fuente": "OTBN de Santa Fe, Ley 26.331, categorías I y II"
-    },
-    "bpa": {
-     "estado": "sin declarar"
+     "mas_cercano_m": 5200,
+     "estado": "sin conflicto detectado"
     }
    },
    "logistica": {
     "acopio": {
-     "nombre": "el acopio de Casilda",
-     "km": 18,
-     "km_de_tierra": 6,
-     "flete_us_t": 7
+     "nombre": "el acopio de Zavalla",
+     "km": 7,
+     "km_de_tierra": 2,
+     "flete_us_t": 5
     },
     "puerto": {
-     "nombre": "el puerto de Gran Rosario",
-     "km": 62,
-     "flete_us_t": 15
+     "nombre": "el puerto de San Lorenzo",
+     "km": 48,
+     "flete_us_t": 11
     },
     "camion_t": 30,
     "silobolsa_t": 200,
     "silobolsa_costo_us_t": 5,
-    "cosechadora_ha_dia": 25,
-    "camino_cortado_desde_mm": 20,
-    "camino_cortado_dias": 2,
+    "cosechadora_ha_dia": 40,
+    "camino_cortado_desde_mm": 25,
+    "camino_cortado_dias": 1,
     "calculos": {
-     "toneladas": 824,
-     "camiones": 28,
-     "dias_de_cosecha": 4,
-     "toneladas_por_dia": 206,
-     "camiones_por_dia": 7,
-     "flete_acopio_total_us": 5766,
-     "flete_puerto_total_us": 12355,
-     "flete_puerto_pct_del_precio": 8.1,
-     "flete_acopio_pct_del_precio": 3.8,
-     "silobolsas": 5,
-     "guardar_en_bolsa_total_us": 4118,
+     "toneladas": 432,
+     "camiones": 15,
+     "dias_de_cosecha": 3,
+     "toneladas_por_dia": 144,
+     "camiones_por_dia": 5,
+     "flete_acopio_total_us": 2160,
+     "flete_puerto_total_us": 4752,
+     "flete_puerto_pct_del_precio": 3.6,
+     "flete_acopio_pct_del_precio": 1.6,
+     "silobolsas": 3,
+     "guardar_en_bolsa_total_us": 2160,
      "camino_en_riesgo": true
     }
    },
    "finanzas": {
-    "precio_us_t": 185,
+    "precio_us_t": 305,
     "serie_precio_us_t": [
      [
       "jun",
-      172
+      292
      ],
      [
       "jul",
-      176
+      296
      ],
      [
       "ago",
-      174
+      299
      ],
      [
       "sep",
-      181
+      301
      ],
      [
       "oct",
-      183
+      303
      ],
      [
       "nov",
-      185
+      305
      ]
     ],
     "futuros": [
      {
-      "mes": "abril de 2027",
-      "us_t": 178
+      "mes": "mayo de 2027",
+      "us_t": 298
      },
      {
       "mes": "julio de 2027",
-      "us_t": 190
+      "us_t": 312
      }
     ],
-    "vendido_pct": 30,
-    "vendido_us_t": 182,
+    "vendido_pct": 15,
+    "vendido_us_t": 300,
     "costos_us_ha": {
-     "semilla": 165,
-     "fertilizante": 210,
-     "agroquímicos": 85,
-     "labores": 75,
-     "cosecha": 95,
-     "alquiler": 420
+     "semilla": 70,
+     "fertilizante": 55,
+     "agroquímicos": 95,
+     "labores": 60,
+     "cosecha": 70,
+     "alquiler": 380
     },
     "comercializacion_pct": 2,
-    "costo_financiero_us_t_mes": 0.5,
+    "costo_financiero_us_t_mes": 0.8,
     "seguro": {
      "cubre": "granizo",
-     "suma_asegurada_us_ha": 900,
-     "prima_pct": 3
+     "suma_asegurada_us_ha": 1000,
+     "prima_pct": 2.5
     },
     "credito": {
-     "monto_us": 30000,
-     "tasa_anual_pct": 9,
+     "monto_us": 20000,
+     "tasa_anual_pct": 8,
      "dias": 180
     },
     "compra_conjunta": {
-     "descuento_pct": 8,
+     "descuento_pct": 6,
      "rubros": [
       "semilla",
-      "fertilizante",
       "agroquímicos"
      ]
     },
     "calculos": {
-     "ingreso_us_ha": 1758,
+     "ingreso_us_ha": 1098,
      "costos_us_ha": {
-      "semilla": 165,
-      "fertilizante": 210,
-      "agroquímicos": 85,
-      "labores": 75,
-      "cosecha": 95,
-      "alquiler": 420,
-      "seguro": 27,
-      "flete": 143,
-      "comercialización": 35
+      "semilla": 70,
+      "fertilizante": 55,
+      "agroquímicos": 95,
+      "labores": 60,
+      "cosecha": 70,
+      "alquiler": 380,
+      "seguro": 25,
+      "flete": 40,
+      "comercialización": 22
      },
-     "costo_total_us_ha": 1255,
-     "margen_us_ha": 503,
-     "margen_total_us": 43597,
-     "rinde_de_indiferencia_t_ha": 6.5,
+     "costo_total_us_ha": 817,
+     "margen_us_ha": 281,
+     "margen_total_us": 33773,
+     "rinde_de_indiferencia_t_ha": 2.6,
      "escenarios": [
       {
        "nombre": "si el precio baja 10 por ciento",
-       "margen_us_ha": 331
+       "margen_us_ha": 174
       },
       {
        "nombre": "si el precio sube 10 por ciento",
-       "margen_us_ha": 675
+       "margen_us_ha": 389
       },
       {
        "nombre": "si el rinde baja 20 por ciento",
-       "margen_us_ha": 187
+       "margen_us_ha": 74
       },
       {
        "nombre": "si el rinde sube 20 por ciento",
-       "margen_us_ha": 819
+       "margen_us_ha": 489
       }
      ],
      "vender_o_guardar": {
-      "vender_en": "abril de 2027",
-      "precio_us_t": 178,
+      "vender_en": "mayo de 2027",
+      "precio_us_t": 298,
       "guardar_hasta": "julio de 2027",
-      "precio_despues_us_t": 190,
-      "costo_de_guardar_us_t": 6.5,
-      "diferencia_us_t": 5.5,
+      "precio_despues_us_t": 312,
+      "costo_de_guardar_us_t": 6.6,
+      "diferencia_us_t": 7.4,
       "conviene_guardar": true
      },
-     "vendido_t": 247,
-     "por_vender_t": 577,
+     "vendido_t": 65,
+     "por_vender_t": 367,
      "seguro": {
-      "prima_us_ha": 27,
-      "prima_total_us": 2341,
-      "suma_total_us": 78030
+      "prima_us_ha": 25,
+      "prima_total_us": 3000,
+      "suma_total_us": 120000
      },
      "credito": {
-      "intereses_us": 1332,
-      "devolucion_us": 31332,
-      "pct_del_ingreso": 20.6
+      "intereses_us": 789,
+      "devolucion_us": 20789,
+      "pct_del_ingreso": 15.8
      },
      "compra_conjunta": {
-      "ahorro_us_ha": 36.8,
-      "ahorro_total_us": 3191
+      "ahorro_us_ha": 9.9,
+      "ahorro_total_us": 1188
      }
     }
    },
@@ -1220,18 +1283,17 @@
      {
       "nombre": "siembra",
       "hecho": true,
-      "fecha": "2026-09-07",
-      "origen": "verificado",
-      "sensor": "NISAR",
-      "detalle": "radar NISAR, verificado"
+      "fecha": "2026-11-05"
      },
      {
       "nombre": "fertilización",
-      "hecho": false
+      "hecho": true,
+      "fecha": "2026-11-05"
      },
      {
       "nombre": "monitoreo",
-      "hecho": false
+      "hecho": true,
+      "fecha": "2026-11-24"
      },
      {
       "nombre": "cosecha",
@@ -1251,12 +1313,2129 @@
      }
     ],
     "calculos": {
-     "hechos": 1,
+     "hechos": 3,
      "total": 7,
-     "pct": 14,
-     "proximo": "fertilización"
+     "pct": 43,
+     "proximo": "cosecha"
     }
-   }
+   },
+   "lotes": [
+    {
+     "nombre": "Casilda",
+     "data": {
+      "ejemplo": false,
+      "fuente": {
+       "nombre": "LoTestigo",
+       "nota": "datos abiertos de la NASA",
+       "resumen": "Lote de prueba de LoTestigo. El lote, la siembra, el verdor, la lluvia, el suelo y la trazabilidad son reales (datos abiertos de la NASA); el rinde, las tareas, las zonas de vigor, el pronóstico, la logística y las finanzas son valores de ejemplo.",
+       "generado": "2026-11-26"
+      },
+      "de_ejemplo": [
+       "lote.rinde_esperado_t_ha",
+       "campana.tareas",
+       "monitoreo.zonas",
+       "clima.pronostico",
+       "logistica",
+       "finanzas",
+       "fertilizacion"
+      ],
+      "moneda": "dólares",
+      "simbolo_moneda": "US$",
+      "lote": {
+       "nombre": "Lote de prueba",
+       "lugar": "Casilda, Santa Fe",
+       "apodos": [
+        "casilda",
+        "lote de prueba"
+       ],
+       "latitud": -33.084,
+       "longitud": -61.1891,
+       "hectareas": 86.7,
+       "cultivo": "maíz",
+       "rinde_esperado_t_ha": 9.5,
+       "contorno": [
+        [
+         0.0,
+         0.323
+        ],
+        [
+         0.531,
+         0.0
+        ],
+        [
+         1.0,
+         0.677
+        ],
+        [
+         0.469,
+         1.0
+        ]
+       ],
+       "proporcion": 0.94,
+       "altura_m": 80,
+       "cultivo_origen": "estimado",
+       "calculos": {
+        "toneladas": 824
+       }
+      },
+      "campana": {
+       "etapas": [
+        {
+         "nombre": "siembra",
+         "fecha": "2026-09-07",
+         "margen_dias": 6,
+         "sensor": "NISAR",
+         "origen": "verificado",
+         "nota": "detectada por el radar NISAR, con 6 días de margen"
+        },
+        {
+         "nombre": "emergencia",
+         "fecha": "2026-09-17",
+         "estimada": true
+        },
+        {
+         "nombre": "crecimiento",
+         "fecha": "2026-10-01",
+         "nota": "hojas y tallo, antes de la floración",
+         "estimada": true
+        },
+        {
+         "nombre": "floración",
+         "fecha": "2026-12-12",
+         "estimada": true
+        },
+        {
+         "nombre": "madurez",
+         "fecha": "2027-02-20",
+         "estimada": true
+        },
+        {
+         "nombre": "cosecha",
+         "fecha": "2027-03-10",
+         "estimada": true
+        }
+       ],
+       "tareas": [
+        {
+         "fecha": "2026-12-01",
+         "tarea": "Recorrer a pie la zona de vigor bajo"
+        },
+        {
+         "fecha": "2026-12-09",
+         "tarea": "Monitorear plagas antes de la floración"
+        }
+       ],
+       "nombre": "2026/27",
+       "calculos": {
+        "hoy": "2026-11-26",
+        "dias_desde_siembra": 80,
+        "etapa_actual": "crecimiento",
+        "proxima_etapa": "floración",
+        "dias_a_proxima_etapa": 16,
+        "dias_a_cosecha": 104,
+        "avance_pct": 43,
+        "proxima_tarea": {
+         "fecha": "2026-12-01",
+         "tarea": "Recorrer a pie la zona de vigor bajo"
+        }
+       }
+      },
+      "monitoreo": {
+       "fuente": "satélite HLS, celdas de 30 metros",
+       "fecha": "2026-10-31",
+       "zonas": [
+        {
+         "nombre": "alto",
+         "hectareas": 55.3,
+         "ndvi": [
+          0.33,
+          0.41
+         ],
+         "pct": 64
+        },
+        {
+         "nombre": "medio",
+         "hectareas": 22.7,
+         "ndvi": [
+          0.27,
+          0.33
+         ],
+         "pct": 26
+        },
+        {
+         "nombre": "bajo",
+         "hectareas": 8.7,
+         "ndvi": [
+          0.21,
+          0.27
+         ],
+         "pct": 10
+        }
+       ],
+       "zona_baja": "la esquina norte",
+       "serie_ndvi": [
+        [
+         "2026-08-28",
+         0.23
+        ],
+        [
+         "2026-10-31",
+         0.34
+        ]
+       ],
+       "radar": {
+        "sensor": "NISAR",
+        "producto": "GCOV",
+        "pasada": "path 111 frame 105 descendente",
+        "fechas_comparadas": [
+         "2026-09-01",
+         "2026-09-13"
+        ],
+        "cambio_hh_db": -1.78,
+        "cambio_hv_db": 0.81,
+        "umbral_db": 1.03,
+        "umbral_validado": false
+       },
+       "grilla": {
+        "filas": 12,
+        "columnas": 12,
+        "ndvi": [
+         [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          0.21,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null,
+          null,
+          0.24,
+          0.23,
+          0.22,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          0.3,
+          0.28,
+          0.27,
+          0.26,
+          0.25,
+          0.27,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          null,
+          0.34,
+          0.32,
+          0.3,
+          0.29,
+          0.28,
+          0.27,
+          0.28,
+          0.29,
+          null,
+          null,
+          null
+         ],
+         [
+          0.36,
+          0.35,
+          0.33,
+          0.32,
+          0.31,
+          0.3,
+          0.29,
+          0.31,
+          0.31,
+          null,
+          null,
+          null
+         ],
+         [
+          null,
+          0.36,
+          0.35,
+          0.34,
+          0.33,
+          0.33,
+          0.32,
+          0.33,
+          0.33,
+          0.34,
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          0.36,
+          0.35,
+          0.35,
+          0.34,
+          0.34,
+          0.34,
+          0.35,
+          0.36,
+          0.37,
+          null
+         ],
+         [
+          null,
+          null,
+          null,
+          0.37,
+          0.37,
+          0.36,
+          0.36,
+          0.37,
+          0.37,
+          0.37,
+          0.38,
+          0.39
+         ],
+         [
+          null,
+          null,
+          null,
+          0.39,
+          0.38,
+          0.38,
+          0.38,
+          0.38,
+          0.38,
+          0.39,
+          0.39,
+          null
+         ],
+         [
+          null,
+          null,
+          null,
+          null,
+          0.4,
+          0.4,
+          0.39,
+          0.4,
+          0.4,
+          0.4,
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null,
+          null,
+          null,
+          0.41,
+          0.4,
+          0.41,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null,
+          null,
+          null,
+          0.41,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ]
+        ]
+       },
+       "calculos": {
+        "ndvi_actual": 0.34,
+        "cambio_ndvi": 0.11,
+        "dias_entre_imagenes": 64,
+        "hectareas_a_revisar": 8.7,
+        "pct_a_revisar": 10
+       }
+      },
+      "clima": {
+       "lluvia_30_dias_mm": 76,
+       "lluvia_normal_30_dias_mm": 91,
+       "lluvia_7_dias_mm": 12,
+       "pronostico_7_dias_mm": 38,
+       "probabilidad_mas_de_20_mm_pct": 75,
+       "humedad_suelo_pct": 20.7,
+       "temperatura_maxima_c": 33,
+       "riesgo_helada": "bajo",
+       "lluvia_mensual_mm": [
+        [
+         "may",
+         19,
+         53
+        ],
+        [
+         "jun",
+         22,
+         7
+        ],
+        [
+         "jul",
+         55,
+         27
+        ],
+        [
+         "ago",
+         37,
+         47
+        ],
+        [
+         "sep",
+         46,
+         44
+        ],
+        [
+         "oct",
+         82,
+         92
+        ]
+       ],
+       "humedad_suelo_fecha": "2026-11-02",
+       "fuente_humedad": "satélite SMAP, humedad volumétrica",
+       "lluvia_al": "2026-11-14",
+       "fuente_lluvia": "satélite IMERG",
+       "producto_lluvia": "GPM_3IMERGDF V07 (Final) y GPM_3IMERGDL V07 (Late)",
+       "lluvia_normal_de": "2020 a 2025",
+       "calculos": {
+        "anomalia_lluvia_pct": -16,
+        "riesgo_falta_de_agua": "bajo",
+        "riesgo_lluvia_fuerte": "alto",
+        "camino_en_riesgo": true
+       }
+      },
+      "suelo": {
+       "textura": "franco arcillo limoso",
+       "arcilla_pct": 27.4,
+       "limo_pct": 66.0,
+       "arena_pct": 6.7,
+       "a_km": 0.0,
+       "fuente": "SoilGrids 2.0 (ISRIC), de 0 a 30 centímetros, celdas de 250 metros"
+      },
+      "uso_del_suelo": {
+       "desde": 2020,
+       "hasta": 2025,
+       "clase": "cultivo",
+       "cambios": false,
+       "fuente": "MODIS MCD12Q1, celdas de 500 metros",
+       "consulta": "2026-11-14",
+       "nota": "orientativo: ve que hubo cultivo, no cuál",
+       "campanas": [
+        {
+         "campana": "2026/27",
+         "cultivo": "maíz",
+         "origen": "estimado"
+        }
+       ],
+       "rotacion": null
+      },
+      "fertilizacion": {
+       "analisis": {
+        "fecha": "2026-08-25",
+        "fosforo_ppm": 14,
+        "materia_organica_pct": 3.1,
+        "nitratos_kg_ha": 45,
+        "azufre_ppm": 9
+       },
+       "plan": [
+        {
+         "producto": "fosfato monoamónico",
+         "kg_ha": 100,
+         "n_pct": 11,
+         "p_pct": 22.7,
+         "s_pct": 0,
+         "momento": "a la siembra",
+         "fecha": "2026-09-07",
+         "hecho": false
+        },
+        {
+         "producto": "urea",
+         "kg_ha": 220,
+         "n_pct": 46,
+         "p_pct": 0,
+         "s_pct": 0,
+         "momento": "en V6",
+         "fecha": "2026-12-02",
+         "hecho": false
+        }
+       ],
+       "calculos": {
+        "cultivo_fija_nitrogeno": false,
+        "nitrogeno_necesario_kg_ha": 209,
+        "nitrogeno_del_suelo_kg_ha": 45,
+        "nitrogeno_del_plan_kg_ha": 112,
+        "nitrogeno_aplicado_kg_ha": 0,
+        "nitrogeno_faltante_kg_ha": 52,
+        "urea_extra_kg_ha": 113,
+        "fosforo_del_plan_kg_ha": 22.7,
+        "fosforo_que_se_lleva_kg_ha": 25.7,
+        "reposicion_fosforo_pct": 88,
+        "nivel_fosforo": "bajo",
+        "azufre_del_plan_kg_ha": 0.0,
+        "hechas": 0,
+        "pendientes": 1,
+        "sin_registro": 1,
+        "proxima": {
+         "producto": "urea",
+         "kg_ha": 220,
+         "n_pct": 46,
+         "p_pct": 0,
+         "s_pct": 0,
+         "momento": "en V6",
+         "fecha": "2026-12-02",
+         "hecho": false
+        }
+       }
+      },
+      "territorio": {
+       "zona_urbana": {
+        "localidad": "Casilda",
+        "distancia_m": 830,
+        "franja_terrestre_m": 500,
+        "dentro_franja_terrestre_pct": 0,
+        "franja_aerea_m": 3000,
+        "dentro_franja_aerea_pct": 100,
+        "estado": "posible conflicto",
+        "norma": "Ley 11.273 de Santa Fe, artículos 33 y 34",
+        "fuente": "áreas urbanas aproximadas de OpenStreetMap"
+       },
+       "bosque_nativo": {
+        "superpone": false,
+        "mas_cercano_m": 1370,
+        "categoria": "II",
+        "estado": "sin conflicto detectado",
+        "fuente": "OTBN de Santa Fe, Ley 26.331, categorías I y II"
+       },
+       "bpa": {
+        "estado": "sin declarar"
+       }
+      },
+      "logistica": {
+       "acopio": {
+        "nombre": "el acopio de Casilda",
+        "km": 18,
+        "km_de_tierra": 6,
+        "flete_us_t": 7
+       },
+       "puerto": {
+        "nombre": "el puerto de Gran Rosario",
+        "km": 62,
+        "flete_us_t": 15
+       },
+       "camion_t": 30,
+       "silobolsa_t": 200,
+       "silobolsa_costo_us_t": 5,
+       "cosechadora_ha_dia": 25,
+       "camino_cortado_desde_mm": 20,
+       "camino_cortado_dias": 2,
+       "calculos": {
+        "toneladas": 824,
+        "camiones": 28,
+        "dias_de_cosecha": 4,
+        "toneladas_por_dia": 206,
+        "camiones_por_dia": 7,
+        "flete_acopio_total_us": 5766,
+        "flete_puerto_total_us": 12355,
+        "flete_puerto_pct_del_precio": 8.1,
+        "flete_acopio_pct_del_precio": 3.8,
+        "silobolsas": 5,
+        "guardar_en_bolsa_total_us": 4118,
+        "camino_en_riesgo": true
+       }
+      },
+      "finanzas": {
+       "precio_us_t": 185,
+       "serie_precio_us_t": [
+        [
+         "jun",
+         172
+        ],
+        [
+         "jul",
+         176
+        ],
+        [
+         "ago",
+         174
+        ],
+        [
+         "sep",
+         181
+        ],
+        [
+         "oct",
+         183
+        ],
+        [
+         "nov",
+         185
+        ]
+       ],
+       "futuros": [
+        {
+         "mes": "abril de 2027",
+         "us_t": 178
+        },
+        {
+         "mes": "julio de 2027",
+         "us_t": 190
+        }
+       ],
+       "vendido_pct": 30,
+       "vendido_us_t": 182,
+       "costos_us_ha": {
+        "semilla": 165,
+        "fertilizante": 210,
+        "agroquímicos": 85,
+        "labores": 75,
+        "cosecha": 95,
+        "alquiler": 420
+       },
+       "comercializacion_pct": 2,
+       "costo_financiero_us_t_mes": 0.5,
+       "seguro": {
+        "cubre": "granizo",
+        "suma_asegurada_us_ha": 900,
+        "prima_pct": 3
+       },
+       "credito": {
+        "monto_us": 30000,
+        "tasa_anual_pct": 9,
+        "dias": 180
+       },
+       "compra_conjunta": {
+        "descuento_pct": 8,
+        "rubros": [
+         "semilla",
+         "fertilizante",
+         "agroquímicos"
+        ]
+       },
+       "calculos": {
+        "ingreso_us_ha": 1758,
+        "costos_us_ha": {
+         "semilla": 165,
+         "fertilizante": 210,
+         "agroquímicos": 85,
+         "labores": 75,
+         "cosecha": 95,
+         "alquiler": 420,
+         "seguro": 27,
+         "flete": 143,
+         "comercialización": 35
+        },
+        "costo_total_us_ha": 1255,
+        "margen_us_ha": 503,
+        "margen_total_us": 43597,
+        "rinde_de_indiferencia_t_ha": 6.5,
+        "escenarios": [
+         {
+          "nombre": "si el precio baja 10 por ciento",
+          "margen_us_ha": 331
+         },
+         {
+          "nombre": "si el precio sube 10 por ciento",
+          "margen_us_ha": 675
+         },
+         {
+          "nombre": "si el rinde baja 20 por ciento",
+          "margen_us_ha": 187
+         },
+         {
+          "nombre": "si el rinde sube 20 por ciento",
+          "margen_us_ha": 819
+         }
+        ],
+        "vender_o_guardar": {
+         "vender_en": "abril de 2027",
+         "precio_us_t": 178,
+         "guardar_hasta": "julio de 2027",
+         "precio_despues_us_t": 190,
+         "costo_de_guardar_us_t": 6.5,
+         "diferencia_us_t": 5.5,
+         "conviene_guardar": true
+        },
+        "vendido_t": 247,
+        "por_vender_t": 577,
+        "seguro": {
+         "prima_us_ha": 27,
+         "prima_total_us": 2341,
+         "suma_total_us": 78030
+        },
+        "credito": {
+         "intereses_us": 1332,
+         "devolucion_us": 31332,
+         "pct_del_ingreso": 20.6
+        },
+        "compra_conjunta": {
+         "ahorro_us_ha": 36.8,
+         "ahorro_total_us": 3191
+        }
+       }
+      },
+      "trazabilidad": {
+       "pasos": [
+        {
+         "nombre": "siembra",
+         "hecho": true,
+         "fecha": "2026-09-07",
+         "origen": "verificado",
+         "sensor": "NISAR",
+         "detalle": "radar NISAR, verificado"
+        },
+        {
+         "nombre": "fertilización",
+         "hecho": false
+        },
+        {
+         "nombre": "monitoreo",
+         "hecho": false
+        },
+        {
+         "nombre": "cosecha",
+         "hecho": false
+        },
+        {
+         "nombre": "transporte",
+         "hecho": false
+        },
+        {
+         "nombre": "acopio",
+         "hecho": false
+        },
+        {
+         "nombre": "puerto",
+         "hecho": false
+        }
+       ],
+       "calculos": {
+        "hechos": 1,
+        "total": 7,
+        "pct": 14,
+        "proximo": "fertilización"
+       }
+      }
+     }
+    },
+    {
+     "nombre": "Rosario",
+     "data": {
+      "ejemplo": true,
+      "moneda": "dólares",
+      "simbolo_moneda": "US$",
+      "lote": {
+       "nombre": "La Rinconada",
+       "lugar": "Zavalla, Rosario, Santa Fe",
+       "apodos": [
+        "rosario",
+        "zavalla",
+        "la rinconada",
+        "rinconada"
+       ],
+       "latitud": -33.021,
+       "longitud": -60.884,
+       "hectareas": 120,
+       "cultivo": "soja",
+       "rinde_esperado_t_ha": 3.6,
+       "contorno": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         1.0,
+         0.0
+        ],
+        [
+         1.0,
+         1.0
+        ],
+        [
+         0.0,
+         1.0
+        ]
+       ],
+       "proporcion": 0.55,
+       "altura_m": 42,
+       "cultivo_origen": "declarado",
+       "calculos": {
+        "toneladas": 432
+       }
+      },
+      "campana": {
+       "nombre": "2026/27",
+       "etapas": [
+        {
+         "nombre": "siembra",
+         "fecha": "2026-11-05"
+        },
+        {
+         "nombre": "emergencia",
+         "fecha": "2026-11-12"
+        },
+        {
+         "nombre": "crecimiento",
+         "fecha": "2026-12-15",
+         "estimada": true,
+         "nota": "hojas, hasta seis nudos"
+        },
+        {
+         "nombre": "floración",
+         "fecha": "2027-01-10",
+         "estimada": true
+        },
+        {
+         "nombre": "llenado de granos",
+         "fecha": "2027-02-10",
+         "estimada": true
+        },
+        {
+         "nombre": "madurez",
+         "fecha": "2027-03-25",
+         "estimada": true
+        },
+        {
+         "nombre": "cosecha",
+         "fecha": "2027-04-10",
+         "estimada": true
+        }
+       ],
+       "tareas": [
+        {
+         "fecha": "2026-12-03",
+         "tarea": "Controlar malezas en postemergencia"
+        },
+        {
+         "fecha": "2026-12-20",
+         "tarea": "Monitorear orugas y chinches"
+        },
+        {
+         "fecha": "2027-01-15",
+         "tarea": "Evaluar fungicida en floración"
+        }
+       ],
+       "calculos": {
+        "hoy": "2026-11-26",
+        "dias_desde_siembra": 21,
+        "etapa_actual": "emergencia",
+        "proxima_etapa": "crecimiento",
+        "dias_a_proxima_etapa": 19,
+        "dias_a_cosecha": 135,
+        "avance_pct": 13,
+        "proxima_tarea": {
+         "fecha": "2026-12-03",
+         "tarea": "Controlar malezas en postemergencia"
+        }
+       }
+      },
+      "monitoreo": {
+       "fuente": "satélite Sentinel-2, celdas de 10 metros",
+       "fecha": "2026-11-24",
+       "zonas": [
+        {
+         "nombre": "alto",
+         "hectareas": 84,
+         "ndvi": [
+          0.28,
+          0.36
+         ],
+         "pct": 70
+        },
+        {
+         "nombre": "medio",
+         "hectareas": 27.6,
+         "ndvi": [
+          0.22,
+          0.28
+         ],
+         "pct": 23
+        },
+        {
+         "nombre": "bajo",
+         "hectareas": 8.4,
+         "ndvi": [
+          0.15,
+          0.22
+         ],
+         "pct": 7
+        }
+       ],
+       "zona_baja": "el bajo del sur",
+       "serie_ndvi": [
+        [
+         "2026-11-14",
+         0.19
+        ],
+        [
+         "2026-11-24",
+         0.29
+        ]
+       ],
+       "grilla": {
+        "filas": 12,
+        "columnas": 12,
+        "ndvi": [
+         [
+          0.36,
+          0.36,
+          0.36,
+          0.35,
+          0.35,
+          0.35,
+          0.34,
+          0.34,
+          0.34,
+          0.33,
+          0.33,
+          0.33
+         ],
+         [
+          0.36,
+          0.36,
+          0.35,
+          0.35,
+          0.35,
+          0.34,
+          0.33,
+          0.33,
+          0.32,
+          0.32,
+          0.32,
+          0.31
+         ],
+         [
+          0.36,
+          0.35,
+          0.35,
+          0.34,
+          0.34,
+          0.33,
+          0.32,
+          0.31,
+          0.31,
+          0.31,
+          0.3,
+          0.3
+         ],
+         [
+          0.35,
+          0.35,
+          0.34,
+          0.34,
+          0.32,
+          0.32,
+          0.31,
+          0.3,
+          0.3,
+          0.3,
+          0.29,
+          0.29
+         ],
+         [
+          0.35,
+          0.35,
+          0.34,
+          0.32,
+          0.32,
+          0.31,
+          0.3,
+          0.29,
+          0.29,
+          0.28,
+          0.28,
+          0.28
+         ],
+         [
+          0.35,
+          0.34,
+          0.33,
+          0.32,
+          0.31,
+          0.3,
+          0.29,
+          0.29,
+          0.28,
+          0.27,
+          0.27,
+          0.26
+         ],
+         [
+          0.34,
+          0.33,
+          0.32,
+          0.31,
+          0.3,
+          0.29,
+          0.28,
+          0.27,
+          0.26,
+          0.25,
+          0.25,
+          0.24
+         ],
+         [
+          0.34,
+          0.33,
+          0.31,
+          0.3,
+          0.29,
+          0.29,
+          0.28,
+          0.26,
+          0.25,
+          0.24,
+          0.23,
+          0.23
+         ],
+         [
+          0.34,
+          0.32,
+          0.31,
+          0.3,
+          0.29,
+          0.28,
+          0.26,
+          0.25,
+          0.24,
+          0.23,
+          0.22,
+          0.21
+         ],
+         [
+          0.33,
+          0.32,
+          0.31,
+          0.3,
+          0.29,
+          0.27,
+          0.26,
+          0.24,
+          0.23,
+          0.22,
+          0.2,
+          0.18
+         ],
+         [
+          0.33,
+          0.32,
+          0.3,
+          0.29,
+          0.28,
+          0.27,
+          0.25,
+          0.24,
+          0.22,
+          0.2,
+          0.17,
+          0.16
+         ],
+         [
+          0.33,
+          0.31,
+          0.3,
+          0.29,
+          0.28,
+          0.26,
+          0.24,
+          0.23,
+          0.22,
+          0.19,
+          0.17,
+          0.15
+         ]
+        ]
+       },
+       "calculos": {
+        "ndvi_actual": 0.29,
+        "cambio_ndvi": 0.1,
+        "dias_entre_imagenes": 10,
+        "hectareas_a_revisar": 8.4,
+        "pct_a_revisar": 7
+       }
+      },
+      "clima": {
+       "lluvia_30_dias_mm": 104,
+       "lluvia_normal_30_dias_mm": 98,
+       "lluvia_7_dias_mm": 22,
+       "pronostico_7_dias_mm": 30,
+       "probabilidad_mas_de_20_mm_pct": 55,
+       "humedad_suelo_pct": 31,
+       "temperatura_maxima_c": 31,
+       "riesgo_helada": "bajo",
+       "lluvia_mensual_mm": [
+        [
+         "jun",
+         18,
+         30
+        ],
+        [
+         "jul",
+         22,
+         26
+        ],
+        [
+         "ago",
+         35,
+         31
+        ],
+        [
+         "sep",
+         52,
+         55
+        ],
+        [
+         "oct",
+         118,
+         102
+        ],
+        [
+         "nov",
+         104,
+         98
+        ]
+       ],
+       "calculos": {
+        "anomalia_lluvia_pct": 6,
+        "riesgo_falta_de_agua": "bajo",
+        "riesgo_lluvia_fuerte": "medio",
+        "camino_en_riesgo": true
+       }
+      },
+      "suelo": {
+       "textura": "franco limoso, Argiudol típico de la serie Roldán",
+       "arcilla_pct": 24,
+       "limo_pct": 66,
+       "arena_pct": 10,
+       "materia_organica_pct": 2.6,
+       "ph": 6.1
+      },
+      "uso_del_suelo": {
+       "desde": 2023,
+       "hasta": 2026,
+       "clase": "cultivo",
+       "campanas": [
+        {
+         "campana": "2023/24",
+         "cultivo": "maíz"
+        },
+        {
+         "campana": "2024/25",
+         "cultivo": "trigo y soja de segunda"
+        },
+        {
+         "campana": "2025/26",
+         "cultivo": "maíz"
+        },
+        {
+         "campana": "2026/27",
+         "cultivo": "soja"
+        }
+       ],
+       "rotacion": {
+        "campanas": 4,
+        "gramineas": 3,
+        "repite": false,
+        "pct_gramineas": 75
+       }
+      },
+      "fertilizacion": {
+       "analisis": {
+        "fecha": "2026-09-20",
+        "fosforo_ppm": 11,
+        "materia_organica_pct": 2.6,
+        "nitratos_kg_ha": 38,
+        "azufre_ppm": 7
+       },
+       "plan": [
+        {
+         "producto": "superfosfato simple",
+         "kg_ha": 120,
+         "n_pct": 0,
+         "p_pct": 9,
+         "s_pct": 12,
+         "momento": "a la siembra",
+         "fecha": "2026-11-05",
+         "hecho": true
+        },
+        {
+         "producto": "inoculante y tratamiento de semilla",
+         "kg_ha": 0,
+         "momento": "a la siembra",
+         "fecha": "2026-11-05",
+         "hecho": true
+        }
+       ],
+       "calculos": {
+        "cultivo_fija_nitrogeno": true,
+        "nitrogeno_necesario_kg_ha": null,
+        "nitrogeno_del_suelo_kg_ha": 38,
+        "nitrogeno_del_plan_kg_ha": 0,
+        "nitrogeno_aplicado_kg_ha": 0,
+        "nitrogeno_faltante_kg_ha": null,
+        "urea_extra_kg_ha": 0,
+        "fosforo_del_plan_kg_ha": 10.8,
+        "fosforo_que_se_lleva_kg_ha": 19.4,
+        "reposicion_fosforo_pct": 56,
+        "nivel_fosforo": "bajo",
+        "azufre_del_plan_kg_ha": 14.4,
+        "hechas": 2,
+        "pendientes": 0,
+        "sin_registro": 0,
+        "proxima": null
+       }
+      },
+      "territorio": {
+       "zona_urbana": {
+        "localidad": "Zavalla",
+        "distancia_m": 1900,
+        "franja_terrestre_m": 500,
+        "dentro_franja_terrestre_pct": 0,
+        "franja_aerea_m": 3000,
+        "dentro_franja_aerea_pct": 35,
+        "estado": "posible conflicto"
+       },
+       "bosque_nativo": {
+        "superpone": false,
+        "mas_cercano_m": 5200,
+        "estado": "sin conflicto detectado"
+       }
+      },
+      "logistica": {
+       "acopio": {
+        "nombre": "el acopio de Zavalla",
+        "km": 7,
+        "km_de_tierra": 2,
+        "flete_us_t": 5
+       },
+       "puerto": {
+        "nombre": "el puerto de San Lorenzo",
+        "km": 48,
+        "flete_us_t": 11
+       },
+       "camion_t": 30,
+       "silobolsa_t": 200,
+       "silobolsa_costo_us_t": 5,
+       "cosechadora_ha_dia": 40,
+       "camino_cortado_desde_mm": 25,
+       "camino_cortado_dias": 1,
+       "calculos": {
+        "toneladas": 432,
+        "camiones": 15,
+        "dias_de_cosecha": 3,
+        "toneladas_por_dia": 144,
+        "camiones_por_dia": 5,
+        "flete_acopio_total_us": 2160,
+        "flete_puerto_total_us": 4752,
+        "flete_puerto_pct_del_precio": 3.6,
+        "flete_acopio_pct_del_precio": 1.6,
+        "silobolsas": 3,
+        "guardar_en_bolsa_total_us": 2160,
+        "camino_en_riesgo": true
+       }
+      },
+      "finanzas": {
+       "precio_us_t": 305,
+       "serie_precio_us_t": [
+        [
+         "jun",
+         292
+        ],
+        [
+         "jul",
+         296
+        ],
+        [
+         "ago",
+         299
+        ],
+        [
+         "sep",
+         301
+        ],
+        [
+         "oct",
+         303
+        ],
+        [
+         "nov",
+         305
+        ]
+       ],
+       "futuros": [
+        {
+         "mes": "mayo de 2027",
+         "us_t": 298
+        },
+        {
+         "mes": "julio de 2027",
+         "us_t": 312
+        }
+       ],
+       "vendido_pct": 15,
+       "vendido_us_t": 300,
+       "costos_us_ha": {
+        "semilla": 70,
+        "fertilizante": 55,
+        "agroquímicos": 95,
+        "labores": 60,
+        "cosecha": 70,
+        "alquiler": 380
+       },
+       "comercializacion_pct": 2,
+       "costo_financiero_us_t_mes": 0.8,
+       "seguro": {
+        "cubre": "granizo",
+        "suma_asegurada_us_ha": 1000,
+        "prima_pct": 2.5
+       },
+       "credito": {
+        "monto_us": 20000,
+        "tasa_anual_pct": 8,
+        "dias": 180
+       },
+       "compra_conjunta": {
+        "descuento_pct": 6,
+        "rubros": [
+         "semilla",
+         "agroquímicos"
+        ]
+       },
+       "calculos": {
+        "ingreso_us_ha": 1098,
+        "costos_us_ha": {
+         "semilla": 70,
+         "fertilizante": 55,
+         "agroquímicos": 95,
+         "labores": 60,
+         "cosecha": 70,
+         "alquiler": 380,
+         "seguro": 25,
+         "flete": 40,
+         "comercialización": 22
+        },
+        "costo_total_us_ha": 817,
+        "margen_us_ha": 281,
+        "margen_total_us": 33773,
+        "rinde_de_indiferencia_t_ha": 2.6,
+        "escenarios": [
+         {
+          "nombre": "si el precio baja 10 por ciento",
+          "margen_us_ha": 174
+         },
+         {
+          "nombre": "si el precio sube 10 por ciento",
+          "margen_us_ha": 389
+         },
+         {
+          "nombre": "si el rinde baja 20 por ciento",
+          "margen_us_ha": 74
+         },
+         {
+          "nombre": "si el rinde sube 20 por ciento",
+          "margen_us_ha": 489
+         }
+        ],
+        "vender_o_guardar": {
+         "vender_en": "mayo de 2027",
+         "precio_us_t": 298,
+         "guardar_hasta": "julio de 2027",
+         "precio_despues_us_t": 312,
+         "costo_de_guardar_us_t": 6.6,
+         "diferencia_us_t": 7.4,
+         "conviene_guardar": true
+        },
+        "vendido_t": 65,
+        "por_vender_t": 367,
+        "seguro": {
+         "prima_us_ha": 25,
+         "prima_total_us": 3000,
+         "suma_total_us": 120000
+        },
+        "credito": {
+         "intereses_us": 789,
+         "devolucion_us": 20789,
+         "pct_del_ingreso": 15.8
+        },
+        "compra_conjunta": {
+         "ahorro_us_ha": 9.9,
+         "ahorro_total_us": 1188
+        }
+       }
+      },
+      "trazabilidad": {
+       "pasos": [
+        {
+         "nombre": "siembra",
+         "hecho": true,
+         "fecha": "2026-11-05"
+        },
+        {
+         "nombre": "fertilización",
+         "hecho": true,
+         "fecha": "2026-11-05"
+        },
+        {
+         "nombre": "monitoreo",
+         "hecho": true,
+         "fecha": "2026-11-24"
+        },
+        {
+         "nombre": "cosecha",
+         "hecho": false
+        },
+        {
+         "nombre": "transporte",
+         "hecho": false
+        },
+        {
+         "nombre": "acopio",
+         "hecho": false
+        },
+        {
+         "nombre": "puerto",
+         "hecho": false
+        }
+       ],
+       "calculos": {
+        "hechos": 3,
+        "total": 7,
+        "pct": 43,
+        "proximo": "cosecha"
+       }
+      }
+     }
+    },
+    {
+     "nombre": "Tandil",
+     "data": {
+      "ejemplo": true,
+      "moneda": "dólares",
+      "simbolo_moneda": "US$",
+      "lote": {
+       "nombre": "El Mirador",
+       "lugar": "Gardey, Tandil, Buenos Aires",
+       "apodos": [
+        "tandil",
+        "gardey",
+        "el mirador",
+        "mirador"
+       ],
+       "latitud": -37.283,
+       "longitud": -59.362,
+       "hectareas": 150,
+       "cultivo": "trigo",
+       "rinde_esperado_t_ha": 5.2,
+       "contorno": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.62,
+         0.0
+        ],
+        [
+         0.62,
+         0.45
+        ],
+        [
+         1.0,
+         0.45
+        ],
+        [
+         1.0,
+         1.0
+        ],
+        [
+         0.0,
+         1.0
+        ]
+       ],
+       "proporcion": 0.8,
+       "altura_m": 230,
+       "cultivo_origen": "declarado",
+       "calculos": {
+        "toneladas": 780
+       }
+      },
+      "campana": {
+       "nombre": "2026/27",
+       "etapas": [
+        {
+         "nombre": "siembra",
+         "fecha": "2026-06-20"
+        },
+        {
+         "nombre": "emergencia",
+         "fecha": "2026-07-02"
+        },
+        {
+         "nombre": "macollaje",
+         "fecha": "2026-08-05"
+        },
+        {
+         "nombre": "encañazón",
+         "fecha": "2026-09-15"
+        },
+        {
+         "nombre": "espigazón",
+         "fecha": "2026-10-22"
+        },
+        {
+         "nombre": "madurez",
+         "fecha": "2026-12-06",
+         "estimada": true
+        },
+        {
+         "nombre": "cosecha",
+         "fecha": "2026-12-20",
+         "estimada": true
+        }
+       ],
+       "tareas": [
+        {
+         "fecha": "2026-12-02",
+         "tarea": "Reservar cosechadora y camiones para la cosecha"
+        },
+        {
+         "fecha": "2026-12-12",
+         "tarea": "Medir humedad de grano antes de cosechar"
+        }
+       ],
+       "calculos": {
+        "hoy": "2026-11-26",
+        "dias_desde_siembra": 159,
+        "etapa_actual": "espigazón",
+        "proxima_etapa": "madurez",
+        "dias_a_proxima_etapa": 10,
+        "dias_a_cosecha": 24,
+        "avance_pct": 87,
+        "proxima_tarea": {
+         "fecha": "2026-12-02",
+         "tarea": "Reservar cosechadora y camiones para la cosecha"
+        }
+       }
+      },
+      "monitoreo": {
+       "fuente": "satélite Sentinel-2, celdas de 10 metros",
+       "fecha": "2026-11-22",
+       "zonas": [
+        {
+         "nombre": "alto",
+         "hectareas": 108,
+         "ndvi": [
+          0.55,
+          0.68
+         ],
+         "pct": 72
+        },
+        {
+         "nombre": "medio",
+         "hectareas": 30,
+         "ndvi": [
+          0.45,
+          0.55
+         ],
+         "pct": 20
+        },
+        {
+         "nombre": "bajo",
+         "hectareas": 12,
+         "ndvi": [
+          0.32,
+          0.45
+         ],
+         "pct": 8
+        }
+       ],
+       "zona_baja": "la loma con tosca del noreste",
+       "serie_ndvi": [
+        [
+         "2026-10-20",
+         0.78
+        ],
+        [
+         "2026-11-22",
+         0.61
+        ]
+       ],
+       "grilla": {
+        "filas": 12,
+        "columnas": 12,
+        "ndvi": [
+         [
+          0.56,
+          0.52,
+          0.48,
+          0.45,
+          0.39,
+          0.35,
+          0.33,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          0.57,
+          0.54,
+          0.49,
+          0.46,
+          0.42,
+          0.37,
+          0.34,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          0.57,
+          0.55,
+          0.5,
+          0.47,
+          0.44,
+          0.4,
+          0.38,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          0.58,
+          0.56,
+          0.53,
+          0.49,
+          0.46,
+          0.46,
+          0.43,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          0.59,
+          0.57,
+          0.56,
+          0.53,
+          0.49,
+          0.48,
+          0.47,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          0.61,
+          0.59,
+          0.57,
+          0.56,
+          0.54,
+          0.51,
+          0.51,
+          0.5,
+          0.51,
+          0.52,
+          0.54,
+          0.56
+         ],
+         [
+          0.62,
+          0.61,
+          0.59,
+          0.58,
+          0.57,
+          0.56,
+          0.55,
+          0.55,
+          0.55,
+          0.56,
+          0.57,
+          0.58
+         ],
+         [
+          0.63,
+          0.62,
+          0.61,
+          0.6,
+          0.59,
+          0.58,
+          0.58,
+          0.58,
+          0.58,
+          0.59,
+          0.59,
+          0.6
+         ],
+         [
+          0.65,
+          0.64,
+          0.63,
+          0.61,
+          0.61,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.61,
+          0.62
+         ],
+         [
+          0.67,
+          0.65,
+          0.65,
+          0.63,
+          0.63,
+          0.62,
+          0.62,
+          0.62,
+          0.62,
+          0.63,
+          0.63,
+          0.63
+         ],
+         [
+          0.68,
+          0.67,
+          0.66,
+          0.65,
+          0.65,
+          0.64,
+          0.64,
+          0.64,
+          0.64,
+          0.64,
+          0.65,
+          0.65
+         ],
+         [
+          0.68,
+          0.68,
+          0.67,
+          0.67,
+          0.67,
+          0.66,
+          0.66,
+          0.66,
+          0.66,
+          0.66,
+          0.67,
+          0.67
+         ]
+        ]
+       },
+       "calculos": {
+        "ndvi_actual": 0.61,
+        "cambio_ndvi": -0.17,
+        "dias_entre_imagenes": 33,
+        "hectareas_a_revisar": 12,
+        "pct_a_revisar": 8
+       }
+      },
+      "clima": {
+       "lluvia_30_dias_mm": 58,
+       "lluvia_normal_30_dias_mm": 84,
+       "lluvia_7_dias_mm": 6,
+       "pronostico_7_dias_mm": 14,
+       "probabilidad_mas_de_20_mm_pct": 20,
+       "humedad_suelo_pct": 18,
+       "temperatura_maxima_c": 27,
+       "riesgo_helada": "medio",
+       "lluvia_mensual_mm": [
+        [
+         "jun",
+         41,
+         52
+        ],
+        [
+         "jul",
+         38,
+         48
+        ],
+        [
+         "ago",
+         55,
+         50
+        ],
+        [
+         "sep",
+         49,
+         61
+        ],
+        [
+         "oct",
+         92,
+         88
+        ],
+        [
+         "nov",
+         58,
+         84
+        ]
+       ],
+       "calculos": {
+        "anomalia_lluvia_pct": -31,
+        "riesgo_falta_de_agua": "medio",
+        "riesgo_lluvia_fuerte": "bajo",
+        "camino_en_riesgo": false
+       }
+      },
+      "suelo": {
+       "textura": "franco, Argiudol típico con tosca a 80 centímetros",
+       "arcilla_pct": 22,
+       "limo_pct": 40,
+       "arena_pct": 38,
+       "materia_organica_pct": 4.8,
+       "ph": 6.0
+      },
+      "uso_del_suelo": {
+       "desde": 2023,
+       "hasta": 2026,
+       "clase": "cultivo",
+       "campanas": [
+        {
+         "campana": "2023/24",
+         "cultivo": "soja"
+        },
+        {
+         "campana": "2024/25",
+         "cultivo": "maíz"
+        },
+        {
+         "campana": "2025/26",
+         "cultivo": "girasol"
+        },
+        {
+         "campana": "2026/27",
+         "cultivo": "trigo"
+        }
+       ],
+       "rotacion": {
+        "campanas": 4,
+        "gramineas": 2,
+        "repite": false,
+        "pct_gramineas": 50
+       }
+      },
+      "fertilizacion": {
+       "analisis": {
+        "fecha": "2026-05-28",
+        "fosforo_ppm": 9,
+        "materia_organica_pct": 4.8,
+        "nitratos_kg_ha": 55,
+        "azufre_ppm": 8
+       },
+       "plan": [
+        {
+         "producto": "fosfato monoamónico",
+         "kg_ha": 90,
+         "n_pct": 11,
+         "p_pct": 22.7,
+         "s_pct": 0,
+         "momento": "a la siembra",
+         "fecha": "2026-06-20",
+         "hecho": true
+        },
+        {
+         "producto": "urea",
+         "kg_ha": 200,
+         "n_pct": 46,
+         "p_pct": 0,
+         "s_pct": 0,
+         "momento": "en macollaje",
+         "fecha": "2026-08-10",
+         "hecho": true
+        },
+        {
+         "producto": "sulfato de amonio",
+         "kg_ha": 60,
+         "n_pct": 21,
+         "p_pct": 0,
+         "s_pct": 24,
+         "momento": "en macollaje",
+         "fecha": "2026-08-10",
+         "hecho": true
+        }
+       ],
+       "calculos": {
+        "cultivo_fija_nitrogeno": false,
+        "nitrogeno_necesario_kg_ha": 156,
+        "nitrogeno_del_suelo_kg_ha": 55,
+        "nitrogeno_del_plan_kg_ha": 115,
+        "nitrogeno_aplicado_kg_ha": 115,
+        "nitrogeno_faltante_kg_ha": 0,
+        "urea_extra_kg_ha": 0,
+        "fosforo_del_plan_kg_ha": 20.4,
+        "fosforo_que_se_lleva_kg_ha": 18.2,
+        "reposicion_fosforo_pct": 112,
+        "nivel_fosforo": "bajo",
+        "azufre_del_plan_kg_ha": 14.4,
+        "hechas": 3,
+        "pendientes": 0,
+        "sin_registro": 0,
+        "proxima": null
+       }
+      },
+      "territorio": {
+       "zona_urbana": {
+        "localidad": "Gardey",
+        "distancia_m": 4300,
+        "franja_terrestre_m": 500,
+        "dentro_franja_terrestre_pct": 0,
+        "franja_aerea_m": 3000,
+        "dentro_franja_aerea_pct": 0,
+        "estado": "sin conflicto"
+       },
+       "bosque_nativo": {
+        "superpone": false,
+        "mas_cercano_m": 2600,
+        "estado": "sin conflicto detectado"
+       }
+      },
+      "logistica": {
+       "acopio": {
+        "nombre": "el acopio de Gardey",
+        "km": 12,
+        "km_de_tierra": 8,
+        "flete_us_t": 7
+       },
+       "puerto": {
+        "nombre": "el puerto de Quequén",
+        "km": 165,
+        "flete_us_t": 24
+       },
+       "camion_t": 30,
+       "silobolsa_t": 200,
+       "silobolsa_costo_us_t": 5,
+       "cosechadora_ha_dia": 35,
+       "camino_cortado_desde_mm": 20,
+       "camino_cortado_dias": 3,
+       "calculos": {
+        "toneladas": 780,
+        "camiones": 26,
+        "dias_de_cosecha": 5,
+        "toneladas_por_dia": 156,
+        "camiones_por_dia": 6,
+        "flete_acopio_total_us": 5460,
+        "flete_puerto_total_us": 18720,
+        "flete_puerto_pct_del_precio": 11.3,
+        "flete_acopio_pct_del_precio": 3.3,
+        "silobolsas": 4,
+        "guardar_en_bolsa_total_us": 3900,
+        "camino_en_riesgo": false
+       }
+      },
+      "finanzas": {
+       "precio_us_t": 212,
+       "serie_precio_us_t": [
+        [
+         "jun",
+         228
+        ],
+        [
+         "jul",
+         224
+        ],
+        [
+         "ago",
+         219
+        ],
+        [
+         "sep",
+         216
+        ],
+        [
+         "oct",
+         214
+        ],
+        [
+         "nov",
+         212
+        ]
+       ],
+       "futuros": [
+        {
+         "mes": "enero de 2027",
+         "us_t": 208
+        },
+        {
+         "mes": "marzo de 2027",
+         "us_t": 221
+        }
+       ],
+       "vendido_pct": 40,
+       "vendido_us_t": 220,
+       "costos_us_ha": {
+        "semilla": 60,
+        "fertilizante": 190,
+        "agroquímicos": 55,
+        "labores": 70,
+        "cosecha": 75,
+        "alquiler": 260
+       },
+       "comercializacion_pct": 2,
+       "costo_financiero_us_t_mes": 0.6,
+       "seguro": {
+        "cubre": "granizo y helada",
+        "suma_asegurada_us_ha": 900,
+        "prima_pct": 4
+       },
+       "credito": {
+        "monto_us": 35000,
+        "tasa_anual_pct": 9,
+        "dias": 210
+       },
+       "compra_conjunta": {
+        "descuento_pct": 7,
+        "rubros": [
+         "fertilizante",
+         "semilla"
+        ]
+       },
+       "calculos": {
+        "ingreso_us_ha": 1102,
+        "costos_us_ha": {
+         "semilla": 60,
+         "fertilizante": 190,
+         "agroquímicos": 55,
+         "labores": 70,
+         "cosecha": 75,
+         "alquiler": 260,
+         "seguro": 36,
+         "flete": 125,
+         "comercialización": 22
+        },
+        "costo_total_us_ha": 893,
+        "margen_us_ha": 210,
+        "margen_total_us": 31433,
+        "rinde_de_indiferencia_t_ha": 4.1,
+        "escenarios": [
+         {
+          "nombre": "si el precio baja 10 por ciento",
+          "margen_us_ha": 102
+         },
+         {
+          "nombre": "si el precio sube 10 por ciento",
+          "margen_us_ha": 318
+         },
+         {
+          "nombre": "si el rinde baja 20 por ciento",
+          "margen_us_ha": 18
+         },
+         {
+          "nombre": "si el rinde sube 20 por ciento",
+          "margen_us_ha": 401
+         }
+        ],
+        "vender_o_guardar": {
+         "vender_en": "enero de 2027",
+         "precio_us_t": 208,
+         "guardar_hasta": "marzo de 2027",
+         "precio_despues_us_t": 221,
+         "costo_de_guardar_us_t": 6.2,
+         "diferencia_us_t": 6.8,
+         "conviene_guardar": true
+        },
+        "vendido_t": 312,
+        "por_vender_t": 468,
+        "seguro": {
+         "prima_us_ha": 36,
+         "prima_total_us": 5400,
+         "suma_total_us": 135000
+        },
+        "credito": {
+         "intereses_us": 1812,
+         "devolucion_us": 36812,
+         "pct_del_ingreso": 22.3
+        },
+        "compra_conjunta": {
+         "ahorro_us_ha": 17.5,
+         "ahorro_total_us": 2625
+        }
+       }
+      },
+      "trazabilidad": {
+       "pasos": [
+        {
+         "nombre": "siembra",
+         "hecho": true,
+         "fecha": "2026-06-20"
+        },
+        {
+         "nombre": "fertilización",
+         "hecho": true,
+         "fecha": "2026-08-10"
+        },
+        {
+         "nombre": "monitoreo",
+         "hecho": true,
+         "fecha": "2026-11-22"
+        },
+        {
+         "nombre": "cosecha",
+         "hecho": false
+        },
+        {
+         "nombre": "transporte",
+         "hecho": false
+        },
+        {
+         "nombre": "acopio",
+         "hecho": false
+        },
+        {
+         "nombre": "puerto",
+         "hecho": false
+        }
+       ],
+       "calculos": {
+        "hechos": 3,
+        "total": 7,
+        "pct": 43,
+        "proximo": "cosecha"
+       }
+      }
+     }
+    }
+   ],
+   "foco": "Rosario"
   }
  },
  "problem": null

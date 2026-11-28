@@ -2,7 +2,8 @@
   "id": "agrotech",
   "name": "Agrotech",
   "summary": "El campo: tu lote, el clima, la logística y las finanzas, con escenas 3D.",
-  "data": {"example": "lote.ejemplo.json", "own": "agrotech/lote.json"},
+  "data": {"example": "lote.ejemplo.json", "more": ["lote.rosario.ejemplo.json", "lote.tandil.ejemplo.json"],
+           "own": "agrotech/lote.json"},
   "host": "jota",
   "tracks": {
     "A": {"title": "Logística", "areas": ["caminos rurales", "puerto y terminales", "flete", "acopio", "cadenas cortas", "maquinaria"]},
@@ -10,9 +11,16 @@
     "C": {"title": "General", "areas": ["trazabilidad", "clima y riesgo", "gestión del campo", "sanidad y monitoreo"]}
   },
   "scenes": [
+    {"id": "lotes", "type": "lotes", "track": "C", "title": "Tus lotes",
+     "words": [],
+     "phrases": ["mis lotes", "tus lotes", "los tres lotes", "todos los lotes", "todos mis lotes", "que lotes",
+                 "cuales lotes", "cuantos lotes", "mis campos", "tus campos", "tres lotes", "cual lote", "cual de los lotes"]},
     {"id": "lote", "type": "lote", "track": "C", "title": "Tu lote", "general": true,
-     "words": ["lote", "parcela", "hectarea", "superficie", "cultivo", "maiz", "rinde", "sembrado", "plantado"],
-     "phrases": ["mi campo", "el campo", "mi lote", "como esta el lote", "como esta mi campo"]},
+     "words": ["lote", "parcela", "hectarea", "superficie", "cultivo", "maiz", "rinde", "sembrado", "plantado", "casilda",
+               "tandil", "zavalla", "gardey", "rinconada", "mirador"],
+     "phrases": ["mi campo", "el campo", "mi lote", "como esta el lote", "como esta mi campo", "lote de rosario",
+                 "el de rosario", "campo de rosario", "lote de tandil", "el de tandil", "lote de casilda",
+                 "el de casilda"]},
     {"id": "satelite", "type": "satelite", "track": "C", "title": "Visto desde el satélite",
      "words": ["satelite", "satelital", "orbita", "nasa", "sensor", "modis", "nisar", "sentinel"],
      "phrases": ["desde el espacio", "imagen satelital", "imagenes satelitales", "de donde salen los datos", "salen los datos", "salen esos datos", "sacas los datos", "sacan los datos"]},

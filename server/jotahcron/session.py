@@ -1036,6 +1036,8 @@ class Session:
             if turn.kind != "greet":
                 turn.persona_id = self.personas.active_id
             if turn.kind == "chat":
+                if self.verticals is not None and self.verticals.notice(turn.text):
+                    turn.metrics["lot"] = self.verticals.focus()
                 await self._sync_vertical()
             turn.announced = True
             await self._turn_state(turn, THINKING)
@@ -1073,6 +1075,8 @@ class Session:
         if self._remembers() and await self._memory_gates(turn):
             return True
         if await self._mode_gate(turn):
+            return True
+        if await self._lots_gate(turn):
             return True
         handled = await self._cast_gates(turn)
         if handled is not None:
@@ -1176,6 +1180,18 @@ class Session:
         await self._sync_vertical()
         turn.metrics["vertical"] = target
         await self._speak_lines(turn, self.verticals.switch_line(target), logged=False)
+        return True
+
+    async def _lots_gate(self, turn: ActiveTurn) -> bool:
+        if self.verticals is None or self.verticals.active_id() == "normal":
+            return False
+        line = self.verticals.lots_reply(turn.text)
+        if not line:
+            return False
+        turn.metrics["lots_reply"] = True
+        await self._log_request(turn, turn.persona_id, turn.text)
+        await self._speak_lines(turn, line, logged=True)
+        self.schedule_prime(fresh=True)
         return True
 
     async def _greet(self, turn: ActiveTurn) -> None:
