@@ -245,6 +245,14 @@ main { max-width: 1440px; margin: 0 auto; padding: 20px; }
 .escala-ndvi { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--texto-3); margin-top: 8px; }
 .escala-ndvi i { flex: 1; height: 6px; border-radius: 999px; background: linear-gradient(90deg, #a63b2a, #e0a33a, #e8e05a, #7cc45a, #1f8a3e); }
 
+.zonas-ndvi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.zona { background: var(--panel-2); border-radius: 8px; padding: 8px; border-top: 3px solid var(--sube); }
+.zona.medio { border-top-color: var(--aviso); }
+.zona.bajo { border-top-color: var(--baja); }
+.zona span { display: block; color: var(--texto-3); font-size: 11px; }
+.zona strong { display: block; font-size: 14px; }
+.zona small { display: block; color: var(--texto-2); font-size: 10.5px; }
+
 .lista-datos { display: grid; gap: 7px; margin-top: 12px; font-size: 13px; }
 .lista-datos div { display: flex; justify-content: space-between; gap: 10px; }
 .lista-datos span { color: var(--texto-3); }

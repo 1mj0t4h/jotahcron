@@ -143,6 +143,16 @@ async function mostrarBonos() {
   const { lotes } = await lista();
   const filas = await Promise.all(lotes.map((l) => lote(l.id)));
   vista.innerHTML = `${bloqueComparacion()}
+    <div class="titulo-seccion"><h2>Comparativa rápida</h2></div>
+    <div class="tarjeta" style="overflow-x:auto"><table class="tabla">
+      <thead><tr><th>Característica</th><th>Bono secinvestor (deuda)</th><th>Certificado de participación (CP)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Rol del inversor</strong></td><td>Acreedor: le presta al productor</td><td>Copropietario, socio en los resultados</td></tr>
+        <tr><td><strong>Retorno</strong></td><td class="sube">Piso fijo (cupón) más una parte del excedente</td><td>Variable: depende del rinde y del precio</td></tr>
+        <tr><td><strong>Si hay sequía</strong></td><td class="sube">El productor igual debe pagar, con sus garantías</td><td class="baja">El inversor gana menos o pierde capital</td></tr>
+        <tr><td><strong>Plazo</strong></td><td>Fecha de vencimiento definida</td><td>Ligado al ciclo del cultivo o del fideicomiso</td></tr>
+        <tr><td><strong>Si el productor no cumple</strong></td><td class="sube">Queda marcado en su perfil público</td><td>Sin consecuencias visibles</td></tr>
+      </tbody></table></div>
     <div class="titulo-seccion"><h2>Qué cobrás por cada 100 US$ en cada escenario</h2></div>
     <div class="comparacion" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
       ${filas.map((l) => `<div class="tarjeta" data-esc="${l.id}"><h3>${esc(l.ticker)} <span class="muy-tenue" style="font-weight:400">· ${esc(l.corto)}</span></h3><div class="sub">Piso garantizado ${numero(l.bono.piso)} US$ · vence el ${fecha(l.bono.vencimiento, true)}</div></div>`).join("")}
@@ -269,6 +279,9 @@ function columnaLote(l) {
       <div class="sub">${esc(l.lugar)} · ${numero(l.hectareas, l.hectareas % 1 ? 1 : 0)} ha de ${esc(l.cultivo)}</div>
       <div class="lote-mapa"><canvas id="mapa-lote"></canvas></div>
       <div class="escala-ndvi"><span>NDVI ${numero(rangoNdvi(l.monitoreo)[0])}</span><i></i><span>${numero(rangoNdvi(l.monitoreo)[1])}</span></div>
+      <div class="zonas-ndvi">${l.monitoreo.zonas
+        .map((z) => `<div class="zona ${esc(z.nombre)}"><span>Vigor ${esc(z.nombre)}</span><strong class="num">${numero(z.hectareas, 1)} ha</strong><small>${numero(z.pct, 0)} % · NDVI ${numero(z.ndvi[0])}–${numero(z.ndvi[1])}</small></div>`)
+        .join("")}</div>
       <div class="lista-datos">
         <div><span>Etapa</span><strong>${esc(l.etapa || "—")}</strong></div>
         <div><span>Próxima etapa</span><strong>${esc(l.proxima_etapa || "—")}</strong></div>
