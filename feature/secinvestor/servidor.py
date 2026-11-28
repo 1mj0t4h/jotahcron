@@ -10,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+import httpx
 import uvicorn
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -36,10 +37,15 @@ class Question(BaseModel):
     historial: list[Turn] = []
 
 
+class Opening(BaseModel):
+    lote: str | None = None
+
+
 class State:
 
-    def __init__(self, llm: object | None, today: date | None = None):
+    def __init__(self, llm: object | None, today: date | None = None, hologram: str | None = None):
         self.llm = llm
+        self.hologram = hologram
         self.fixed = today
         self._market: Market | None = None
 
@@ -50,8 +56,11 @@ class State:
         return self._market
 
 
-def create_app(*, llm: object | None = "auto", today: date | None = None) -> FastAPI:
-    client = OllamaClient(load_config(persist=False)) if llm == "auto" else llm
+def create_app(*, llm: object | None = "auto", today: date | None = None, hologram: str | None = "auto") -> FastAPI:
+    cfg = load_config(persist=False)
+    client = OllamaClient(cfg) if llm == "auto" else llm
+    if hologram == "auto":
+        hologram = f"http://127.0.0.1:{int(cfg.get('server.port', 8765))}"
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -60,7 +69,7 @@ def create_app(*, llm: object | None = "auto", today: date | None = None) -> Fas
             await client.aclose()
 
     app = FastAPI(title="secinvestor", docs_url=None, redoc_url=None, lifespan=lifespan)
-    state = app.state.secinvestor = State(client, today)
+    state = app.state.secinvestor = State(client, today, hologram)
 
     @app.get("/api/lotes")
     async def lots() -> dict:
@@ -78,6 +87,33 @@ def create_app(*, llm: object | None = "auto", today: date | None = None) -> Fas
     async def ask(body: Question) -> dict:
         history = [t.model_dump() for t in body.historial]
         return await jota.answer(state.market(), state.llm, body.texto, body.lote, history)
+
+    @app.get("/api/holograma")
+    async def hologram() -> dict:
+        if not state.hologram:
+            return {"ok": False, "puerto": None}
+        port = int(state.hologram.rsplit(":", 1)[1])
+        try:
+            async with httpx.AsyncClient(timeout=3) as http:
+                ok = (await http.get(f"{state.hologram}/api/status")).status_code == 200
+        except httpx.HTTPError:
+            ok = False
+        return {"ok": ok, "puerto": port}
+
+    @app.post("/api/holograma/abrir")
+    async def open_hologram(body: Opening) -> dict:
+        found = state.market().get(body.lote) if body.lote else None
+        if not state.hologram:
+            raise HTTPException(503, "Jota no está configurado.")
+        try:
+            async with httpx.AsyncClient(timeout=10) as http:
+                r = await http.post(f"{state.hologram}/api/vertical/focus",
+                                    json={"mode": "agrotech", "lot": found.id if found else None, "greet": True})
+        except httpx.HTTPError as exc:
+            raise HTTPException(503, "Jota no responde.") from exc
+        if r.status_code != 200:
+            raise HTTPException(503, "Jota no pudo abrir el lote.")
+        return r.json()
 
     @app.get("/api/estado")
     async def status() -> dict:
@@ -101,11 +137,12 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="secinvestor")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8790)
+    parser.add_argument("--holograma", default="auto")
     args = parser.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="backslashreplace")
-    uvicorn.run(create_app(), host=args.host, port=args.port, log_level="warning")
+    uvicorn.run(create_app(hologram=args.holograma.rstrip("/")), host=args.host, port=args.port, log_level="warning")
 
 
 if __name__ == "__main__":

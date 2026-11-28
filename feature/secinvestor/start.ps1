@@ -1,6 +1,7 @@
 ﻿[CmdletBinding()]
 param(
     [int]$Port = 8790,
+    [int]$JotaPort = 8765,
     [switch]$NoBrowser
 )
 
@@ -13,6 +14,7 @@ $Root = Split-Path -Parent (Split-Path -Parent $Here)
 $Python = Join-Path $Root '.venv\Scripts\python.exe'
 $OllamaUrl = 'http://127.0.0.1:11434'
 $Url = "http://127.0.0.1:$Port"
+$JotaUrl = "http://127.0.0.1:$JotaPort"
 
 function Test-Http {
     param([Parameter(Mandatory = $true)][string]$Address)
@@ -68,6 +70,27 @@ if (-not $NoBrowser) {
     }
 }
 
-Write-Host "secinvestor en $Url (Ctrl+C para detenerlo)"
-& $Python (Join-Path $Here 'servidor.py') --port $Port
-exit $LASTEXITCODE
+$jota = $null
+if (Test-Http "$JotaUrl/api/status") {
+    Write-Host "Jota ya está en marcha en $JotaUrl"
+} else {
+    Write-Host "Arrancando a Jota en $JotaUrl ..."
+    $env:PYTHONPATH = Join-Path $Root 'server'
+    $env:PYTHONUTF8 = '1'
+    $env:PYTHONIOENCODING = 'utf-8'
+    $jota = Start-Process -FilePath $Python -ArgumentList @('-m', 'jotahcron', '--port', "$JotaPort") `
+        -WorkingDirectory $Root -WindowStyle Minimized -PassThru
+}
+
+$code = 0
+try {
+    Write-Host "secinvestor en $Url (Ctrl+C para detenerlo)"
+    & $Python (Join-Path $Here 'servidor.py') --port $Port --holograma $JotaUrl
+    $code = $LASTEXITCODE
+} finally {
+    if ($jota -and -not $jota.HasExited) {
+        Write-Host 'Deteniendo a Jota...'
+        & taskkill.exe /PID $jota.Id /T /F | Out-Null
+    }
+}
+exit $code

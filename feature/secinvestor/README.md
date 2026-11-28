@@ -17,8 +17,10 @@ mal manejo, el inversor pierde con él. En secinvestor el inversor compra un bon
 ## Arrancar
 
 Doble clic en `feature\secinvestor\start.cmd`. Usa el entorno `.venv` de la carpeta principal (si no existe, ejecuta
-antes `setup.ps1`), arranca Ollama si hace falta y abre `http://127.0.0.1:8790` en el navegador. Opciones:
-`start.cmd -Port 8791`, `start.cmd -NoBrowser`. Para detenerlo, Ctrl+C en la ventana negra.
+antes `setup.ps1`), arranca Ollama y el servidor de Jota si hace falta (en una ventana minimizada, puerto 8765) y abre
+`http://127.0.0.1:8790` en el navegador. La primera vez el navegador pide permiso para el micrófono. Opciones:
+`start.cmd -Port 8791`, `-JotaPort 8766`, `-NoBrowser`. Para detenerlo, Ctrl+C en la ventana negra: también cierra a
+Jota si lo arrancó él.
 
 Sin Ollama la web funciona igual y Jota contesta con respuestas cortas armadas con los datos del lote.
 
@@ -36,11 +38,13 @@ Sin Ollama la web funciona igual y Jota contesta con respuestas cortas armadas c
 
 ## Jota
 
-El botón de abajo a la derecha abre a Jota. En el mercado conoce los tres lotes; dentro de un lote se centra en ese
-lote, y también entiende cuando se nombra otro. Contesta con el modelo local de Ollama usando los datos del lote y,
-según la pregunta, dibuja una gráfica en el chat: escenarios bono frente a CP, qué movió el token, vigor por zonas,
-lluvia por mes, números por hectárea, valor del token, historial del productor, trazabilidad, campaña o la comparación
-de los tres lotes.
+El botón de abajo a la derecha abre a Jota, el mismo holograma de jotahcron, a pantalla completa encima del dashboard.
+Si se abre desde un lote, Jota se centra en ese lote y lo presenta; si se abre desde el mercado, presenta los tres. Se le
+habla como siempre y dibuja sus escenas del lote, el margen, el clima o los precios. Para volver al dashboard: `Esc`,
+el botón «Volver al dashboard» o decirle «salir», «quiero ver el dashboard», «volvé al tablero».
+
+Al abrirlo, Jota pasa al modo Agrotech si estaba en otro modo. Si el servidor de Jota no está en marcha, el botón abre
+un chat de texto con los mismos datos y gráficas.
 
 ## Cómo se calcula el valor del token
 
@@ -61,10 +65,11 @@ de hoy coincida con los números del lote.
 
 ## Archivos
 
-- `servidor.py`: servidor web y API (`/api/lotes`, `/api/lotes/{id}`, `/api/jota`).
+- `servidor.py`: servidor web y API (`/api/lotes`, `/api/lotes/{id}`, `/api/holograma`, `/api/jota`).
 - `mercado.py`: valor del token, velas, motivos, bono, escenarios y reputación.
 - `jota.py`: elige el tema y la gráfica de cada pregunta y le pasa a Jota los datos del lote.
-- `web/`: la página (`index.html`, `estilos.css`, `app.js`, `graficas.js`, `jota.js`), sin dependencias externas.
+- `web/`: la página (`index.html`, `estilos.css`, `app.js`, `graficas.js`, `holograma.js`, `jota.js`), sin dependencias
+  externas.
 - Pruebas: `server/tests/test_secinvestor.py`.
 
 Esta versión es una demostración: no suscribe bonos ni mueve dinero.

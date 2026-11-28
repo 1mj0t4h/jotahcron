@@ -1,4 +1,5 @@
 import { Velas, aro, chispa, fecha, mapaLote, miniGrafica, numero, rangoNdvi, signo } from "./graficas.js";
+import { Holograma } from "./holograma.js";
 import { Jota } from "./jota.js";
 
 const vista = document.getElementById("vista");
@@ -6,6 +7,13 @@ const estadoDatos = document.getElementById("fecha-datos");
 const cache = { lista: null, lotes: new Map() };
 let grafico = null;
 const jota = new Jota();
+const holograma = new Holograma({
+  alNoEstar: () => {
+    aviso("El holograma de Jota no está en marcha: te abro el chat.");
+    jota.alternar(true);
+  },
+});
+jota.alPulsar = () => holograma.abrir(jota.lote);
 
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const tono = (v) => (v >= 0 ? "sube" : "baja");

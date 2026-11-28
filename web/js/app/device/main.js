@@ -30,6 +30,8 @@ const PAGE_FLAGS = new URLSearchParams(location.search);
 const LAUNCHED = PAGE_FLAGS.has('kiosk') || PAGE_FLAGS.has('windowed');
 const REMOTE = !['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
 const VIEWER = REMOTE && PAGE_FLAGS.has('viewer');
+const EMBEDDED = PAGE_FLAGS.has('embed') && window.parent !== window;
+const EXIT_WORDS = /\b(dashboard|tablero|secinvestor)\b|^(jota )?((quiero|podemos|vamos a|dejame) )?(salir|sali|salgamos|volver|volve|volvamos|vuelve|regresar|regresa|cerrar|cerra|terminar|termina|chau)\b|\b(salir|volver|regresar|ir) (a|al) (la web|la pagina|el panel|inicio|la pantalla)\b/;
 const CONFIG_POLL_MS = 5000;
 const SWAP_TIMEOUT_MS = 20000;
 
@@ -825,6 +827,10 @@ function handleMessage(msg, data) {
     case 'providers': applyProviders(msg.providers); break;
     case 'state': setServerState(msg.state); break;
     case 'transcript':
+      if (EMBEDDED && msg.role === 'user' && wantsOut(msg.text)) {
+        leaveEmbed('voice');
+        break;
+      }
       scenes.heard(msg);
       visuals.heard(msg);
       break;
@@ -986,6 +992,17 @@ function intercept(key) {
   return false;
 }
 
+function wantsOut(text) {
+  const folded = String(text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return folded.split(' ').length <= 10 && EXIT_WORDS.test(folded);
+}
+
+function leaveEmbed(reason) {
+  interrupt();
+  window.parent.postMessage({ type: 'jotahcron:leave', reason }, '*');
+}
+
 function interrupt() {
   player.stop(BARGE_IN_FADE_S);
   scenes.stop();
@@ -1002,7 +1019,7 @@ const keys = bindKeys({
     m: toggleMute,
     c: toggleCamera,
     s: () => drawer.toggle(),
-    escape: interrupt,
+    escape: EMBEDDED ? () => leaveEmbed('key') : interrupt,
     t: showPhone,
     q: showViewerQr,
     1: showLinks,
@@ -1016,7 +1033,7 @@ const keys = bindKeys({
 if (VIEWER) $('drawer').hidden = true;
 
 function enterFullscreen() {
-  if (LAUNCHED || document.fullscreenElement || !document.fullscreenEnabled) return;
+  if (LAUNCHED || EMBEDDED || document.fullscreenElement || !document.fullscreenEnabled) return;
   if (window.innerWidth >= screen.width && window.innerHeight >= screen.height) return;
   document.documentElement.requestFullscreen({ navigationUI: 'hide' })
     .then(() => navigator.keyboard?.lock?.(['Escape']))

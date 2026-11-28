@@ -452,6 +452,12 @@ class CalibrateBody(BaseModel):
     on: bool
 
 
+class FocusBody(BaseModel):
+    mode: str | None = None
+    lot: str | None = None
+    greet: bool = False
+
+
 class ActivateBody(BaseModel):
     silent: bool = False
 
@@ -766,6 +772,24 @@ async def list_avatars(rt: Rt) -> dict:
 async def get_vertical(rt: Rt) -> dict:
     await rt.sync_vertical()
     return rt.verticals.view()
+
+
+@router.post("/vertical/focus")
+async def focus_vertical(rt: Rt, body: FocusBody) -> dict:
+    mode = (body.mode or "").strip().lower()
+    if mode:
+        if not rt.verticals.is_known(mode):
+            raise HTTPException(400, f"No conozco el modo «{mode}».")
+        if rt.verticals.active_id() != mode:
+            rt.cfg.patch({"vertical": {"active": mode}})
+    await rt.sync_vertical()
+    lot = (body.lot or "").strip()
+    if lot:
+        rt.verticals.notice(lot)
+    line = rt.verticals.lots_reply(lot or "mis lotes") if body.greet else None
+    if line:
+        await rt.session.say(line)
+    return {"mode": rt.verticals.active_id(), "lot": rt.verticals.focus(), "said": line}
 
 
 @router.get("/visuals")

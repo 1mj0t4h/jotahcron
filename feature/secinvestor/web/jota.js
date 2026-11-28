@@ -24,10 +24,11 @@ export class Jota {
     this.saludos = new Set();
     this.ocupado = false;
     this.alAbrirLote = null;
+    this.alPulsar = null;
     this.boton = document.createElement("button");
     this.boton.className = "jota-boton";
     this.boton.setAttribute("aria-label", "Abrir a Jota");
-    this.boton.innerHTML = `<span class="etiqueta">Preguntale a Jota</span><span class="orbe"></span>`;
+    this.boton.innerHTML = `<span class="etiqueta">Hablá con Jota</span><span class="orbe"></span>`;
     this.panel = document.createElement("section");
     this.panel.className = "jota-panel";
     this.panel.setAttribute("aria-label", "Jota");
@@ -44,7 +45,7 @@ export class Jota {
     this.entrada = this.panel.querySelector("#jota-texto");
     this.enviarBoton = this.panel.querySelector(".jota-entrada button");
     this.orbe = this.panel.querySelector("#jota-orbe");
-    this.boton.addEventListener("click", () => this.alternar());
+    this.boton.addEventListener("click", () => (this.alPulsar && !this.abierto ? this.alPulsar() : this.alternar()));
     this.panel.querySelector(".cerrar").addEventListener("click", () => this.alternar(false));
     this.panel.querySelector("#jota-form").addEventListener("submit", (e) => {
       e.preventDefault();

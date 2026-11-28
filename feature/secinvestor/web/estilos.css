@@ -417,3 +417,30 @@ main { max-width: 1440px; margin: 0 auto; padding: 20px; }
   .jota-boton { right: 16px; bottom: 16px; }
   .jota-boton .etiqueta { display: none; }
 }
+
+.holograma {
+  position: fixed; inset: 0; z-index: 100; background: #000;
+  opacity: 0; transition: opacity 0.25s ease;
+}
+.holograma.visible { opacity: 1; }
+.holograma iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #000; }
+.holograma-ayuda {
+  position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px; max-width: calc(100% - 32px);
+  background: rgba(17, 22, 29, 0.85); border: 1px solid var(--linea); border-radius: 999px;
+  padding: 8px 16px 8px 10px; font-size: 13px; color: var(--texto-2);
+  transition: opacity 0.6s ease; pointer-events: none;
+}
+.holograma.asentado .holograma-ayuda { opacity: 0; }
+.holograma-ayuda kbd {
+  font-family: var(--mono); font-size: 11px; padding: 1px 6px; border-radius: 4px;
+  border: 1px solid var(--linea); background: var(--panel-2); color: var(--texto);
+}
+.holograma-cerrar {
+  position: absolute; top: 14px; right: 14px; border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(17, 22, 29, 0.6); color: var(--texto-2); border-radius: 999px; padding: 6px 14px; font-size: 12px;
+  opacity: 0.55; transition: opacity 0.2s;
+}
+.holograma-cerrar:hover, .holograma-cerrar:focus-visible { opacity: 1; color: var(--texto); }
+body.con-holograma { overflow: hidden; }
+body.con-holograma .jota-boton { display: none; }
