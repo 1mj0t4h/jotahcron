@@ -10,15 +10,15 @@ ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "web"
 
 
-def test_the_key_list_names_m_for_the_mode_and_e_for_the_microphone():
+def test_the_key_list_names_m_for_the_microphone_and_x_for_the_mode():
     page = (WEB / "index.html").read_text(encoding="utf-8")
-    assert "<dt><kbd>E</kbd></dt><dd>Encender o apagar el micrófono</dd>" in page
-    assert "<dt><kbd>M</kbd></dt><dd>Elegir el modo: Normal o Agrotech</dd>" in page
+    assert "<dt><kbd>M</kbd></dt><dd>Encender o apagar el micrófono</dd>" in page
+    assert "<dt><kbd>X</kbd></dt><dd>Elegir el modo: Normal o Agrotech</dd>" in page
     assert 'id="mode-sheet"' in page and 'href="/css/vertical.css"' in page
     assert 'data-hud="vertical"' in page
-    assert "Micrófono apagado (M)" not in page
+    assert "Micrófono apagado (M)" in page and "(E)" not in page
     main = (WEB / "js" / "app" / "device" / "main.js").read_text(encoding="utf-8")
-    assert "e: toggleMute" in main and "m: () => openChooser()" in main
+    assert "m: toggleMute" in main and "x: () => openChooser()" in main
     assert "(M)" not in main and "con M." not in main
 
 
