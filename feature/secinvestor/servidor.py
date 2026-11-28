@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import argparse
+import os
+import subprocess
 import sys
 from contextlib import asynccontextmanager
 from datetime import date
@@ -18,12 +20,13 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import jota
-from mercado import Market
+from mercado import ROOT, Market
 
 from jotahcron.config import load_config
 from jotahcron.llm import OllamaClient
 
 WEB = HERE / "web"
+JOTAHCRON = ROOT
 
 
 class Turn(BaseModel):
@@ -48,6 +51,23 @@ class State:
         self.hologram = hologram
         self.fixed = today
         self._market: Market | None = None
+        self._jota: subprocess.Popen | None = None
+
+    def wake_jota(self) -> bool:
+        if not self.hologram or not self.hologram.startswith("http://127.0.0.1:"):
+            return False
+        if self._jota is not None and self._jota.poll() is None:
+            return True
+        env = {**os.environ, "PYTHONPATH": str(JOTAHCRON / "server"), "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+        extra: dict = {}
+        if os.name == "nt":
+            info = subprocess.STARTUPINFO()
+            info.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+            info.wShowWindow = 7
+            extra = {"creationflags": subprocess.CREATE_NEW_CONSOLE, "startupinfo": info}
+        self._jota = subprocess.Popen([sys.executable, "-m", "jotahcron", "--port", self.hologram.rsplit(":", 1)[1]],
+                                      cwd=JOTAHCRON, env=env, **extra)
+        return True
 
     def market(self) -> Market:
         today = self.fixed or date.today()
@@ -98,7 +118,8 @@ def create_app(*, llm: object | None = "auto", today: date | None = None, hologr
                 ok = (await http.get(f"{state.hologram}/api/status")).status_code == 200
         except httpx.HTTPError:
             ok = False
-        return {"ok": ok, "puerto": port}
+        waking = False if ok else state.wake_jota()
+        return {"ok": ok, "puerto": port, "arrancando": waking}
 
     @app.post("/api/holograma/abrir")
     async def open_hologram(body: Opening) -> dict:

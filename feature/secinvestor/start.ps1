@@ -49,6 +49,18 @@ if (-not (Test-Http "$OllamaUrl/api/version")) {
     }
 }
 
+$jota = $null
+if (Test-Http "$JotaUrl/api/status") {
+    Write-Host "Jota ya está en marcha en $JotaUrl"
+} else {
+    Write-Host "Arrancando a Jota en $JotaUrl ..."
+    $env:PYTHONPATH = Join-Path $Root 'server'
+    $env:PYTHONUTF8 = '1'
+    $env:PYTHONIOENCODING = 'utf-8'
+    $jota = Start-Process -FilePath $Python -ArgumentList @('-m', 'jotahcron', '--port', "$JotaPort") `
+        -WorkingDirectory $Root -WindowStyle Minimized -PassThru
+}
+
 if (Test-Http "$Url/api/lotes") {
     Write-Host "secinvestor ya está en marcha en $Url"
     if (-not $NoBrowser) { Start-Process $Url | Out-Null }
@@ -68,18 +80,6 @@ if (-not $NoBrowser) {
             }
         }
     }
-}
-
-$jota = $null
-if (Test-Http "$JotaUrl/api/status") {
-    Write-Host "Jota ya está en marcha en $JotaUrl"
-} else {
-    Write-Host "Arrancando a Jota en $JotaUrl ..."
-    $env:PYTHONPATH = Join-Path $Root 'server'
-    $env:PYTHONUTF8 = '1'
-    $env:PYTHONIOENCODING = 'utf-8'
-    $jota = Start-Process -FilePath $Python -ArgumentList @('-m', 'jotahcron', '--port', "$JotaPort") `
-        -WorkingDirectory $Root -WindowStyle Minimized -PassThru
 }
 
 $code = 0

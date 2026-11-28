@@ -23,21 +23,23 @@ export class Holograma {
     if (this.capa || this.abriendo) return;
     this.abriendo = true;
     try {
-      const estado = await fetch("/api/holograma").then((r) => r.json()).catch(() => ({ ok: false }));
-      if (!estado.ok) {
+      const consultar = () => fetch("/api/holograma").then((r) => r.json()).catch(() => ({ ok: false }));
+      let estado = await consultar();
+      if (!estado.ok && !estado.arrancando) {
         this.alNoEstar();
         return;
       }
-      this.origen = `${location.protocol}//${location.hostname}:${estado.puerto}`;
       const capa = document.createElement("div");
       capa.className = "holograma";
       capa.innerHTML = `
+        <div class="holograma-espera"><span class="orbe"></span><span>Despertando a Jota…</span></div>
         <iframe title="Jota" allow="microphone; camera; autoplay; fullscreen; screen-wake-lock"></iframe>
         <div class="holograma-ayuda"><span class="orbe chico"></span><span>${lote ? `Jota está mirando el lote de ${lote.corto}.` : "Jota conoce los tres lotes."} Hablale. Para volver al dashboard pulsá <kbd>Esc</kbd> o decí «salir».</span></div>
         <button class="holograma-cerrar" aria-label="Volver al dashboard">Volver al dashboard</button>`;
       const marco = capa.querySelector("iframe");
       capa.querySelector(".holograma-cerrar").addEventListener("click", () => this.cerrar());
       marco.addEventListener("load", () => {
+        if (!marco.src.startsWith("http")) return;
         marco.focus();
         setTimeout(() => {
           if (this.capa !== capa) return;
@@ -49,11 +51,24 @@ export class Holograma {
         }, 2500);
         setTimeout(() => capa.classList.add("asentado"), 6000);
       });
-      marco.src = `${this.origen}/?embed`;
       document.body.append(capa);
       document.body.classList.add("con-holograma");
       this.capa = capa;
       requestAnimationFrame(() => capa.classList.add("visible"));
+      const limite = Date.now() + 90000;
+      while (!estado.ok && this.capa === capa && Date.now() < limite) {
+        await new Promise((r) => setTimeout(r, 1500));
+        estado = await consultar();
+      }
+      if (this.capa !== capa) return;
+      if (!estado.ok) {
+        this.cerrar();
+        this.alNoEstar();
+        return;
+      }
+      this.origen = `${location.protocol}//${location.hostname}:${estado.puerto}`;
+      marco.addEventListener("load", () => capa.classList.add("listo"), { once: true });
+      marco.src = `${this.origen}/?embed`;
     } finally {
       this.abriendo = false;
     }
