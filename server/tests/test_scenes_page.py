@@ -19,7 +19,7 @@ def test_the_key_list_names_m_for_the_microphone_and_x_for_the_mode():
     assert "Micrófono apagado (M)" in page and "(E)" not in page
     main = (WEB / "js" / "app" / "device" / "main.js").read_text(encoding="utf-8")
     assert "m: toggleMute" in main and "x: () => openChooser()" in main
-    assert "(M)" not in main and "con M." not in main
+    assert "(E)" not in main and "con E." not in main
 
 
 def test_the_panel_has_the_mode_group():
