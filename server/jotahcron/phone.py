@@ -28,7 +28,7 @@ CERT_DAYS = 800
 HOTSPOT_WAIT_S = 20.0
 CA_FILE, CERT_FILE, KEY_FILE, SECRETS_FILE = "jotahcron-ca.crt", "server.crt", "server.key", "phone.json"
 CERT_PATH = "/jotahcron.crt"
-REMOTE_PATHS = frozenset({"/", "/index.html", "/api/config", "/api/avatars", "/api/visuals"})
+REMOTE_PATHS = frozenset({"/", "/index.html", "/api/config", "/api/avatars", "/api/visuals", "/apple-touch-icon.png"})
 REMOTE_PREFIXES = ("/css/", "/js/", "/vendor/", "/avatars/", "/characters/", "/visuals/")
 PASSWORD_ALPHABET = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 

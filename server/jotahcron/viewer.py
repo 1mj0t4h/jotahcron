@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import json
 import logging
 import secrets
 import socket
+from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import parse_qs
 
@@ -19,6 +21,7 @@ log = logging.getLogger(__name__)
 VIEWER_PORT = 8768
 VIEWER_SCOPE = "jotahcron.viewer"
 COOKIE = "jotahcron_v"
+KEY_FILE = "viewer.json"
 
 
 class ViewerError(Exception):
@@ -81,8 +84,10 @@ class ViewerGuard:
 
 class ViewerLink:
 
-    def __init__(self, cfg: Config, app: Any, *, hotspot: Any = None, address: Callable[[], str | None] = lan_address):
+    def __init__(self, cfg: Config, app: Any, *, hotspot: Any = None, address: Callable[[], str | None] = lan_address,
+                 folder: Path | None = None):
         self.cfg = cfg
+        self.folder = Path(folder) if folder else None
         self.app = app
         self.hotspot = hotspot or WindowsHotspot(ROOT / "scripts" / "hotspot.ps1")
         self.find_address = address
@@ -128,11 +133,29 @@ class ViewerLink:
         if not address:
             raise ViewerError("La PC no está conectada a ninguna red: conéctala al mismo WiFi que los teléfonos.")
         self.address = address
-        self._key = self._key or secrets.token_urlsafe(9)
+        self._key = self._key or await asyncio.to_thread(self._saved_key)
         result = await self.hotspot.lan_firewall([self.port])
         if not result.get("ok"):
             raise ViewerError(result.get("error") or "No pude abrir el firewall para los que miran.")
         await self._serve(ViewerGuard(self.app, self.key), address, self.port)
+
+    def _saved_key(self) -> str:
+        path = self.folder / KEY_FILE if self.folder is not None else None
+        if path is not None:
+            try:
+                key = json.loads(path.read_text(encoding="utf-8")).get("key")
+                if isinstance(key, str) and len(key) >= 12:
+                    return key
+            except (OSError, ValueError, AttributeError):
+                pass
+        key = secrets.token_urlsafe(9)
+        if path is not None:
+            try:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps({"key": key}), encoding="utf-8")
+            except OSError as exc:
+                log.warning("could not keep the viewer key: %s", exc)
+        return key
 
     async def _serve(self, app: Any, address: str, port: int) -> int:
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)

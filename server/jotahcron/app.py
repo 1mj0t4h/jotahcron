@@ -1032,7 +1032,7 @@ def create_app(cfg: Config | None = None, *, llm: Any = None, stt: Any = None, t
     rt = app.state.runtime = Runtime(cfg, llm=llm, stt=stt, tts=tts, memory=memory, warmup=warmup, web_dir=web_dir,
                                      characters_dir=characters_dir, voice_dir=voice_dir, speaker=speaker)
     rt.phone = PhoneLink(cfg, app, folder=phone_dir, hotspot=hotspot)
-    rt.viewer = ViewerLink(cfg, app, hotspot=rt.phone.hotspot)
+    rt.viewer = ViewerLink(cfg, app, hotspot=rt.phone.hotspot, folder=rt.phone.folder)
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:

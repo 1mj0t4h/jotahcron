@@ -141,3 +141,30 @@ async def test_without_a_network_or_the_firewall_the_screen_says_why():
     link = viewer.ViewerLink(make_config(), None, hotspot=FakeFirewall(ok=False, error="Windows dijo que no."),
                              address=lambda: "127.0.0.1")
     assert await link.start() == {"state": "error", "error": "Windows dijo que no."}
+
+
+async def test_the_key_is_kept_so_a_home_screen_icon_keeps_working(tmp_path):
+    port = free_port()
+
+    async def app(scope, receive, send):
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"ok"})
+
+    def link():
+        return viewer.ViewerLink(make_config({"viewer": {"port": port}}), app, hotspot=FakeFirewall(),
+                                 address=lambda: "127.0.0.1", folder=tmp_path)
+
+    first = link()
+    url = (await first.start())["url"]
+    await first.stop()
+    second = link()
+    try:
+        assert (await second.start())["url"] == url
+    finally:
+        await second.stop()
+
+
+def test_the_home_screen_icon_is_reachable_with_the_key(app):
+    with TestClient(app) as local:
+        guarded = watcher(app, local)
+        assert guarded.get("/apple-touch-icon.png?k=v13w").status_code == 404
