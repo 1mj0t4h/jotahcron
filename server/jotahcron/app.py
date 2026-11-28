@@ -840,19 +840,13 @@ async def phone_start(rt: Rt) -> dict:
     return rt.phone_view()
 
 
-LINKS = {"instagram": "https://www.instagram.com/1mj0t4h/", "github": "https://github.com/1mj0t4h/jotahcron"}
-LINKS_LINE = {
-    "es": "Puedes saber más de mí en este perfil de Instagram o repositorio GitHub.",
-    "en": "You can learn more about me on this Instagram profile or in the GitHub repository.",
-    "pt": "Você pode saber mais sobre mim neste perfil do Instagram ou no repositório do GitHub.",
-}
+LINKS = {"instagram": "https://www.instagram.com/1mj0t4h/", "x": "https://x.com/1mj0t4h",
+         "github": "https://github.com/1mj0t4h/jotahcron"}
 
 
 @router.get("/links")
-async def links(rt: Rt) -> dict:
-    language = getattr(rt.session, "style_language", "es")
-    return {"links": [{"id": key, "url": url, "qr": qr_data_uri(url)} for key, url in LINKS.items()],
-            "line": LINKS_LINE.get(language, LINKS_LINE["es"])}
+async def links() -> dict:
+    return {"links": [{"id": key, "url": url, "qr": qr_data_uri(url)} for key, url in LINKS.items()]}
 
 
 @router.get("/viewer")

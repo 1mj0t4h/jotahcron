@@ -222,12 +222,12 @@ def test_starts_and_talks_without_speech_or_memory_modules(web, monkeypatch):
         assert client.get("/api/people/invitado/turns").json()["turns"][0]["text"] == "hola"
 
 
-def test_key_one_gets_both_qr_codes_and_the_line_jota_says(tmp_path):
+def test_key_one_gets_the_three_qr_codes(tmp_path):
     from jotahcron.app import LINKS
     app = create_app(make_config(), warmup=False, llm=FakeLLM(), stt=FakeSTT(), tts=FakeTTS(), memory=FakeMemory(),
                      phone_dir=tmp_path / "phone")
     with TestClient(app) as client:
         body = client.get("/api/links").json()
-    assert [link["url"] for link in body["links"]] == [LINKS["instagram"], LINKS["github"]]
+    assert [link["url"] for link in body["links"]] == [LINKS["instagram"], LINKS["x"], LINKS["github"]]
     assert all(link["qr"].startswith("data:image/svg+xml") for link in body["links"])
-    assert body["line"] == "Puedes saber más de mí en este perfil de Instagram o repositorio GitHub."
+    assert LINKS["x"] == "https://x.com/1mj0t4h"

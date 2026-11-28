@@ -475,38 +475,73 @@ body:has(.drawer.open) .toasts {
 }
 
 .links-sheet {
-  width: min(720px, calc(100vw - 32px));
+  width: min(1240px, calc(100vw - 32px));
+  padding: var(--space-6, 32px);
 }
 
 .links-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--space-5);
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(32px, 6vw, 96px);
+  margin: var(--space-4) 0;
 }
 
-.links-grid figure {
+.links-card {
   display: grid;
   justify-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4);
   margin: 0;
   text-align: center;
 }
 
-.links-grid figcaption {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.links-grid img {
-  width: min(280px, 100%);
+.links-card img {
+  width: 100%;
+  max-width: 340px;
   aspect-ratio: 1;
-  border-radius: var(--radius-sm);
+  padding: 14px;
+  box-sizing: border-box;
+  border-radius: 14px;
   background: #fff;
   image-rendering: pixelated;
 }
 
-.links-grid small {
+.links-card figcaption {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+
+.links-icon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--space-1);
+}
+
+.links-instagram .links-icon {
+  color: #e1306c;
+}
+
+.links-x .links-icon {
+  color: #ffffff;
+}
+
+.links-github .links-icon {
+  color: #ffffff;
+}
+
+.links-card strong {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.links-card small {
   color: var(--text-2);
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .links-grid {
+    grid-template-columns: 1fr;
+  }
 }

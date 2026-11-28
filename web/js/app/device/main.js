@@ -1127,7 +1127,6 @@ async function showLinks() {
     const img = $(`links-qr-${link.id}`);
     if (img) img.src = link.qr;
   }
-  if (view.line) api('POST', '/api/say', { text: view.line }).catch(() => {});
 }
 
 function closeLinks() {
