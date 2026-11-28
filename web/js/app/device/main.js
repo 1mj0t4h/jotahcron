@@ -29,6 +29,7 @@ const SIGN_TOAST_MS = 1600;
 const PAGE_FLAGS = new URLSearchParams(location.search);
 const LAUNCHED = PAGE_FLAGS.has('kiosk') || PAGE_FLAGS.has('windowed');
 const REMOTE = !['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+const VIEWER = REMOTE && PAGE_FLAGS.has('viewer');
 const CONFIG_POLL_MS = 5000;
 const SWAP_TIMEOUT_MS = 20000;
 
@@ -41,7 +42,7 @@ const CAMERA_TEXT = {
 const MIC_TEXT = {
   pending: 'abriendo…', starting: 'esperando audio…', denied: 'sin permiso', unavailable: 'no disponible',
   normal: 'escuchando', near: 'solo un «no» cercano la para (está respondiendo)', strict: 'exigente (está hablando)',
-  hold: 'en pausa (está hablando)', gated: 'cerrado (semidúplex)',
+  hold: 'en pausa (está hablando)', gated: 'cerrado (semidúplex)', viewer: 'sin micrófono (solo mira y escucha)',
 };
 const ERROR_TEXT = {
   ollama_down: 'No puedo pensar: Ollama no responde.',
@@ -56,7 +57,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const listAvatars = () => api('GET', '/api/avatars').then((data) => data.avatars || []).catch(() => null);
 
 const ctx = new AudioContext({ latencyHint: 'interactive' });
-const micOpening = navigator.mediaDevices?.getUserMedia ? openMicrophone(ctx) : null;
+const micOpening = !VIEWER && navigator.mediaDevices?.getUserMedia ? openMicrophone(ctx) : null;
 micOpening?.catch(() => {});
 
 const [initialConfig, initialAvatars] = await Promise.all([api('GET', '/api/config').catch(() => ({})), listAvatars()]);
@@ -577,6 +578,12 @@ function showPhoneMicProblem(error) {
 }
 
 async function startMic() {
+  if (VIEWER) {
+    micState = 'viewer';
+    refreshMicMode();
+    updateGate();
+    return;
+  }
   if (!micOpening) {
     micState = 'unavailable';
     if (REMOTE) showPhoneMicProblem(null);
@@ -889,7 +896,7 @@ const voiceCal = createVoiceCalibration({
 
 let everConnected = false;
 const socket = connectSocket({
-  role: 'device',
+  role: VIEWER ? 'viewer' : 'device',
   client: 'holo-web/0.1',
   onMessage: handleMessage,
   onStatus(status) {
@@ -964,6 +971,10 @@ function intercept(key) {
     closePhone();
     return true;
   }
+  if (!$('viewer-qr').hidden) {
+    closeViewerQr();
+    return true;
+  }
   if (key === 'escape' && drawer.open) {
     drawer.close();
     return true;
@@ -981,14 +992,15 @@ const keys = bindKeys({
   isCalibrating: () => calibrating,
   intercept,
   onCalibrationEnd: () => setCalibratingHere(false),
-  onPushToTalk: setPushToTalk,
-  actions: {
+  onPushToTalk: VIEWER ? () => {} : setPushToTalk,
+  actions: VIEWER ? { d: () => hud.toggle() } : {
     m: () => openChooser(),
     e: toggleMute,
     c: toggleCamera,
     s: () => drawer.toggle(),
     escape: interrupt,
     t: showPhone,
+    q: showViewerQr,
     k: () => setCalibratingHere(!calibrating),
     d: () => hud.toggle(),
     '?': () => showKeys(true),
@@ -996,6 +1008,7 @@ const keys = bindKeys({
     v: () => voiceCal.start(),
   },
 });
+if (VIEWER) $('drawer').hidden = true;
 
 function enterFullscreen() {
   if (LAUNCHED || document.fullscreenElement || !document.fullscreenEnabled) return;
@@ -1016,6 +1029,7 @@ window.addEventListener('pointerdown', (event) => {
   if (chooser.isOpen) chooser.close();
   else if (!$('keys').hidden) showKeys(false);
   else if (!$('phone').hidden) closePhone();
+  else if (!$('viewer-qr').hidden) closeViewerQr();
   else if (drawer.open && !drawer.contains(event.target)) drawer.close();
 });
 
@@ -1090,6 +1104,51 @@ async function showPhone() {
 
 function closePhone() {
   $('phone').hidden = true;
+}
+
+let viewerTimer = 0;
+
+async function showViewerQr() {
+  if (REMOTE) return;
+  drawer.close();
+  closePhone();
+  $('viewer-qr').hidden = false;
+  renderViewerQr({ state: 'starting' });
+  try {
+    renderViewerQr(await api('POST', '/api/viewer'));
+  } catch (error) {
+    renderViewerQr({ state: 'error', error: error.message });
+  }
+  clearInterval(viewerTimer);
+  viewerTimer = setInterval(async () => {
+    if ($('viewer-qr').hidden) {
+      clearInterval(viewerTimer);
+      return;
+    }
+    const view = await api('GET', '/api/viewer').catch(() => null);
+    if (view) renderViewerQr(view);
+  }, 2000);
+}
+
+function closeViewerQr() {
+  $('viewer-qr').hidden = true;
+  clearInterval(viewerTimer);
+}
+
+function renderViewerQr(view) {
+  const on = view.state === 'on' && view.qr;
+  const status = $('viewer-qr-status');
+  status.classList.toggle('phone-error', view.state === 'error');
+  if (view.state === 'starting') status.textContent = 'Preparando… La primera vez Windows te pide permiso para el firewall.';
+  else if (view.state === 'error') status.textContent = view.error || 'No pude preparar el QR.';
+  else {
+    const n = Number(view.watching) || 0;
+    status.textContent = n ? `Mirando ahora: ${n}.` : 'Escanéalo con la cámara de cualquier teléfono conectado al mismo WiFi.';
+  }
+  $('viewer-qr-box').hidden = !on;
+  if (!on) return;
+  $('viewer-qr-img').src = view.qr;
+  $('viewer-qr-url').textContent = view.url;
 }
 
 function renderPhone(view) {

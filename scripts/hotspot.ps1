@@ -1,5 +1,5 @@
 ﻿param(
-    [Parameter(Mandatory = $true)][ValidateSet('start', 'stop', 'status', 'firewall')][string]$Action,
+    [Parameter(Mandatory = $true)][ValidateSet('start', 'stop', 'status', 'firewall', 'lanfirewall')][string]$Action,
     [string]$Ssid = '',
     [string]$Passphrase = '',
     [string]$Ports = '8766,8767',
@@ -124,12 +124,30 @@ function Add-FirewallRule {
     @{ ok = $false; code = 'firewall_failed'; detail = "$($process.ExitCode)" }
 }
 
+function Add-LanFirewallRule {
+    $name = 'jotahcron - espectadores'
+    if (Get-NetFirewallRule -DisplayName $name -ErrorAction SilentlyContinue) { return @{ ok = $true; created = $false } }
+    $portList = (@($Ports -split ',') | ForEach-Object { [int]$_ }) -join ','
+    $command = "New-NetFirewallRule -DisplayName '$name' -Description 'jotahcron: ver y oir desde la red local, sin microfono.' " +
+        "-Direction Inbound -Action Allow -Protocol TCP -LocalPort $portList -RemoteAddress LocalSubnet -Profile Any | Out-Null"
+    $encoded = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($command))
+    try {
+        $process = Start-Process -FilePath 'powershell.exe' -Verb RunAs -WindowStyle Hidden -Wait -PassThru `
+            -ArgumentList @('-NoProfile', '-NonInteractive', '-EncodedCommand', $encoded)
+    } catch {
+        return @{ ok = $false; code = 'denied' }
+    }
+    if (Get-NetFirewallRule -DisplayName $name -ErrorAction SilentlyContinue) { return @{ ok = $true; created = $true } }
+    @{ ok = $false; code = 'firewall_failed'; detail = "$($process.ExitCode)" }
+}
+
 try {
     switch ($Action) {
         'start' { Write-Result (Start-Hotspot) }
         'stop' { Write-Result (Stop-Hotspot) }
         'status' { Write-Result (Get-Status) }
         'firewall' { Write-Result (Add-FirewallRule) }
+        'lanfirewall' { Write-Result (Add-LanFirewallRule) }
     }
 } catch {
     Write-Result @{ ok = $false; code = 'error'; detail = $_.Exception.Message }

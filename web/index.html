@@ -45,6 +45,7 @@
     <dl class="keys">
       <dt><kbd>E</kbd></dt><dd>Encender o apagar el micrófono</dd>
       <dt><kbd>M</kbd></dt><dd>Elegir el modo: Normal o Agrotech</dd>
+      <dt><kbd>Q</kbd></dt><dd>Mostrar un QR para que otros vean y oigan (sin hablar)</dd>
       <dt><kbd>C</kbd></dt><dd>Encender o apagar la cámara</dd>
       <dt><kbd>S</kbd></dt><dd>Abrir o cerrar el panel</dd>
       <dt><kbd>Espacio</kbd></dt><dd>Mantén pulsado para hablar sin esperar a que te detecte (también la interrumpe)</dd>
@@ -81,6 +82,22 @@
       </li>
     </ol>
     <p class="keys-foot">Funciona sin internet. Cualquier tecla cierra esto; el teléfono sigue conectado.</p>
+  </section>
+
+  <section id="viewer-qr" class="phone-sheet viewer-sheet" hidden aria-labelledby="viewer-qr-title">
+    <h2 id="viewer-qr-title">Ver y oír desde otro dispositivo</h2>
+    <p id="viewer-qr-status" class="phone-status"></p>
+    <div id="viewer-qr-box" class="phone-steps" hidden>
+      <figure>
+        <img id="viewer-qr-img" alt="Código QR para mirar a jotahcron">
+        <figcaption>
+          <strong>Escanea y toca la pantalla para oír</strong>
+          <small>Se ve y se escucha lo mismo que aquí. Desde ahí no se puede hablar ni cambiar nada.</small>
+          <small id="viewer-qr-url" class="viewer-url"></small>
+        </figcaption>
+      </figure>
+    </div>
+    <p class="keys-foot">iPhone y Android, los que quieras a la vez. Cualquier tecla cierra esto; los que miran siguen conectados.</p>
   </section>
 
   <section id="voice-cal" class="voice-sheet" hidden aria-labelledby="voice-cal-title">

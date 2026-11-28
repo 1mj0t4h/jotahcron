@@ -7,9 +7,9 @@ import {
 } from '../../../web/js/app/device/scenes-match.js';
 
 const VERTICAL = JSON.parse(readFileSync(fileURLToPath(new URL('../../../vertical/agrotech/vertical.json', import.meta.url)), 'utf8'));
-for (const [track, persona] of Object.entries({ A: 'ciro', B: 'dafne', C: 'bruno' })) VERTICAL.tracks[track].persona = persona;
+for (const [track, persona] of Object.entries({ A: 'mateo', B: 'marina', C: 'bruno' })) VERTICAL.tracks[track].persona = persona;
 const lex = createSceneLexicon(VERTICAL.scenes);
-const TRACK = { jota: null, ciro: 'A', dafne: 'B', bruno: 'C' };
+const TRACK = { jota: null, mateo: 'A', marina: 'B', bruno: 'C' };
 const scene = (text, who = 'jota') => chooseScene(text, lex, { track: TRACK[who] })?.scene.id ?? null;
 
 const CASES = [
@@ -84,12 +84,12 @@ test('a phrase counts 2 and a word 1, and the words of a phrase do not count aga
 });
 
 test('a tie goes to the track of whoever speaks, then to the order of the file', () => {
-  assert.equal(scene('¿Qué precio tiene el flete?', 'dafne'), 'precio');
-  assert.equal(scene('¿Qué precio tiene el flete?', 'ciro'), 'flete');
+  assert.equal(scene('¿Qué precio tiene el flete?', 'marina'), 'precio');
+  assert.equal(scene('¿Qué precio tiene el flete?', 'mateo'), 'flete');
   assert.equal(scene('¿Qué precio tiene el flete?', 'jota'), 'flete');
-  assert.equal(scene('¿Me conviene vender ahora o guardar en silobolsa?', 'dafne'), 'precio');
-  assert.equal(scene('¿Me conviene vender ahora o guardar en silobolsa?', 'ciro'), 'acopio');
-  assert.equal(scene('La póliza cubre heladas', 'dafne'), 'seguro');
+  assert.equal(scene('¿Me conviene vender ahora o guardar en silobolsa?', 'marina'), 'precio');
+  assert.equal(scene('¿Me conviene vender ahora o guardar en silobolsa?', 'mateo'), 'acopio');
+  assert.equal(scene('La póliza cubre heladas', 'marina'), 'seguro');
   assert.equal(scene('La póliza cubre heladas', 'bruno'), 'clima');
 });
 
@@ -114,12 +114,12 @@ test('no scenes, no lexicon: nothing matches', () => {
 
 test('the track of each character and its title', () => {
   const current = { ...VERTICAL };
-  assert.equal(trackOf(current, 'ciro'), 'A');
-  assert.equal(trackOf(current, 'dafne'), 'B');
+  assert.equal(trackOf(current, 'mateo'), 'A');
+  assert.equal(trackOf(current, 'marina'), 'B');
   assert.equal(trackOf(current, 'bruno'), 'C');
   assert.equal(trackOf(current, 'jota'), null);
-  assert.equal(roleTitle(current, 'ciro', 'Ciro'), 'Ciro · Logística');
-  assert.equal(roleTitle(current, 'dafne', 'Dafne'), 'Dafne · Finanzas');
+  assert.equal(roleTitle(current, 'mateo', 'Mateo'), 'Mateo · Logística');
+  assert.equal(roleTitle(current, 'marina', 'Marina'), 'Marina · Finanzas');
   assert.equal(roleTitle(current, 'bruno', 'Bruno'), 'Bruno · General');
   assert.equal(roleTitle(current, 'jota', 'Jota'), 'Jota · Agrotech');
   assert.equal(roleTitle(null, 'jota', 'Jota'), null);
@@ -134,7 +134,7 @@ test('the scene settings take their defaults when missing or broken', () => {
 
 test('the lot is the general scene: it shows only when nothing else is named', () => {
   assert.equal(scene('¿Cómo está mi lote?', 'jota'), 'lote');
-  assert.equal(scene('¿Cuántas hectáreas de maíz tengo?', 'dafne'), 'lote');
+  assert.equal(scene('¿Cuántas hectáreas de maíz tengo?', 'marina'), 'lote');
   assert.equal(scene('¿Cuál es el margen de mi lote?', 'jota'), 'margen');
   assert.equal(scene('¿Cuál es mi margen por hectárea?', 'bruno'), 'margen');
   assert.equal(scene('El vigor es bueno en el 64 por ciento del lote', 'bruno'), 'sanidad');
@@ -157,7 +157,7 @@ test('everyday words do not bring a scene: they only count inside a phrase about
 test('the harvest is the season for the host and the field characters, and the machines for logistics', () => {
   assert.equal(scene('La cosecha será el 10 de marzo', 'jota'), 'campana');
   assert.equal(scene('La cosecha será el 10 de marzo', 'bruno'), 'campana');
-  assert.equal(scene('La cosecha arranca con dos máquinas', 'ciro'), 'cosecha');
+  assert.equal(scene('La cosecha arranca con dos máquinas', 'mateo'), 'cosecha');
   assert.equal(scene('¿Cuántos días de cosecha son?', 'jota'), 'cosecha');
   assert.equal(scene('¿Qué pasa con el camino si llueve?', 'jota'), 'caminos');
 });

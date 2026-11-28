@@ -249,7 +249,7 @@ async def test_consolidate_extracts_cleans_and_records_sources(mem, llm, clock):
         ("Mario se llama Mario.", "identidad"),
         ("Le encanta el café sin azúcar.", "gustos"),
         ("le encanta el cafe sin azucar", "gustos"),
-        ("A Dafne le gusta el jazz.", "gustos"),
+        ("A Marina le gusta el jazz.", "gustos"),
         ("Le gusta el jazz.", "gustos"),
         ("Es alérgico a las nueces.", "salud"),
         ("¿Juega fútbol?", "gustos"),
@@ -265,7 +265,7 @@ async def test_consolidate_extracts_cleans_and_records_sources(mem, llm, clock):
     assert by_text["Le encanta el café sin azúcar."].source_turns == [turns["me encanta el café sin azúcar"]]
     assert by_text["Juega fútbol los sábados."].source_turns == [turns["y juego fútbol los sábados"]]
     prompt = llm.chat_calls[0][-1]["content"]
-    assert prompt.startswith("Usuario: hola, me llamo Mario") and "Dafne: A mí me gusta el jazz." in prompt
+    assert prompt.startswith("Usuario: hola, me llamo Mario") and "Marina: A mí me gusta el jazz." in prompt
     assert await mem.consolidate(pid) == [] and len(llm.chat_calls) == 1
 
 
@@ -284,7 +284,7 @@ async def test_consolidate_batches_dedupes_and_supersedes(mem, llm, clock):
     assert len(llm.chat_calls) == 3
     assert all(len([ln for ln in call[-1]["content"].splitlines() if not ln.startswith("(antes)")]) <= 8
                for call in llm.chat_calls)
-    assert llm.chat_calls[1][-1]["content"].splitlines()[0] == "(antes) Dafne: Entiendo."
+    assert llm.chat_calls[1][-1]["content"].splitlines()[0] == "(antes) Marina: Entiendo."
     memories = mem.list_memories(pid)
     assert sorted(m.text for m in memories) == ["Le gusta el café sin azúcar.", "Vive en Cusco."]
     lima_id = next(m.id for m in changed if m.text == "Vive en Lima.")
@@ -608,8 +608,8 @@ async def test_turns_carry_the_character_and_threads_filter_by_it(mem, cfg, cloc
     folder.mkdir(parents=True)
     old = {"id": "20261121-090000-000", "ts": "2026-11-21T09:00:00", "role": "user", "text": "hola desde antes"}
     (folder / "2026-11-21.jsonl").write_text(json.dumps(old) + "\n", encoding="utf-8")
-    said = [("user", "hola Dafne", "dafne"), ("assistant", "¡Hola Ana!", "dafne"),
-            ("user", "quiero hablar con Jotah", "dafne"), ("assistant", "Te paso con Jotah.", "dafne"),
+    said = [("user", "hola Marina", "marina"), ("assistant", "¡Hola Ana!", "marina"),
+            ("user", "quiero hablar con Jotah", "marina"), ("assistant", "Te paso con Jotah.", "marina"),
             ("assistant", "Hola, Ana. Aquí estoy.", "jotah"), ("user", "hola Jotah", "jotah"),
             ("assistant", "Sin personaje.", None)]
     for role, text, persona in said:
@@ -619,40 +619,40 @@ async def test_turns_carry_the_character_and_threads_filter_by_it(mem, cfg, cloc
     assert [t.text for t in mem.recent_turns(pid)] == [old["text"], *(text for _, text, _ in said)]
     assert [t.text for t in mem.recent_turns(pid, persona="jotah")] == [
         "hola desde antes", "Hola, Ana. Aquí estoy.", "hola Jotah", "Sin personaje."]
-    assert [t.text for t in mem.recent_turns(pid, 2, persona="dafne")] == ["Te paso con Jotah.", "Sin personaje."]
+    assert [t.text for t in mem.recent_turns(pid, 2, persona="marina")] == ["Te paso con Jotah.", "Sin personaje."]
     assert [t.persona for t in mem.recent_turns(pid, 3)] == ["jotah", "jotah", None]
     assert [t.text for t in mem.recent_turns(pid, persona="nadie")] == ["hola desde antes", "Sin personaje."]
     rows = [json.loads(line) for line in (folder / "2026-11-21.jsonl").read_text("utf-8").splitlines()]
-    assert rows[1]["persona"] == "dafne" and rows[5]["persona"] == "jotah"
+    assert rows[1]["persona"] == "marina" and rows[5]["persona"] == "jotah"
     assert "persona" not in rows[0] and "persona" not in rows[-1]
     result = await mem.forget(pid, "olvida eso")
     assert result.forgotten_turns == 2
-    assert [t.persona for t in mem.recent_turns(pid)] == [None, "dafne", "dafne", "dafne", "dafne", "jotah"]
+    assert [t.persona for t in mem.recent_turns(pid)] == [None, "marina", "marina", "marina", "marina", "jotah"]
 
 
 def test_relation_defaults_and_round_trip(mem, cfg):
     pid = mem.get_or_create_person("Ana").id
-    assert mem.get_relation(pid, "dafne") == Relation(persona_id="dafne")
-    assert mem.get_relation("nadie", "dafne") == Relation(persona_id="dafne")
+    assert mem.get_relation(pid, "marina") == Relation(persona_id="marina")
+    assert mem.get_relation("nadie", "marina") == Relation(persona_id="marina")
     assert mem.get_relation(pid, "") == Relation(persona_id="")
-    rel = left("dafne")
-    mem.save_relation(pid, "dafne", rel)
-    assert mem.get_relation(pid, "dafne") == rel
+    rel = left("marina")
+    mem.save_relation(pid, "marina", rel)
+    assert mem.get_relation(pid, "marina") == rel
     assert mem.get_relation(pid, "jotah") == Relation(persona_id="jotah")
-    assert relation_files(cfg, pid) == ["dafne.json"]
-    path = cfg.path("memory.kb_dir") / "people" / pid / "personas" / "dafne.json"
+    assert relation_files(cfg, pid) == ["marina.json"]
+    path = cfg.path("memory.kb_dir") / "people" / pid / "personas" / "marina.json"
     assert json.loads(path.read_text("utf-8"))["switched_away"] == 2
     rel.hurt, rel.updated_at = 0.1, None
-    mem.save_relation(pid, "dafne", rel)
-    stored = mem.get_relation(pid, "dafne")
+    mem.save_relation(pid, "marina", rel)
+    stored = mem.get_relation(pid, "marina")
     assert stored.hurt == 0.1 and stored.updated_at and rel.updated_at is None
     mem.save_relation(pid, "../../fuera", left("../../fuera"))
     assert mem.get_relation(pid, "../../fuera").switched_away == 2
-    assert relation_files(cfg, pid) == ["dafne.json", "fuera.json"]
+    assert relation_files(cfg, pid) == ["fuera.json", "marina.json"]
     with pytest.raises(ValueError):
         mem.save_relation(pid, "", rel)
     with pytest.raises(KeyError):
-        mem.save_relation("nadie", "dafne", rel)
+        mem.save_relation("nadie", "marina", rel)
     assert not (cfg.path("memory.kb_dir") / "people" / "nadie").exists()
 
 
@@ -660,63 +660,63 @@ def test_damaged_or_hand_edited_relation_files(mem, cfg):
     pid = mem.get_or_create_person("Ana").id
     folder = cfg.path("memory.kb_dir") / "people" / pid / "personas"
     folder.mkdir(parents=True)
-    (folder / "dafne.json").write_text("{\"hurt\": 0.9, \"affin", encoding="utf-8")
+    (folder / "marina.json").write_text("{\"hurt\": 0.9, \"affin", encoding="utf-8")
     (folder / "jotah.json").write_text("[1, 2]", encoding="utf-8")
     (folder / "raro.json").mkdir()
-    for persona_id in ("dafne", "jotah", "raro"):
+    for persona_id in ("marina", "jotah", "raro"):
         assert mem.get_relation(pid, persona_id) == Relation(persona_id=persona_id)
     events = [{"ts": f"2026-11-21T10:{i:02d}:00", "type": "left", "other": "jotah", "text": "mi secreto"}
               for i in range(25)]
-    (folder / "dafne.json").write_text(json.dumps({
+    (folder / "marina.json").write_text(json.dumps({
         "persona_id": "otra", "affinity": "mucha", "hurt": 7, "switched_away": -3, "last_left_for": 5,
         "updated_at": "2026-11-21T10:00:00", "events": events + ["basura"], "extra": True}), encoding="utf-8")
-    rel = mem.get_relation(pid, "dafne")
+    rel = mem.get_relation(pid, "marina")
     assert (rel.persona_id, rel.affinity, rel.hurt, rel.switched_away, rel.last_left_for) == (
-        "dafne", 0.5, 1.0, 0, None)
+        "marina", 0.5, 1.0, 0, None)
     assert len(rel.events) == 20 and rel.events[-1] == {"ts": "2026-11-21T10:24:00", "type": "left", "other": "jotah"}
-    mem.save_relation(pid, "dafne", rel)
+    mem.save_relation(pid, "marina", rel)
     assert kb_hits(folder, "secreto") == []
 
 
 async def test_forget_all_deletes_the_relations_too(mem, llm, cfg):
     pid = mem.get_or_create_person("Ana").id
-    await mem.log_turn(pid, "user", "mi color favorito es el turquesa", persona="dafne")
-    await mem.log_turn(pid, "assistant", "¡Bonito!", persona="dafne")
-    await mem.log_turn(pid, "user", "quiero hablar con Jotah", persona="dafne")
+    await mem.log_turn(pid, "user", "mi color favorito es el turquesa", persona="marina")
+    await mem.log_turn(pid, "assistant", "¡Bonito!", persona="marina")
+    await mem.log_turn(pid, "user", "quiero hablar con Jotah", persona="marina")
     await mem.log_turn(pid, "assistant", "Hola, Ana. El turquesa es un color sereno.", persona="jotah")
     llm.replies = [facts(("Su color favorito es el turquesa.", "gustos"))]
     await mem.consolidate(pid)
-    mem.save_relation(pid, "dafne", left("dafne"))
+    mem.save_relation(pid, "marina", left("marina"))
     mem.save_relation(pid, "jotah", left("jotah", hurt=0.0, times=0, other=None))
     for phrase in ("olvida lo que te acabo de decir", "olvida lo de mi coche"):
         assert (await mem.forget(pid, phrase)).handled
-        assert relation_files(cfg, pid) == ["dafne.json", "jotah.json"]
+        assert relation_files(cfg, pid) == ["jotah.json", "marina.json"]
     asked = await mem.forget(pid, "olvida todo lo que sabes de mí")
-    assert relation_files(cfg, pid) == ["dafne.json", "jotah.json"]
+    assert relation_files(cfg, pid) == ["jotah.json", "marina.json"]
     done = await mem.forget(pid, "sí", confirm_token=asked.confirm_token)
     assert done.scope == "all" and done.forgotten_memories == 1
     folder = cfg.path("memory.kb_dir") / "people" / pid
     assert not (folder / "personas").exists()
-    for persona_id in ("dafne", "jotah"):
+    for persona_id in ("marina", "jotah"):
         assert mem.get_relation(pid, persona_id) == Relation(persona_id=persona_id)
     assert mem.recent_turns(pid) == [] and mem.recent_turns(pid, persona="jotah") == []
-    assert kb_hits(cfg.path("memory.kb_dir"), "turquesa", "jotah", "dafne") == []
+    assert kb_hits(cfg.path("memory.kb_dir"), "turquesa", "jotah", "marina") == []
     assert sorted(p.name for p in folder.iterdir()) == ["forget.log", "memories.md", "profile.json", "state.json"]
 
 
 async def test_adopt_guest_moves_the_relations(mem, cfg, clock):
     mario = mem.get_or_create_person("Mario").id
     guest = mem.guest().id
-    mem.save_relation(mario, "dafne", left("dafne", hurt=0.1, at="2026-11-21T10:00:00"))
+    mem.save_relation(mario, "marina", left("marina", hurt=0.1, at="2026-11-21T10:00:00"))
     mem.save_relation(mario, "jotah", left("jotah", hurt=0.3, at="2026-11-21T12:00:00"))
-    mem.save_relation(guest, "dafne", left("dafne", hurt=0.6, times=3, at="2026-11-21T10:05:00"))
+    mem.save_relation(guest, "marina", left("marina", hurt=0.6, times=3, at="2026-11-21T10:05:00"))
     mem.save_relation(guest, "jotah", left("jotah", hurt=0.0, at="2026-11-21T09:00:00"))
     mem.save_relation(guest, "luna", left("luna", hurt=0.2, at="2026-11-21T08:00:00"))
     mem.adopt_guest(mario)
-    assert (mem.get_relation(mario, "dafne").hurt, mem.get_relation(mario, "dafne").switched_away) == (0.6, 3)
+    assert (mem.get_relation(mario, "marina").hurt, mem.get_relation(mario, "marina").switched_away) == (0.6, 3)
     assert mem.get_relation(mario, "jotah").hurt == 0.3
     assert mem.get_relation(mario, "luna").hurt == 0.2
-    assert relation_files(cfg, guest) == [] and mem.get_relation(guest, "dafne") == Relation(persona_id="dafne")
+    assert relation_files(cfg, guest) == [] and mem.get_relation(guest, "marina") == Relation(persona_id="marina")
     await mem.log_turn(guest, "user", "tengo una gata", persona="jotah")
     mem.adopt_guest(mario)
     assert [(t.text, t.persona) for t in mem.recent_turns(mario, persona="jotah")] == [("tengo una gata", "jotah")]
@@ -724,10 +724,10 @@ async def test_adopt_guest_moves_the_relations(mem, cfg, clock):
 
 async def test_delete_person_removes_the_relations(mem, cfg):
     ana = mem.get_or_create_person("Ana").id
-    mem.save_relation(ana, "dafne", left("dafne"))
+    mem.save_relation(ana, "marina", left("marina"))
     mem.delete_person(ana)
     assert not (cfg.path("memory.kb_dir") / "people" / ana).exists()
-    assert mem.get_relation(ana, "dafne") == Relation(persona_id="dafne")
+    assert mem.get_relation(ana, "marina") == Relation(persona_id="marina")
     guest = mem.guest().id
     mem.save_relation(guest, "jotah", left("jotah"))
     mem.delete_person(guest)
@@ -736,9 +736,9 @@ async def test_delete_person_removes_the_relations(mem, cfg):
 
 async def test_consolidation_ignores_the_character(mem, llm, cfg):
     pid = mem.get_or_create_person("Mario").id
-    await mem.log_turn(pid, "user", "me encanta el café sin azúcar", persona="dafne")
-    await mem.log_turn(pid, "assistant", "¡A mí también!", persona="dafne")
-    await mem.log_turn(pid, "user", "quiero hablar con Jotah, juego ajedrez con él", persona="dafne")
+    await mem.log_turn(pid, "user", "me encanta el café sin azúcar", persona="marina")
+    await mem.log_turn(pid, "assistant", "¡A mí también!", persona="marina")
+    await mem.log_turn(pid, "user", "quiero hablar con Jotah, juego ajedrez con él", persona="marina")
     await mem.log_turn(pid, "assistant", "Hola, Mario. ¿Jugamos ajedrez?", persona="jotah")
     await mem.log_turn(pid, "user", "sí, y los sábados juego fútbol", persona="jotah")
     await mem.log_turn(pid, "assistant", "Sin personaje.", persona="desconocido")
@@ -748,8 +748,8 @@ async def test_consolidation_ignores_the_character(mem, llm, cfg):
     assert len(llm.chat_calls) == 1
     assert [m.text for m in added] == ["Le encanta el café sin azúcar.", "Juega fútbol los sábados."]
     lines = llm.chat_calls[0][-1]["content"].splitlines()
-    assert lines[1] == "Dafne: ¡A mí también!" and lines[3] == "Jotah: Hola, Mario. ¿Jugamos ajedrez?"
-    assert lines[5] == "Dafne: Sin personaje."
+    assert lines[1] == "Marina: ¡A mí también!" and lines[3] == "Jotah: Hola, Mario. ¿Jugamos ajedrez?"
+    assert lines[5] == "Marina: Sin personaje."
     cfg.patch({"personas": {"active": "jotah"}})
     assert {m.text for m in mem.list_memories(pid)} == {"Le encanta el café sin azúcar.", "Juega fútbol los sábados."}
     assert "Juega fútbol los sábados." in await mem.recall(pid, "¿qué hago los sábados?")
@@ -757,8 +757,8 @@ async def test_consolidation_ignores_the_character(mem, llm, cfg):
 
 async def test_recall_reaches_what_was_said_to_the_other_character(mem, cfg, clock):
     pid = mem.get_or_create_person("Ana").id
-    await mem.log_turn(pid, "user", "mi perro se llama Toby y es muy juguetón", persona="dafne")
-    await mem.log_turn(pid, "assistant", "¡Qué lindo!", persona="dafne")
+    await mem.log_turn(pid, "user", "mi perro se llama Toby y es muy juguetón", persona="marina")
+    await mem.log_turn(pid, "assistant", "¡Qué lindo!", persona="marina")
     for i in range(6):
         await mem.log_turn(pid, "user" if i % 2 == 0 else "assistant", f"hablemos de libros número {i}",
                            persona="jotah")
@@ -770,11 +770,11 @@ async def test_recall_reaches_what_was_said_to_the_other_character(mem, cfg, clo
 
 
 async def test_intents_know_every_character_and_their_aliases(mem):
-    for said in ("oye Jotah olvida eso", "Dafne borra lo que te dije", "dafna olvida eso", "hota olvídalo"):
+    for said in ("oye Jotah olvida eso", "Marina borra lo que te dije", "marinna olvida eso", "hota olvídalo"):
         assert mem.is_forget_request(said), said
     assert not mem.is_forget_request("mi mamá borra todo")
     assert mem.detect_identity("hola Jotah soy Ana") == "Ana"
-    assert mem.detect_identity("oye dafne me llamo Luis") == "Luis"
+    assert mem.detect_identity("oye marina me llamo Luis") == "Luis"
     result = await mem.forget(mem.guest().id, "oye Jotah olvida eso")
     assert result.handled and result.scope == "last"
 

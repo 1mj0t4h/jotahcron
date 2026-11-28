@@ -96,12 +96,12 @@ def test_the_shipped_defaults_are_the_fast_plain_companion():
 
 
 def test_jota_is_a_neutral_orb_and_the_others_use_automatic_voices():
-    jota, dafne, bruno, ciro = (REGISTRY.get(i) for i in ("jota", "dafne", "bruno", "ciro"))
+    jota, marina, bruno, mateo = (REGISTRY.get(i) for i in ("jota", "marina", "bruno", "mateo"))
     assert (jota.name, jota.gender, jota.avatar, jota.voice, jota.pitch) == (
         "Jota", "n", "orb", "es_ES-sharvard-medium-m", 5.5)
     assert REGISTRY.active_id == "jota" and REGISTRY.public()["avatar"] == "orb"
     assert (bruno.name, bruno.gender, bruno.voice, bruno.pitch, bruno.speed) == ("Bruno", "m", "auto:m", 0, 1)
-    assert (dafne.voice, dafne.pitch, ciro.voice, ciro.pitch) == ("auto:f", 0, "auto:m", -3)
+    assert (marina.voice, marina.pitch, mateo.voice, mateo.pitch) == ("auto:f", 0, "auto:m", -3)
 
 
 def test_a_neutral_gender_is_accepted_wherever_a_character_is_read():
@@ -124,7 +124,7 @@ def test_no_name_or_alias_of_one_character_reaches_another():
 
 
 @pytest.mark.parametrize("text, target", [
-    ("quiero hablar con Dafne", "dafne"), ("pásame con Ciro", "ciro"), ("Bruno", "bruno"),
+    ("quiero hablar con Marina", "marina"), ("pásame con Mateo", "mateo"), ("Bruno", "bruno"),
     ("quiero hablar con Bruni", "bruno"), ("hola Brunno", "bruno"), ("pásame con Vruno.", "bruno"),
 ])
 def test_asking_for_another_character_from_jota(text, target):
@@ -134,13 +134,13 @@ def test_asking_for_another_character_from_jota(text, target):
 @pytest.mark.parametrize("text", ["quiero hablar con Jota", "pásame con Yota", "Jota", "hola J", "Quiero hablar con J.",
                                   "pásame con Jotah"])
 def test_asking_for_jota_goes_back(text):
-    assert P.detect_switch(text, REGISTRY, "dafne") == "jota"
+    assert P.detect_switch(text, REGISTRY, "marina") == "jota"
 
 
 @pytest.mark.parametrize("text, asks", [
-    ("quiero hablar con Dafne", False), ("pásame con Ciro, por favor", False), ("hola Bruno", False),
-    ("Oye, ponme con Dafne un momento", False), ("Dafne, ¿qué hora es?", True), ("Ciro, que hora es", True),
-    ("quiero hablar con Ciro de mi negocio", True), ("¿Qué opinas tú, Bruno?", True),
+    ("quiero hablar con Marina", False), ("pásame con Mateo, por favor", False), ("hola Bruno", False),
+    ("Oye, ponme con Marina un momento", False), ("Marina, ¿qué hora es?", True), ("Mateo, que hora es", True),
+    ("quiero hablar con Mateo de mi negocio", True), ("¿Qué opinas tú, Bruno?", True),
 ])
 def test_a_request_for_a_character_may_carry_a_question(text, asks):
     assert P.carries_request(text, REGISTRY) is asks
@@ -179,10 +179,10 @@ async def test_the_thread_of_this_run_is_kept_in_ram_and_cut_in_blocks(make_rig)
 async def test_switches_that_ask_nothing_do_not_pile_up_in_ram(make_rig):
     rig = make_rig()
     for _ in range(6):
-        await rig.say("quiero hablar con Dafne")
+        await rig.say("quiero hablar con Marina")
         await rig.say("pásame con Jota")
     turns = rig.session.ram_turns()
-    for persona in ("jota", "dafne"):
+    for persona in ("jota", "marina"):
         assert 0 < len([t for t in turns if t.persona == persona]) <= 6, persona
     await rig.say("¿qué hora es?")
     (request,) = rig.llm.calls
@@ -275,17 +275,17 @@ async def test_the_cap_holds_when_one_piece_completes_several_sentences(make_rig
 
 async def test_a_switch_is_instant_with_a_fixed_greeting_and_no_model(make_rig):
     rig = make_rig()
-    done = await rig.say("quiero hablar con Dafne")
-    assert rig.session.personas.active_id == "dafne" and rig.llm.calls == []
-    assert done["text"] == GREETING_LINE.format(name="Dafne") and done["persona"] == "dafne"
-    assert {c["persona"] for c in rig.chunks()} == {"dafne"}
+    done = await rig.say("quiero hablar con Marina")
+    assert rig.session.personas.active_id == "marina" and rig.llm.calls == []
+    assert done["text"] == GREETING_LINE.format(name="Marina") and done["persona"] == "marina"
+    assert {c["persona"] for c in rig.chunks()} == {"marina"}
     event = rig.panel.messages("persona")[-1]
-    assert (event["previous"], event["persona"]["id"], event["reason"]) == ("jota", "dafne", "voice")
+    assert (event["previous"], event["persona"]["id"], event["reason"]) == ("jota", "marina", "voice")
     await rig.say("¿y tú quién eres?")
     request = rig.llm.calls[0]
-    assert request[0]["content"].startswith("Eres Dafne.")
+    assert request[0]["content"].startswith("Eres Marina.")
     assert [m["role"] for m in request[1:]] == ["user", "assistant", "user"]
-    assert request[1]["content"] == "quiero hablar con Dafne"
+    assert request[1]["content"] == "quiero hablar con Marina"
     await rig.say("pásame con Jota")
     assert rig.session.personas.active_id == "jota" and rig.done()[-1]["text"] == GREETING_LINE.format(name="Jota")
     assert rig.cfg.get("personas.active") == "jota"
@@ -293,20 +293,20 @@ async def test_a_switch_is_instant_with_a_fixed_greeting_and_no_model(make_rig):
 
 async def test_a_switch_that_asks_something_is_answered_by_the_new_character(make_rig):
     rig = make_rig(llm=FakeLLM("Son las diez."))
-    done = await rig.say("Dafne, ¿qué hora es?")
-    assert rig.session.personas.active_id == "dafne" and done["text"] == "Son las diez."
+    done = await rig.say("Marina, ¿qué hora es?")
+    assert rig.session.personas.active_id == "marina" and done["text"] == "Son las diez."
     (call,) = rig.llm.calls
-    assert call[0]["content"].startswith("Eres Dafne.") and call[-1]["content"].startswith("Dafne, ¿qué hora es?")
-    assert GREETING_LINE.format(name="Dafne") not in done["text"]
+    assert call[0]["content"].startswith("Eres Marina.") and call[-1]["content"].startswith("Marina, ¿qué hora es?")
+    assert GREETING_LINE.format(name="Marina") not in done["text"]
     metrics = rig.panel.messages("metrics")[-1]
-    assert metrics["switch_from"] == "jota" and metrics["persona"] == "dafne"
+    assert metrics["switch_from"] == "jota" and metrics["persona"] == "marina"
 
 
 async def test_the_panel_switch_greets_without_the_model_and_silent_says_nothing(make_rig):
     rig = make_rig()
-    await rig.session.set_persona("ciro")
+    await rig.session.set_persona("mateo")
     await until(lambda: rig.done(), message="greeting")
-    assert rig.done()[-1]["text"] == GREETING_LINE.format(name="Ciro") and rig.llm.calls == []
+    assert rig.done()[-1]["text"] == GREETING_LINE.format(name="Mateo") and rig.llm.calls == []
     rig.session.on_playback({"type": "playback", "turn": rig.done()[-1]["turn"], "event": "drained"})
     await until(lambda: rig.session._turn is None, message="idle")
     assert rig.session.ram_turns() == []
@@ -317,14 +317,14 @@ async def test_the_panel_switch_greets_without_the_model_and_silent_says_nothing
 
 async def test_editing_a_character_keeps_the_one_talking(make_rig):
     rig = make_rig()
-    await rig.say("quiero hablar con Ciro")
-    cast = [dict(p, pitch=-4) if p["id"] == "ciro" else p for p in rig.cfg.section("personas")["list"]]
+    await rig.say("quiero hablar con Mateo")
+    cast = [dict(p, pitch=-4) if p["id"] == "mateo" else p for p in rig.cfg.section("personas")["list"]]
     rig.cfg.patch({"personas": {"list": cast}})
     await rig.session.reload_personas()
-    assert rig.session.personas.active_id == "ciro" and rig.session.personas.active.pitch == -4
-    rig.cfg.patch({"personas": {"active": "dafne"}})
+    assert rig.session.personas.active_id == "mateo" and rig.session.personas.active.pitch == -4
+    rig.cfg.patch({"personas": {"active": "marina"}})
     await rig.session.reload_personas()
-    assert rig.session.personas.active_id == "dafne"
+    assert rig.session.personas.active_id == "marina"
 
 
 async def test_there_is_no_trio_and_no_debate(make_rig):

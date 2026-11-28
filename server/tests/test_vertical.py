@@ -25,7 +25,7 @@ PAYLOAD = json.loads((HERE / "data" / "vertical_payload.example.json").read_text
 EXAMPLE = json.loads((ROOT / "vertical" / "agrotech" / "lote.ejemplo.json").read_text(encoding="utf-8"))
 DAY = date(2026, 11, 26)
 PHONE = ("192.168.137.20", 50000)
-NAMES = {"jota": "Jota", "dafne": "Dafne", "bruno": "Bruno", "ciro": "Ciro"}
+NAMES = {"jota": "Jota", "marina": "Marina", "bruno": "Bruno", "mateo": "Mateo"}
 
 
 def make_app(tmp_path, overrides=None, **kw):
@@ -169,7 +169,7 @@ def test_an_own_file_that_validates_wins_over_the_example(tmp_path):
     view = state.view()
     assert view["problem"] is None and view["current"]["example"] is False and view["current"]["own"] is True
     assert view["current"]["data"]["lote"]["calculos"]["toneladas"] == 1140
-    for who in ("ciro", "bruno", "jota"):
+    for who in ("mateo", "bruno", "jota"):
         block = state.prompt_block(who)
         assert "120 hectáreas" in block and "Datos de la persona:" in block and "Los cargó la persona." in block
         assert "de ejemplo" not in block
@@ -183,9 +183,9 @@ def test_an_own_file_may_keep_some_parts_as_examples(tmp_path):
     own_file(tmp_path, source)
     state = agro_state(tmp_path)
     assert state.view()["problem"] is None and state.view()["current"]["own"] is True
-    dafne, ciro, bruno = (state.prompt_block(who) for who in ("dafne", "ciro", "bruno"))
-    assert "Datos de la persona:" in dafne and "200 dólares la tonelada" in dafne and "de ejemplo" not in dafne
-    assert "Datos de ejemplo:" in ciro and ciro.endswith("El lote es real; estas cifras son de ejemplo: dilo si preguntan.")
+    marina, mateo, bruno = (state.prompt_block(who) for who in ("marina", "mateo", "bruno"))
+    assert "Datos de la persona:" in marina and "200 dólares la tonelada" in marina and "de ejemplo" not in marina
+    assert "Datos de ejemplo:" in mateo and mateo.endswith("El lote es real; estas cifras son de ejemplo: dilo si preguntan.")
     assert "Datos del lote:" in bruno and "Pronóstico de ejemplo: 38 milímetros" in bruno
     assert "Tarea de ejemplo" not in bruno and "Esta semana: recorrer a pie la zona de vigor bajo" in bruno
     jota = state.prompt_block("jota")
@@ -261,7 +261,7 @@ def test_a_mode_whose_own_file_is_an_example_says_so_when_the_persons_file_is_re
     block = state.prompt_block("bruno")
     assert block.splitlines()[1] == "Datos de ejemplo:" and "Zona a revisar: la esquina norte, 8,7 hectáreas" in block
     assert block.endswith("Son de ejemplo, no reales: dilo si preguntan.") and "Datos del lote:" not in block
-    assert state.greeting("ciro") == "Hola, soy Ciro. Logística: fletes, acopio y puerto."
+    assert state.greeting("mateo") == "Hola, soy Mateo. Logística: fletes, acopio y puerto."
     assert state.example_tail("bruno", "El vigor es bueno en el 64 por ciento.", []) == ""
 
 
@@ -299,7 +299,7 @@ def test_normal_mode_reads_no_file(tmp_path, monkeypatch):
     monkeypatch.setattr(calc, "build", lambda *a: pytest.fail("computed in normal mode"))
     view = state.view()
     assert view == {"active": "normal", "modes": PAYLOAD["modes"], "current": None, "problem": None}
-    assert state.prompt_block("jota") is None and state.greeting("ciro") is None
+    assert state.prompt_block("jota") is None and state.greeting("mateo") is None
 
 
 def test_an_unknown_configured_mode_behaves_as_normal_and_says_so(tmp_path):
@@ -382,14 +382,14 @@ async def test_a_mode_change_applies_from_the_next_turn_and_keeps_the_threads(de
 
 
 NORMAL_PROMPTS = {
-    (False, True): {"jota": "a27ad65f5beadfa3", "dafne": "dad6700e666c470e", "bruno": "737c74322525208b",
-                    "ciro": "a9d59bdf3e4c296c"},
-    (False, False): {"jota": "63ec74db37dab43b", "dafne": "8e0c228728779603", "bruno": "9d86e924cc29f5dc",
-                     "ciro": "8da5beb40704a319"},
-    (True, True): {"jota": "044d8e167b8c5fd9", "dafne": "77964459ad92a3f4", "bruno": "7a18d1e148c1b689",
-                   "ciro": "e3ce25a4faec376d"},
-    (True, False): {"jota": "52ff9244bb404721", "dafne": "eb6640dfa841be05", "bruno": "b41d4f31c59dfe4a",
-                    "ciro": "a9b72e64e31786c2"},
+    (False, True): {"jota": "a27ad65f5beadfa3", "marina": "c03500e26198baa9", "bruno": "737c74322525208b",
+                    "mateo": "48228ca8271911d8"},
+    (False, False): {"jota": "63ec74db37dab43b", "marina": "8285ace46b394cb1", "bruno": "9d86e924cc29f5dc",
+                     "mateo": "2bb478e395f1b62b"},
+    (True, True): {"jota": "238dca9cdc00bbab", "marina": "a5613df93b141cc9", "bruno": "f736f64ca63ca141",
+                   "mateo": "3eb24a4434b7034a"},
+    (True, False): {"jota": "a1dbc067d55c070d", "marina": "d4f653d83abd4510", "bruno": "bdb13532244908cb",
+                    "mateo": "cfcf88a713909de7"},
 }
 
 
@@ -428,14 +428,14 @@ FIGURES_RULE = ("si es de otro tema, di quién lo ve; si falta un dato, di que n
         "Cosecha de ejemplo: 824 toneladas, 28 camiones.",
         "Margen de ejemplo: 503 dólares por hectárea, 43597 en total.",
         "Pronóstico de ejemplo: 38 milímetros esta semana.",
-        "Otros temas: Ciro ve fletes, acopio, silobolsas y puerto; Dafne ve margen, precios, vender o "
+        "Otros temas: Mateo ve fletes, acopio, silobolsas y puerto; Marina ve margen, precios, vender o "
         "guardar, seguro y crédito; Bruno ve el cultivo, la floración, el clima y la trazabilidad."]),
-    ("ciro", "A", "Datos de ejemplo:", FIGURES_RULE, 290, [
+    ("mateo", "A", "Datos de ejemplo:", FIGURES_RULE, 290, [
         "Modo Agrotech, track A: fletes, acopio y puerto.", "Camiones para sacar la cosecha: 28, de 30 toneladas cada uno.",
         "12355 en total; pesa el 8,1 por ciento del precio", "Silobolsas: 5",
-        "Otros temas: Dafne ve margen, precios, vender o guardar, seguro y crédito; Bruno ve el cultivo, "
+        "Otros temas: Marina ve margen, precios, vender o guardar, seguro y crédito; Bruno ve el cultivo, "
         "la floración, el clima y la trazabilidad."]),
-    ("dafne", "B", "Datos de ejemplo:", FIGURES_RULE, 290, [
+    ("marina", "B", "Datos de ejemplo:", FIGURES_RULE, 290, [
         "Modo Agrotech, track B: margen, precios, seguro y crédito.",
         "Rinde de indiferencia: 6,5 toneladas por hectárea.", "Margen si el precio baja 10 por ciento: 331 dólares por hectárea",
         "Seguro de granizo: 27 dólares por hectárea", "1332 de intereses", "ahorras 3191 dólares"]),
@@ -492,8 +492,8 @@ def test_what_is_real_what_is_estimated_and_what_is_an_example_in_the_modes_own_
     assert data["uso_del_suelo"]["clase"] == "cultivo" and (data["uso_del_suelo"]["desde"], data["uso_del_suelo"]["hasta"]) == (2020, 2025)
     assert data["territorio"]["zona_urbana"]["estado"] == "posible conflicto"
     assert data["territorio"]["bosque_nativo"]["superpone"] is False
-    assert state.greeting("ciro") == "Hola, soy Ciro. Logística: fletes, acopio y puerto. Mis cifras son de ejemplo."
-    assert state.greeting("dafne").endswith("Mis cifras son de ejemplo.")
+    assert state.greeting("mateo") == "Hola, soy Mateo. Logística: fletes, acopio y puerto. Mis cifras son de ejemplo."
+    assert state.greeting("marina").endswith("Mis cifras son de ejemplo.")
     assert state.greeting("bruno") == "Hola, soy Bruno. General: el cultivo, el clima y la trazabilidad."
     assert state.greeting("jota") == "Hola, soy Jota. Agrotech: tu lote, el clima, la logística y las finanzas."
 
@@ -513,11 +513,11 @@ def test_what_is_real_what_is_estimated_and_what_is_an_example_in_the_modes_own_
     ("jota", "Tu lote tiene 86,7 hectáreas de maíz en Casilda.", False),
     ("jota", "Llovieron 76 milímetros en los 30 días al 14 de noviembre.", False),
     ("jota", "Son 1503 dólares, o 503,5 si redondeas.", False),
-    ("jota", "Dafne ve el margen.", False),
+    ("jota", "Marina ve el margen.", False),
     ("bruno", "El índice verde es 0,34 y está subiendo desde 0,23.", False),
     ("bruno", "Casilda está a 830 metros del lote.", False),
-    ("ciro", "Necesitas 28 camiones. Cada uno lleva 30 toneladas.", False),
-    ("dafne", "Tu margen es de 503 dólares por hectárea.", False),
+    ("mateo", "Necesitas 28 camiones. Cada uno lleva 30 toneladas.", False),
+    ("marina", "Tu margen es de 503 dólares por hectárea.", False),
 ])
 def test_a_reply_that_uses_an_example_value_without_saying_so_is_told_to_be_one(tmp_path, who, said, tail):
     state = agro_state(tmp_path)
@@ -543,7 +543,7 @@ def test_the_example_label_is_said_once_in_a_turn_and_counts_what_was_said_befor
     ("bruno", "Sembraste el 7 de septiembre, con 6 días de margen.", False),
     ("jota", "Llovieron 76 milímetros en los 30 días al 14 de noviembre.", False),
     ("jota", "Florece el 12 de diciembre.", False),
-    ("ciro", "La cosecha dura 4 días.", False),
+    ("mateo", "La cosecha dura 4 días.", False),
 ])
 def test_an_estimated_date_said_without_the_word_is_told_to_be_one(tmp_path, who, said, tail):
     state = agro_state(tmp_path)
@@ -560,7 +560,7 @@ async def test_the_block_closes_the_prompt_and_stays_byte_identical_from_turn_to
     base, block = first.split(prompts.VERTICAL_SEPARATOR)
     assert base.endswith(prompts.DRAWINGS_RULE.strip()) and block.startswith("Modo Agrotech: presentas el lote.")
     personality = device({"vertical": {"active": "agrotech"}, "personas": {"personality": True}})
-    assert "Modo Agrotech, track A" in personality.session._system_prompt(personality.session.personas.get("ciro"))
+    assert "Modo Agrotech, track A" in personality.session._system_prompt(personality.session.personas.get("mateo"))
 
 
 MODES = {"agrotech": "Agrotech"}
@@ -611,15 +611,15 @@ async def test_the_spoken_switch_can_be_turned_off(device):
 
 async def test_in_a_vertical_a_called_character_names_its_track(device):
     d = device({"vertical": {"active": "agrotech"}})
-    assert (await d.say("pásame con Ciro"))["text"] == ("Hola, soy Ciro. Logística: fletes, acopio y puerto. Mis "
+    assert (await d.say("pásame con Mateo"))["text"] == ("Hola, soy Mateo. Logística: fletes, acopio y puerto. Mis "
                                                         "cifras son de ejemplo.")
-    assert (await d.say("quiero hablar con Dafne"))["text"] == ("Hola, soy Dafne. Finanzas: margen, precios, "
+    assert (await d.say("quiero hablar con Marina"))["text"] == ("Hola, soy Marina. Finanzas: margen, precios, "
                                                                  "seguro y crédito. Mis cifras son de ejemplo.")
     assert (await d.say("pásame con Jota"))["text"] == "Hola, soy Jota. Agrotech: tu lote, el clima, la logística " \
                                                        "y las finanzas."
     assert d.rt.session.llm.calls == []
     normal = device()
-    assert (await normal.say("pásame con Ciro"))["text"] == "Hola, soy Ciro. ¿En qué te ayudo?"
+    assert (await normal.say("pásame con Mateo"))["text"] == "Hola, soy Mateo. ¿En qué te ayudo?"
 
 
 def test_the_lot_file_is_never_a_document_and_the_others_still_are(tmp_path):
@@ -649,23 +649,23 @@ async def test_a_mode_change_warms_the_new_prompt_up_while_nobody_waits(device):
 async def test_with_handoff_a_question_of_another_track_is_answered_by_its_character(device):
     d = device({"vertical": {"active": "agrotech", "handoff": True}}, llm=FakeLLM("Son 28 camiones."))
     done = await d.say("¿cuántos camiones necesito para la cosecha?")
-    assert d.session.personas.active_id == "ciro" and done["text"] == "Son 28 camiones."
+    assert d.session.personas.active_id == "mateo" and done["text"] == "Son 28 camiones."
     (call,) = d.rt.session.llm.calls
-    assert call[0]["content"].startswith("Eres Ciro.") and "track A" in call[0]["content"]
+    assert call[0]["content"].startswith("Eres Mateo.") and "track A" in call[0]["content"]
     assert d.panel.messages("persona")[-1]["reason"] == "handoff"
 
 
 @pytest.mark.parametrize("text", [
     "¿cuántos camiones?",
-    "Dafne, ¿cuántos camiones necesito para la cosecha?",
+    "Marina, ¿cuántos camiones necesito para la cosecha?",
     "¿cuánto cuesta el flete y cuál es mi margen?",
     "¿cuál es la capital de Italia?",
 ])
 async def test_the_handoff_needs_a_clear_question_of_one_other_track(device, text):
     d = device({"vertical": {"active": "agrotech", "handoff": True}})
     await d.say(text)
-    assert d.session.personas.active_id in ("jota", "dafne")
-    assert d.session.personas.active_id != "ciro"
+    assert d.session.personas.active_id in ("jota", "marina")
+    assert d.session.personas.active_id != "mateo"
 
 
 async def test_without_the_option_or_in_normal_mode_nobody_is_handed_over(device, tmp_path):
@@ -674,5 +674,5 @@ async def test_without_the_option_or_in_normal_mode_nobody_is_handed_over(device
         await d.say("¿cuántos camiones necesito para la cosecha?")
         assert d.session.personas.active_id == "jota"
     state = agro_state(tmp_path / "x", handoff=True)
-    assert state.handoff_target("¿cuánto me sale el flete al puerto?", "ciro") is None
-    assert state.handoff_target("¿cuánto me sale el flete al puerto?", "jota") == "ciro"
+    assert state.handoff_target("¿cuánto me sale el flete al puerto?", "mateo") is None
+    assert state.handoff_target("¿cuánto me sale el flete al puerto?", "jota") == "mateo"

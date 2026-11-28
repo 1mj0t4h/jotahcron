@@ -63,32 +63,32 @@ def snapshot(root):
 
 
 def test_forget_since_drops_the_switches_in_the_range_and_their_hurt():
-    rel = personas.on_left(Relation(persona_id="dafne"), "jotah", NOW - timedelta(minutes=70), 0.7)
+    rel = personas.on_left(Relation(persona_id="marina"), "jotah", NOW - timedelta(minutes=70), 0.7)
     rel = personas.on_exchange(rel, NOW - timedelta(minutes=40))
-    rel = personas.on_left(rel, "ciro", NOW - timedelta(minutes=10), 0.7)
+    rel = personas.on_left(rel, "mateo", NOW - timedelta(minutes=10), 0.7)
     assert personas.bucket(personas.decay(rel, NOW)) == "mild"
     calmer = personas.forget_since(rel, NOW - timedelta(hours=1), NOW, 0.7)
-    older = personas.on_left(Relation(persona_id="dafne"), "jotah", NOW - timedelta(minutes=70), 0.7)
+    older = personas.on_left(Relation(persona_id="marina"), "jotah", NOW - timedelta(minutes=70), 0.7)
     assert calmer.events == rel.events[:1] and calmer.switched_away == 1
     assert (calmer.last_left_at, calmer.last_left_for) == (rel.events[0]["ts"], "jotah")
     assert calmer.hurt == personas.decay(older, NOW).hurt
     assert personas.bucket(calmer) == "none" and calmer.affinity == rel.affinity
-    said = personas.describe(calmer, personas.Persona(id="dafne", name="Dafne"), "Ana", "Jotah", NOW)
+    said = personas.describe(calmer, personas.Persona(id="marina", name="Marina"), "Ana", "Jotah", NOW)
     assert "Hace una hora Ana te dejó para hablar con Jotah" in said and "veces" not in said
 
 
 def test_forget_since_keeps_a_relation_with_nothing_in_the_range():
-    rel = personas.on_left(Relation(persona_id="jotah"), "dafne", NOW - timedelta(days=3), 0.15)
+    rel = personas.on_left(Relation(persona_id="jotah"), "marina", NOW - timedelta(days=3), 0.15)
     assert personas.forget_since(rel, NOW - timedelta(hours=24), NOW, 0.15) is rel
     everything = personas.forget_since(rel, datetime.min, NOW, 0.15)
     assert everything.events == [] and everything.switched_away == 0 and everything.hurt == 0.0
     assert everything.last_left_at is None and everything.last_left_for is None
 
 
-def test_forget_since_never_adds_hurt_nor_counts_below_zero():
-    rel = Relation(persona_id="dafne", hurt=0.05, updated_at=NOW.isoformat(), switched_away=1,
+def test_forget_since_never_adds_hurt_nor_counts_below_mateyo():
+    rel = Relation(persona_id="marina", hurt=0.05, updated_at=NOW.isoformat(), switched_away=1,
                    events=[{"ts": (NOW - timedelta(minutes=50)).isoformat(), "type": "left", "other": "jotah"},
-                           {"ts": (NOW - timedelta(minutes=5)).isoformat(), "type": "left", "other": "ciro"}])
+                           {"ts": (NOW - timedelta(minutes=5)).isoformat(), "type": "left", "other": "mateo"}])
     calmer = personas.forget_since(rel, NOW - timedelta(minutes=30), NOW, 1.0)
     assert calmer.hurt == 0.05 and calmer.switched_away == 0 and calmer.last_left_for == "jotah"
 
@@ -108,8 +108,8 @@ def kb(tmp_path):
 
 
 SAID = [(timedelta(days=3), "jotah", "mi bicicleta es azul y se llama Rayo", "Rayo, qué buen nombre."),
-        (timedelta(hours=5), "dafne", "me gusta mucho el kiwi", "El kiwi es delicioso."),
-        (timedelta(minutes=20), "dafne", "vivo en el piso catorce B", "Anotado el catorce B.")]
+        (timedelta(hours=5), "marina", "me gusta mucho el kiwi", "El kiwi es delicioso."),
+        (timedelta(minutes=20), "marina", "vivo en el piso catorce B", "Anotado el catorce B.")]
 
 
 async def seed(memory, llm, clock) -> str:
@@ -122,7 +122,7 @@ async def seed(memory, llm, clock) -> str:
     clock.now = clock.base
     llm.extractions = [{"gustos": ["Le gusta mucho el kiwi."], "otros": ["Vive en el piso catorce B."]}]
     await memory.consolidate(pid)
-    memory.save_relation(pid, "dafne", personas.on_left(Relation(persona_id="dafne"), "jotah",
+    memory.save_relation(pid, "marina", personas.on_left(Relation(persona_id="marina"), "jotah",
                                                          clock.base - timedelta(minutes=10), 0.7))
     return pid
 
@@ -141,11 +141,11 @@ def rig(web, kb, clock):
 def test_history_shows_what_each_character_remembers(rig):
     client, pid, _ = rig
     url = f"/api/people/{pid}/history"
-    page = client.get(url, params={"persona": "dafne"}).json()
+    page = client.get(url, params={"persona": "marina"}).json()
     assert list(page) == ["person", "persona", "facts", "turns", "next_before", "feelings"]
-    assert page["person"]["id"] == pid and page["persona"] == "dafne" and page["next_before"] is None
+    assert page["person"]["id"] == pid and page["persona"] == "marina" and page["next_before"] is None
     assert [(f["text"], f["learned_with"]) for f in page["facts"]] == [
-        ("Le gusta mucho el kiwi.", ["dafne"]), ("Vive en el piso catorce B.", ["dafne"])]
+        ("Le gusta mucho el kiwi.", ["marina"]), ("Vive en el piso catorce B.", ["marina"])]
     assert set(page["facts"][0]) == {"id", "text", "category", "created_at", "updated_at", "learned_with"}
     assert [t["text"] for t in page["turns"]] == [
         "Anotado el catorce B.", "vivo en el piso catorce B", "El kiwi es delicioso.", "me gusta mucho el kiwi"]
@@ -172,14 +172,14 @@ def test_clear_counts_first_then_clears_exactly_that(rig, kb):
     client, pid, _ = rig
     url = f"/api/people/{pid}/clear"
     before = snapshot(kb)
-    preview = client.post(url, json={"range": "1h", "persona": "dafne", "dry_run": True}).json()
-    assert preview == {"range": "1h", "persona": "dafne", "dry_run": True, "turns": 2, "memories": 1,
-                       "feelings_reset": ["dafne"], "person_deleted": False}
+    preview = client.post(url, json={"range": "1h", "persona": "marina", "dry_run": True}).json()
+    assert preview == {"range": "1h", "persona": "marina", "dry_run": True, "turns": 2, "memories": 1,
+                       "feelings_reset": ["marina"], "person_deleted": False}
     assert snapshot(kb) == before
-    done = client.post(url, json={"range": "1h", "persona": "dafne", "dry_run": False}).json()
+    done = client.post(url, json={"range": "1h", "persona": "marina", "dry_run": False}).json()
     assert done == {**preview, "dry_run": False}
     assert kb_hits(kb, "catorce") == []
-    page = client.get(f"/api/people/{pid}/history", params={"persona": "dafne"}).json()
+    page = client.get(f"/api/people/{pid}/history", params={"persona": "marina"}).json()
     assert [f["text"] for f in page["facts"]] == ["Le gusta mucho el kiwi."]
     assert (page["feelings"]["bucket"], page["feelings"]["switched_away"]) == ("none", 0)
 
@@ -217,7 +217,7 @@ def test_forgetting_the_active_person_completely_brings_back_the_guest(rig, kb):
         panel.receive_json()
         result = client.post(f"/api/people/{pid}/clear", json={"range": "all", "persona": "all", "dry_run": False})
         assert result.json() == {"range": "all", "persona": "all", "dry_run": False, "turns": 6, "memories": 2,
-                                 "feelings_reset": ["dafne"], "person_deleted": True}
+                                 "feelings_reset": ["marina"], "person_deleted": True}
         kinds = [panel.receive_json()]
         while kinds[-1]["type"] != "memory":
             kinds.append(panel.receive_json())
@@ -281,10 +281,10 @@ async def test_a_cleared_range_leaves_the_session_and_the_model(kb, clock):
         assert "pez espada" in " ".join(t.text for t in session._histories["jotah"])
         warmups = len(llm.warmups)
 
-        result = await session.clear_history(pid, timedelta(hours=1), "dafne")
-        assert result == {"turns": 4, "memories": 0, "feelings_reset": ["dafne"], "person_deleted": False}
+        result = await session.clear_history(pid, timedelta(hours=1), "marina")
+        assert result == {"turns": 4, "memories": 0, "feelings_reset": ["marina"], "person_deleted": False}
         assert "pez espada" not in in_ram(session) and not session._echo
-        assert [t.text for t in session._thread("dafne")] == ["mi bicicleta es roja", "Qué bonita tu bici roja."]
+        assert [t.text for t in session._thread("marina")] == ["mi bicicleta es roja", "Qué bonita tu bici roja."]
         assert [t.text for t in session._thread("jotah")] == [
             "Hola, Ana. Aquí Jotah.", "el tren sale a las nueve", "Anotado lo del tren."]
         await until(lambda: len(llm.warmups) > warmups and session._prime_task.done(), message="a fresh warm-up")

@@ -22,14 +22,14 @@ TONE_HZ = 120.0
 
 
 TO = {
-    "ciro": ["quiero hablar con Ciro", "pásame con Ciro", "hola Ciro", "Ciro", "let me talk to Ciro",
-             "Pásame con Chiro.", "Hola, Chiro.", "Quiero hablar con Chiro.", "Ziro.", "quiero hablar con Siro",
-             "Mejor con Chiro."],
+    "mateo": ["quiero hablar con Mateo", "pásame con Mateo", "hola Mateo", "Mateo", "let me talk to Mateo",
+             "Pásame con Matheo.", "Hola, Matheo.", "Quiero hablar con Matheo.", "Mattheo.", "quiero hablar con Matteo",
+             "Mejor con Matheo."],
     "jotah": ["quiero hablar con Jotah", "pásame con Jotah", "hola Jotah",
               "Quiero hablar con J.", "Pásame con J.", "Hola, J.", "Tola J.", "Oye, J.", "J", "Hásame con J.",
               "Pone con J.", "Quisiera hablar con J, por favor."],
-    "dafne": ["quiero hablar con Dafne", "pásame con Dafne", "hola Dafne", "Quiero hablar con Dafnne.",
-               "Hola, Dafnne.", "Tafne.", "Ore Dafnne.", "Pone con Dafnne."],
+    "marina": ["quiero hablar con Marina", "pásame con Marina", "hola Marina", "Quiero hablar con Marrina.",
+               "Hola, Marrina.", "Tarina.", "Ore Marrina.", "Pone con Marrina."],
 }
 
 
@@ -41,19 +41,19 @@ def test_detect_switch_reaches_each_of_three_from_both_others(target, text):
 
 
 @pytest.mark.parametrize("text", [
-    "Ciro me dijo que el café no da dinero", "ayer hablé con Ciro de eso", "¿qué piensas de Ciro?",
-    "no quiero hablar con Ciro", "la J es una letra", "Ana se pone con Jotah a hablar", "pásame la sal",
-    "¿Ciro y Jotah se conocen?",
+    "Mateo me dijo que el café no da dinero", "ayer hablé con Mateo de eso", "¿qué piensas de Mateo?",
+    "no quiero hablar con Mateo", "la J es una letra", "Ana se pone con Jotah a hablar", "pásame la sal",
+    "¿Mateo y Jotah se conocen?",
 ])
 def test_narrative_mentions_of_three_characters_do_not_switch(text):
-    assert P.detect_switch(text, REGISTRY, "dafne") is None
+    assert P.detect_switch(text, REGISTRY, "marina") is None
 
 
-def test_ciro_is_jotah_with_his_own_name_role_and_pitch():
-    jotah, ciro = REGISTRY.get("jotah"), REGISTRY.get("ciro")
+def test_mateo_is_jotah_with_his_own_name_role_and_pitch():
+    jotah, mateo = REGISTRY.get("jotah"), REGISTRY.get("mateo")
     for field in ("gender", "temperament", "sensitivity", "voice", "farewells", "tint"):
-        assert getattr(ciro, field) == getattr(jotah, field), field
-    assert (ciro.name, ciro.role, ciro.pitch) == ("Ciro", "rentabilidad", -3.0)
+        assert getattr(mateo, field) == getattr(jotah, field), field
+    assert (mateo.name, mateo.role, mateo.pitch) == ("Mateo", "rentabilidad", -3.0)
     assert [p.role for p in REGISTRY] == ["mejora continua", "trazabilidad", "rentabilidad"]
     for persona in REGISTRY:
         assert not any(other.name in persona.temperament for other in REGISTRY)
@@ -74,7 +74,7 @@ def test_role_line_then_description_then_team():
         first = team[0]
         assert f"«Eso es más de {first.name}: ¿te paso con {'él' if first.gender == 'm' else 'ella'}?»" in lines[3]
         assert text == prompts.system_prompt(persona, ANA, ["Vive en Lima."], team=team)
-    alone = prompts.system_prompt(REGISTRY.get("ciro"), ANA, [], team=[])
+    alone = prompts.system_prompt(REGISTRY.get("mateo"), ANA, [], team=[])
     assert "Contigo están" not in alone
     nameless = prompts.system_prompt({"id": "x", "name": "Equis", "description": "Hola."}, ANA, [])
     assert nameless.startswith("Eres Equis.\nHola.")
@@ -115,7 +115,7 @@ async def ring():
     hub, device, panel = Hub(), FakeSocket(), FakeSocket()
     hub.add(device, "device")
     hub.add(panel, "panel")
-    llm = FakeLLM("Hola, Ana. Soy Ciro: dime cuánto cuesta.", "Hola, Ana. Vamos por partes.",
+    llm = FakeLLM("Hola, Ana. Soy Mateo: dime cuánto cuesta.", "Hola, Ana. Vamos por partes.",
                   "Ah, has vuelto. Hola, Ana.")
     memory = FakeMemory()
     session = Session(make_config(), hub, llm, memory, tts=ToneTTS())
@@ -140,55 +140,55 @@ async def ring():
 async def test_switching_around_three_characters(ring):
     session, llm, memory, device, panel = ring
     replies = []
-    for request, target in (("quiero hablar con Ciro", "ciro"), ("pásame con Jotah", "jotah"),
-                            ("hola Dafne", "dafne")):
+    for request, target in (("quiero hablar con Mateo", "mateo"), ("pásame con Jotah", "jotah"),
+                            ("hola Marina", "marina")):
         reply, _, error = await session.chat(request)
         assert error is None and session.personas.active_id == target
         replies.append(reply)
     await until(lambda: session.state == "idle" and session._turn is None, message="idle")
 
-    assert replies == ["Claro, te paso con Ciro. Aquí estaré. Hola, Ana. Soy Ciro: dime cuánto cuesta.",
+    assert replies == ["Claro, te paso con Mateo. Aquí estaré. Hola, Ana. Soy Mateo: dime cuánto cuesta.",
                        "Ve tranquilo. Jotah te escucha. Hola, Ana. Vamos por partes.",
-                       "Ve tranquilo. Dafne te escucha. Ah, has vuelto. Hola, Ana."]
+                       "Ve tranquilo. Marina te escucha. Ah, has vuelto. Hola, Ana."]
     events = [(m["previous"], m["persona"]["id"]) for m in panel.messages("persona")]
-    assert events == [("dafne", "ciro"), ("ciro", "jotah"), ("jotah", "dafne")]
+    assert events == [("marina", "mateo"), ("mateo", "jotah"), ("jotah", "marina")]
 
-    for left, other in (("dafne", "ciro"), ("ciro", "jotah"), ("jotah", "dafne")):
+    for left, other in (("marina", "mateo"), ("mateo", "jotah"), ("jotah", "marina")):
         relation = memory.get_relation("ana", left)
         assert (relation.switched_away, relation.last_left_for) == (1, other), left
-    ciro_greet, jotah_greet, dafne_greet = llm.calls
-    assert ciro_greet[-1]["content"].startswith("[Ana estaba hablando con Dafne y acaba de pedir hablar contigo. "
-                                                "Dijo: «quiero hablar con Ciro».")
-    assert jotah_greet[-1]["content"].startswith("[Ana estaba hablando con Ciro y acaba de pedir hablar contigo.")
-    assert dafne_greet[-1]["content"].startswith("[Ana estaba hablando con Jotah y acaba de pedir hablar contigo.")
-    assert "te dejó para hablar con Ciro" in dafne_greet[0]["content"]
-    assert ciro_greet[0]["content"].startswith("Eres Ciro. Tu rol: rentabilidad.\n")
-    assert "Contigo están Dafne (mejora continua) y Jotah (trazabilidad):" in ciro_greet[0]["content"]
+    mateo_greet, jotah_greet, marina_greet = llm.calls
+    assert mateo_greet[-1]["content"].startswith("[Ana estaba hablando con Marina y acaba de pedir hablar contigo. "
+                                                "Dijo: «quiero hablar con Mateo».")
+    assert jotah_greet[-1]["content"].startswith("[Ana estaba hablando con Mateo y acaba de pedir hablar contigo.")
+    assert marina_greet[-1]["content"].startswith("[Ana estaba hablando con Jotah y acaba de pedir hablar contigo.")
+    assert "te dejó para hablar con Mateo" in marina_greet[0]["content"]
+    assert mateo_greet[0]["content"].startswith("Eres Mateo. Tu rol: rentabilidad.\n")
+    assert "Contigo están Marina (mejora continua) y Jotah (trazabilidad):" in mateo_greet[0]["content"]
 
     spoken = chunks(device)
-    assert [h["persona"] for h, _ in spoken] == ["dafne", "dafne", "ciro", "ciro", "ciro", "ciro", "jotah", "jotah",
-                                                 "jotah", "jotah", "dafne", "dafne"]
+    assert [h["persona"] for h, _ in spoken] == ["marina", "marina", "mateo", "mateo", "mateo", "mateo", "jotah", "jotah",
+                                                 "jotah", "jotah", "marina", "marina"]
     pitches: dict[str, list[float]] = {}
     for header, data in spoken:
         assert data is not None and len(data) == header["bytes"]
         pcm = np.frombuffer(data[44:], dtype="<i2")
         assert len(pcm) == int(0.6 * 16000)
         pitches.setdefault(header["persona"], []).append(median_pitch(pcm, 16000))
-    assert all(hz == pytest.approx(TONE_HZ, rel=0.03) for hz in pitches["jotah"] + pitches["dafne"])
-    assert all(hz == pytest.approx(TONE_HZ * 2 ** (-3 / 12), rel=0.05) for hz in pitches["ciro"])
+    assert all(hz == pytest.approx(TONE_HZ, rel=0.03) for hz in pitches["jotah"] + pitches["marina"])
+    assert all(hz == pytest.approx(TONE_HZ * 2 ** (-3 / 12), rel=0.05) for hz in pitches["mateo"])
     assert session.tts.voices_used == ["auto:f"] * 2 + ["auto:m"] * 8 + ["auto:f"] * 2
 
 
 async def test_say_and_a_new_pitch_from_the_panel_reach_the_audio(ring):
     session, _, _, device, panel = ring
-    await session.set_persona("ciro", silent=True)
+    await session.set_persona("mateo", silent=True)
     await session.say("Dime los números.")
     await until(lambda: chunks(device), message="say")
     header, data = chunks(device)[-1]
-    assert header["persona"] == "ciro"
+    assert header["persona"] == "mateo"
     assert median_pitch(np.frombuffer(data[44:], dtype="<i2"), 16000) == pytest.approx(TONE_HZ * 2 ** -0.25,
                                                                                        rel=0.05)
-    cast = [dict(p, pitch=2) if p["id"] == "ciro" else p for p in CAST]
+    cast = [dict(p, pitch=2) if p["id"] == "mateo" else p for p in CAST]
     session.cfg.patch({"personas": {"list": cast}})
     await session.reload_personas()
     await until(lambda: session.state == "idle" and session._turn is None, message="idle")
@@ -208,7 +208,7 @@ async def test_mp3_from_the_online_voice_is_left_alone():
 
     hub, device = Hub(), FakeSocket()
     hub.add(device, "device")
-    session = Session(make_config({"personas": {"active": "ciro"}}), hub, FakeLLM(), FakeMemory(), tts=Mp3TTS())
+    session = Session(make_config({"personas": {"active": "mateo"}}), hub, FakeLLM(), FakeMemory(), tts=Mp3TTS())
     session.start()
     await session.say("Hola.")
     await until(lambda: chunks(device), message="say")
@@ -223,7 +223,7 @@ def project(tmp_path):
     (web / "index.html").write_text("<!doctype html><title>holo</title>", encoding="utf-8")
     (web / "avatars" / "jotah.vrm").write_bytes(b"glTF")
     characters = tmp_path / "characters"
-    for folder, files in {"dafne": ["b.png", "a.JPG", "notas.txt"], "jotah": ["retrato.webp"], "ciro": [],
+    for folder, files in {"marina": ["b.png", "a.JPG", "notas.txt"], "jotah": ["retrato.webp"], "mateo": [],
                           "invitada": ["foto.jpeg"]}.items():
         (characters / folder).mkdir(parents=True)
         for name in files:
@@ -241,8 +241,8 @@ def test_portraits_are_listed_first_one_per_character_folder(project):
     with TestClient(app_for(project)) as client:
         avatars = client.get("/api/avatars").json()["avatars"]
     assert avatars == [
-        {"id": "dafne/a.JPG", "url": "/characters/dafne/a.JPG", "label": "Dafne (retrato)", "kind": "photo",
-         "gender": "f", "persona": "dafne"},
+        {"id": "marina/a.JPG", "url": "/characters/marina/a.JPG", "label": "Marina (retrato)", "kind": "photo",
+         "gender": "f", "persona": "marina"},
         {"id": "jotah/retrato.webp", "url": "/characters/jotah/retrato.webp", "label": "Jotah (retrato)",
          "kind": "photo", "gender": "m", "persona": "jotah"},
         {"id": "invitada/foto.jpeg", "url": "/characters/invitada/foto.jpeg", "label": "Invitada (retrato)",
@@ -254,14 +254,14 @@ def test_portraits_are_listed_first_one_per_character_folder(project):
 
 
 def test_avatar_auto_is_the_portrait_then_the_vrm_then_the_procedural_bust(project):
-    explicit = [dict(p, avatar="dafne/b.png") if p["id"] == "jotah" else p for p in CAST]
+    explicit = [dict(p, avatar="marina/b.png") if p["id"] == "jotah" else p for p in CAST]
     with TestClient(app_for(project)) as client:
         avatars = {p["id"]: p["avatar"] for p in client.get("/api/status").json()["personas"]}
-        assert avatars == {"dafne": "/characters/dafne/a.JPG", "jotah": "/characters/jotah/retrato.webp",
-                           "ciro": "procedural-m"}
+        assert avatars == {"marina": "/characters/marina/a.JPG", "jotah": "/characters/jotah/retrato.webp",
+                           "mateo": "procedural-m"}
         client.patch("/api/config", json={"personas": {"list": explicit}})
         avatars = {p["id"]: p["avatar"] for p in client.get("/api/personas").json()["personas"]}
-        assert avatars["jotah"] == "/characters/dafne/b.png"
+        assert avatars["jotah"] == "/characters/marina/b.png"
     (project / "characters" / "jotah" / "retrato.webp").unlink()
     registry = P.Registry(make_config().section("personas"), project / "web" / "avatars", project / "characters")
     assert registry.avatar(registry.get("jotah")) == "/avatars/jotah.vrm"
@@ -269,18 +269,18 @@ def test_avatar_auto_is_the_portrait_then_the_vrm_then_the_procedural_bust(proje
 
 def test_characters_folder_serves_images_only_and_nothing_outside_it(project):
     with TestClient(app_for(project)) as client:
-        ok = client.get("/characters/dafne/a.JPG")
+        ok = client.get("/characters/marina/a.JPG")
         assert ok.status_code == 200 and ok.content == b"\xff\xd8\xffa.JPG"
         assert ok.headers["content-type"] == "image/jpeg" and ok.headers["cache-control"] == "no-store"
         assert client.get("/characters/jotah/retrato.webp").headers["content-type"] == "image/webp"
-        for path in ("/characters/dafne/notas.txt", "/characters/dafne", "/characters/dafne/",
-                     "/characters/..%2Fsecreto.jpg", "/characters/dafne/..%2F..%2Fsecreto.jpg",
+        for path in ("/characters/marina/notas.txt", "/characters/marina", "/characters/marina/",
+                     "/characters/..%2Fsecreto.jpg", "/characters/marina/..%2F..%2Fsecreto.jpg",
                      "/characters/%2e%2e/secreto.jpg", "/characters/nadie/x.jpg"):
             response = client.get(path)
             assert response.status_code == 404 and response.json() == {"error": "No encontrado"}, path
         assert client.get("/index.html").status_code == 200
     with TestClient(app_for(project, characters_dir=project / "no-existe")) as client:
-        assert client.get("/characters/dafne/a.JPG").status_code == 404
+        assert client.get("/characters/marina/a.JPG").status_code == 404
         assert [a["kind"] for a in client.get("/api/avatars").json()["avatars"]] == ["vrm", "orb", "procedural"]
 
 

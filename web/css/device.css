@@ -439,3 +439,37 @@ body:has(.drawer.open) .toasts {
 .mic-problem[hidden] {
   display: none;
 }
+
+.viewer-sheet {
+  width: min(460px, calc(100vw - 32px));
+}
+
+.viewer-sheet .phone-steps {
+  grid-template-columns: 1fr;
+}
+
+.viewer-sheet figure {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  text-align: center;
+}
+
+.viewer-sheet figcaption {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.viewer-sheet img {
+  width: min(300px, 100%);
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  image-rendering: pixelated;
+}
+
+.viewer-url {
+  overflow-wrap: anywhere;
+  opacity: 0.7;
+}

@@ -84,14 +84,14 @@ def test_guest_prompt_asks_for_the_name_and_named_prompt_lists_the_profile():
     assert "Aún no sabes con quién hablas" in guest and "pregúntale su nombre" in guest
     assert "Hablas con Ana.\nLo que sabes de Ana:\n- Vive en Lima.\n- Tiene un gato." in named
     assert "pregúntale su nombre" not in named
-    assert guest.startswith("Eres Dafne. Tu rol: mejora continua.\nCompañera holográfica")
-    assert "dile que eres Dafne" in guest
+    assert guest.startswith("Eres Marina. Tu rol: mejora continua.\nCompañera holográfica")
+    assert "dile que eres Marina" in guest
 
 
 def test_character_block_then_profile_then_relationship():
     jotah = Registry(make_config().section("personas")).get("jotah")
     text = prompts.system_prompt(jotah, ANA, ["Vive en Lima."], max_sentences=2,
-                                 relation="Hace un momento Ana te dejó para hablar con Dafne.")
+                                 relation="Hace un momento Ana te dejó para hablar con Marina.")
     order = [text.index(part) for part in ("Eres Jotah. Tu rol: trazabilidad.", "Compañero holográfico sereno",
                                            "Nada te ofende.", "De 1 a 2 frases cortas", "Hablas con Ana.",
                                            "- Vive en Lima.", "Hace un momento Ana te dejó")]
@@ -101,8 +101,8 @@ def test_character_block_then_profile_then_relationship():
 
 
 def test_greeting_instruction_quotes_the_request():
-    assert prompts.greeting_instruction(ANA, "Dafne", "quiero hablar con Jotah de la luna") == (
-        "[Ana estaba hablando con Dafne y acaba de pedir hablar contigo. Dijo: «quiero hablar con Jotah de la "
+    assert prompts.greeting_instruction(ANA, "Marina", "quiero hablar con Jotah de la luna") == (
+        "[Ana estaba hablando con Marina y acaba de pedir hablar contigo. Dijo: «quiero hablar con Jotah de la "
         "luna». Saluda a Ana en una o dos frases, en tu estilo y según cómo te sientes.]")
     from_panel = prompts.greeting_instruction(GUEST, "Jotah")
     assert "Dijo" not in from_panel and from_panel.startswith("[La persona estaba hablando con Jotah")

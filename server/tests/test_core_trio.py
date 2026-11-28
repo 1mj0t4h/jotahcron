@@ -20,7 +20,7 @@ def test_trio_phrases(text):
 
 
 @pytest.mark.parametrize("text", ["tengo los tres libros que me dejaste en casa", "quiero ver a mi madre",
-                                  "hola Dafne", "¿es buena idea abrir una cafetería?"])
+                                  "hola Marina", "¿es buena idea abrir una cafetería?"])
 def test_not_trio_phrases(text):
     assert not P.detect_trio(text)
 
@@ -31,16 +31,16 @@ def test_a_trio_phrase_with_a_question_starts_a_debate():
 
 
 @pytest.mark.parametrize("text, target", [
-    ("Dafne, quiero saber si esto funciona", "dafne"), ("Ciro, ¿qué opinas?", "ciro"),
-    ("dafne quiero saber algo", "dafne"), ("Oye Jotah, dime una cosa", "jotah"), ("Ciro.", "ciro"),
-    ("Dafnne, ¿cómo lo ves?", "dafne"),
+    ("Marina, quiero saber si esto funciona", "marina"), ("Mateo, ¿qué opinas?", "mateo"),
+    ("marina quiero saber algo", "marina"), ("Oye Jotah, dime una cosa", "jotah"), ("Mateo.", "mateo"),
+    ("Marrina, ¿cómo lo ves?", "marina"),
 ])
 def test_a_name_at_the_start_addresses_that_character(text, target):
     assert P.addressed(text, REGISTRY) == target
 
 
-@pytest.mark.parametrize("text", ["Ciro me dijo que el café no da dinero", "¿Ciro y Jotah se conocen?",
-                                  "¿qué piensas de Ciro?", "es buena idea, Dafne"])
+@pytest.mark.parametrize("text", ["Mateo me dijo que el café no da dinero", "¿Mateo y Jotah se conocen?",
+                                  "¿qué piensas de Mateo?", "es buena idea, Marina"])
 def test_narrative_names_are_no_address(text):
     assert P.addressed(text, REGISTRY) is None
 
@@ -71,7 +71,7 @@ def feed_all(pieces):
     (["[", "S", "I", "]", " Me", " gusta."], "agree", "Me gusta."),
     ([" [N", "O] No lo veo."], "disagree", "No lo veo."),
     (["[DU", "DA] Depende."], "unsure", "Depende."),
-    (["Ciro: [NO", "] Cuesta mucho."], "disagree", "Cuesta mucho."),
+    (["Mateo: [NO", "] Cuesta mucho."], "disagree", "Cuesta mucho."),
     (["**[SÍ]** Sí."], "agree", "Sí."),
     (["Claro", ", sin etiqueta."], None, "Claro, sin etiqueta."),
     (["Sí"], None, "Sí"),
@@ -90,11 +90,11 @@ def test_council_prompt_is_one_and_stable_and_the_request_only_grows():
     system = prompts.council_prompt(cast, person, [])
     assert all(f"- {p.name} ({p.role}):" in system for p in cast) and "[SI]" in system
     first = prompts.council_messages(system, person, "¿Abro?", [], _NOW, [], prompts.turn_instruction(cast[0]))
-    second = prompts.council_messages(system, person, "¿Abro?", [], _NOW, [("Dafne", "agree", "Sí.")],
+    second = prompts.council_messages(system, person, "¿Abro?", [], _NOW, [("Marina", "agree", "Sí.")],
                                       prompts.turn_instruction(cast[1]))
     head = first[1]["content"].split("\n[Te toca")[0]
     assert second[0] == first[0] and second[1]["content"].startswith(head)
-    assert "Dafne: [SI] Sí." in second[1]["content"]
+    assert "Marina: [SI] Sí." in second[1]["content"]
 
 
 from datetime import datetime
@@ -131,7 +131,7 @@ def stances(socket):
 
 async def test_starts_in_trio_and_hello_says_so(trio):
     session, *_ = trio
-    assert session.layout_view() == {"type": "layout", "mode": "trio", "focus": "dafne"}
+    assert session.layout_view() == {"type": "layout", "mode": "trio", "focus": "marina"}
     solo = Session(make_config(), Hub(), FakeLLM(), FakeMemory())
     assert solo.layout == "solo"
 
@@ -143,18 +143,18 @@ async def test_agreement_stops_the_debate(trio):
     reply, _, error = await session.chat("¿Es buena idea abrir una cafetería?")
     assert error is None
     assert len(llm.calls) == 4
-    assert personas_of(device) == ["dafne", "jotah", "ciro", "dafne"]
-    assert stances(panel) == [("dafne", "agree"), ("jotah", "agree"), ("ciro", "agree")]
+    assert personas_of(device) == ["marina", "jotah", "mateo", "marina"]
+    assert stances(panel) == [("marina", "agree"), ("jotah", "agree"), ("mateo", "agree")]
     assert "[SI]" not in reply and "Los tres decimos que sí." in reply
     systems = {c[0]["content"] for c in llm.calls}
     assert len(systems) == 1
-    assert "Dafne: [SI] Sí, y además pruébalo esta semana." in llm.calls[1][1]["content"]
+    assert "Marina: [SI] Sí, y además pruébalo esta semana." in llm.calls[1][1]["content"]
     assert "Te toca, Jotah" in llm.calls[1][1]["content"]
     await until(lambda: session._turn is None, message="turn end")
     assert memory.logged[0][1:] == ("user", "¿Es buena idea abrir una cafetería?")
     assert [(r, t) for (_, r, _), t in zip(memory.logged, memory.threads)] == [
-        ("user", "dafne"), ("assistant", "dafne"), ("assistant", "jotah"), ("assistant", "ciro"),
-        ("assistant", "dafne")]
+        ("user", "marina"), ("assistant", "marina"), ("assistant", "jotah"), ("assistant", "mateo"),
+        ("assistant", "marina")]
     assert all("[" not in text for _, _, text in memory.logged)
 
 
@@ -163,9 +163,9 @@ async def test_max_rounds_then_a_closing_line(trio):
     llm.replies = ["[SI] Sí.", "[NO] No.", "[DUDA] Depende."] * 2
     reply, _, _ = await session.chat("¿Cambio de trabajo?")
     assert len(llm.calls) == 6
-    assert reply.endswith("Hasta aquí el juicio: Dafne dice que sí, Jotah dice que no y Ciro duda.")
-    assert personas_of(device) == ["dafne", "jotah", "ciro"] * 2 + ["dafne"]
-    assert stances(panel)[:3] == [("dafne", "agree"), ("jotah", "disagree"), ("ciro", "unsure")]
+    assert reply.endswith("Hasta aquí el juicio: Marina dice que sí, Jotah dice que no y Mateo duda.")
+    assert personas_of(device) == ["marina", "jotah", "mateo"] * 2 + ["marina"]
+    assert stances(panel)[:3] == [("marina", "agree"), ("jotah", "disagree"), ("mateo", "unsure")]
 
 
 async def test_a_new_question_clears_the_stances(trio):
@@ -188,7 +188,7 @@ async def test_barge_in_stops_the_debate(trio):
     await session.on_vad(True)
     await until(lambda: session._turn is None, message="debate stopped")
     assert panel.messages("interrupt")
-    assert "ciro" not in personas_of(device)
+    assert "mateo" not in personas_of(device)
 
 
 async def test_quiet_command_stops_quietly(trio):
@@ -221,16 +221,16 @@ async def test_quick_answer_after_a_debate(trio):
 async def test_a_name_goes_solo_without_farewell_and_back_to_trio(trio):
     session, llm, memory, device, panel = trio
     llm.replies = ["Creo que sí, y además puedes probarlo."]
-    reply, _, _ = await session.chat("Ciro, ¿qué opinas de abrir una cafetería?")
+    reply, _, _ = await session.chat("Mateo, ¿qué opinas de abrir una cafetería?")
     assert reply == "Creo que sí, y además puedes probarlo."
-    assert session.layout == "solo" and session.personas.active_id == "ciro"
-    assert panel.messages("layout")[-1] == {"type": "layout", "mode": "solo", "focus": "ciro"}
-    assert personas_of(device) == ["ciro"]
-    assert memory.get_relation(session.person.id, "dafne").switched_away == 0
-    assert llm.calls[0][0]["content"].startswith("Eres Ciro.")
+    assert session.layout == "solo" and session.personas.active_id == "mateo"
+    assert panel.messages("layout")[-1] == {"type": "layout", "mode": "solo", "focus": "mateo"}
+    assert personas_of(device) == ["mateo"]
+    assert memory.get_relation(session.person.id, "marina").switched_away == 0
+    assert llm.calls[0][0]["content"].startswith("Eres Mateo.")
     reply, _, _ = await session.chat("quiero ver a los 3")
     assert reply == "" and session.layout == "trio"
-    assert panel.messages("layout")[-1] == {"type": "layout", "mode": "trio", "focus": "ciro"}
+    assert panel.messages("layout")[-1] == {"type": "layout", "mode": "trio", "focus": "mateo"}
     assert len(llm.calls) == 1
 
 

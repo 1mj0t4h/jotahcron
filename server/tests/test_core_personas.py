@@ -14,7 +14,7 @@ from jotahcron.session import Session
 
 CAST = make_config().section("personas")["list"]
 REGISTRY = P.Registry(make_config().section("personas"))
-DAFNE, JOTAH = REGISTRY.get("dafne"), REGISTRY.get("jotah")
+MARINA, JOTAH = REGISTRY.get("marina"), REGISTRY.get("jotah")
 T0 = datetime(2026, 11, 21, 18, 0, 0)
 
 
@@ -26,13 +26,13 @@ TO_JOTAH = [
     "quiero hablar con Jota", "pásame con Yota", "quiero hablar con Hota", "ponme con Iota", "hola Yotah",
     "quiero hablar con Jotá", "pásame con Jotta",
 ]
-TO_DAFNE = [
-    "pásame con Dafne", "quiero hablar con Dafne otra vez", "hola Dafne", "Dafne",
-    "quiero hablar con Dafna", "pásame con Dafnne", "ponme con Dafme", "quiero hablar con Hafne",
-    "pásame con Dafine", "quiero hablar con Dafny", "quiero hablar con Da fne", "hola Dafneh",
+TO_MARINA = [
+    "pásame con Marina", "quiero hablar con Marina otra vez", "hola Marina", "Marina",
+    "quiero hablar con Marinna", "pásame con Marrina", "ponme con Malina", "quiero hablar con Marine",
+    "pásame con Mariña", "quiero hablar con Maryna", "quiero hablar con Ma rina", "hola Marinah",
 ]
-NO_SWITCH_FROM_DAFNE = [
-    "quiero hablar con Dafne", "hola Dafne", "ayer hablé con Jotah de eso", "Jotah me dijo que iba a llover",
+NO_SWITCH_FROM_MARINA = [
+    "quiero hablar con Marina", "hola Marina", "ayer hablé con Jotah de eso", "Jotah me dijo que iba a llover",
     "¿qué piensas de Jotah?", "no quiero hablar con Jotah", "ya no quiero hablar con Jotah", "quiero hablar contigo",
     "quiero hablar con mi madre", "hola", "pásame la sal", "la jota es una letra bonita", "gracias Jotah",
     "", "¿Jotah y tú os conocéis?",
@@ -41,43 +41,43 @@ NO_SWITCH_FROM_DAFNE = [
 
 @pytest.mark.parametrize("text", TO_JOTAH)
 def test_detect_switch_to_jotah(text):
-    assert P.detect_switch(text, CAST, "dafne") == "jotah"
+    assert P.detect_switch(text, CAST, "marina") == "jotah"
 
 
-@pytest.mark.parametrize("text", TO_DAFNE)
-def test_detect_switch_to_dafne(text):
-    assert P.detect_switch(text, REGISTRY, "jotah") == "dafne"
+@pytest.mark.parametrize("text", TO_MARINA)
+def test_detect_switch_to_marina(text):
+    assert P.detect_switch(text, REGISTRY, "jotah") == "marina"
 
 
-@pytest.mark.parametrize("text", NO_SWITCH_FROM_DAFNE)
+@pytest.mark.parametrize("text", NO_SWITCH_FROM_MARINA)
 def test_detect_switch_ignores_mentions_negations_and_the_active_name(text):
-    assert P.detect_switch(text, CAST, "dafne") is None
+    assert P.detect_switch(text, CAST, "marina") is None
 
 
 def test_detect_switch_needs_two_characters():
-    assert P.detect_switch("quiero hablar con Jotah", [CAST[0]], "dafne") is None
+    assert P.detect_switch("quiero hablar con Jotah", [CAST[0]], "marina") is None
     assert P.detect_switch("quiero hablar con Jotah", [CAST[1]], "jotah") is None
 
 
 @pytest.mark.parametrize("text, woke, target", [
-    ("Dafne, ¿qué hora es?", True, None), ("oye Dafna, cuéntame algo", True, None),
+    ("Marina, ¿qué hora es?", True, None), ("oye Marinna, cuéntame algo", True, None),
     ("Jotah, ¿qué hora es?", True, "jotah"), ("¿qué hora es, Jotah?", True, "jotah"),
     ("quiero hablar con Jotah", True, "jotah"), ("¿qué piensas de Jotah?", True, None),
     ("¿qué hora es?", False, None), ("ayer fuimos al cine", False, None),
 ])
 def test_wake_check(text, woke, target):
-    assert P.wake_check(text, CAST, "dafne") == (woke, target)
+    assert P.wake_check(text, CAST, "marina") == (woke, target)
 
 
 def test_hurt_halves_every_45_minutes():
-    rel = Relation("dafne", hurt=0.8, updated_at=T0.isoformat())
+    rel = Relation("marina", hurt=0.8, updated_at=T0.isoformat())
     assert P.decay(rel, T0 + timedelta(minutes=45)).hurt == pytest.approx(0.4, abs=1e-3)
     assert P.decay(rel, T0 + timedelta(minutes=90)).hurt == pytest.approx(0.2, abs=1e-3)
-    assert P.decay(Relation("dafne", hurt=0.8), T0).hurt == 0.8
+    assert P.decay(Relation("marina", hurt=0.8), T0).hurt == 0.8
 
 
 def test_on_left_follows_the_formula_and_repeats_hurt_more():
-    first = P.on_left(Relation("dafne"), "jotah", T0, 0.7)
+    first = P.on_left(Relation("marina"), "jotah", T0, 0.7)
     assert first.hurt == pytest.approx(0.35 * 0.7)
     assert first.affinity == pytest.approx(0.5 - 0.03 * 0.7)
     assert (first.switched_away, first.last_left_for, first.last_left_at) == (1, "jotah", T0.isoformat())
@@ -90,11 +90,11 @@ def test_on_left_follows_the_formula_and_repeats_hurt_more():
     for minute in range(1, 30):
         rel = P.on_left(rel, "jotah", T0 + timedelta(minutes=minute), 1.0)
     assert rel.hurt == 1.0 and len(rel.events) == P.EVENTS_KEPT
-    assert P.on_left(Relation("jotah"), "dafne", T0, 0.15).hurt == pytest.approx(0.0525)
+    assert P.on_left(Relation("jotah"), "marina", T0, 0.15).hurt == pytest.approx(0.0525)
 
 
 def test_on_exchange_eases_the_hurt():
-    rel = P.on_exchange(Relation("dafne", hurt=0.5, affinity=0.5, updated_at=T0.isoformat()), T0)
+    rel = P.on_exchange(Relation("marina", hurt=0.5, affinity=0.5, updated_at=T0.isoformat()), T0)
     assert rel.hurt == pytest.approx(0.425) and rel.affinity == pytest.approx(0.51)
     assert rel.last_active_at == T0.isoformat()
 
@@ -104,47 +104,47 @@ def test_on_exchange_eases_the_hurt():
     (0.4, "hurt", "sad"), (0.69, "hurt", "sad"), (0.7, "very_hurt", "angry"), (1.0, "very_hurt", "angry"),
 ])
 def test_bucket_and_mood(hurt, bucket, mood):
-    rel = Relation("dafne", hurt=hurt)
+    rel = Relation("marina", hurt=hurt)
     assert P.bucket(rel) == bucket and P.mood_emotion(rel) == mood
 
 
 def test_describe_is_coarse_and_stable_within_a_bucket():
-    assert P.describe(Relation("dafne"), DAFNE, "Mario", "Jotah", T0) is None
-    rel = P.on_left(Relation("dafne"), "jotah", T0, 0.7)
-    at_1 = P.describe(rel, DAFNE, "Mario", "Jotah", T0 + timedelta(seconds=30))
-    at_2 = P.describe(rel, DAFNE, "Mario", "Jotah", T0 + timedelta(seconds=150))
+    assert P.describe(Relation("marina"), MARINA, "Mario", "Jotah", T0) is None
+    rel = P.on_left(Relation("marina"), "jotah", T0, 0.7)
+    at_1 = P.describe(rel, MARINA, "Mario", "Jotah", T0 + timedelta(seconds=30))
+    at_2 = P.describe(rel, MARINA, "Mario", "Jotah", T0 + timedelta(seconds=150))
     assert at_1 == at_2 and at_1.startswith("Hace un momento Mario te dejó para hablar con Jotah.")
     for minutes in (3, 6):
         rel = P.on_left(rel, "jotah", T0 + timedelta(minutes=minutes), 0.7)
-    text = P.describe(rel, DAFNE, "Mario", "Jotah", T0 + timedelta(minutes=12))
+    text = P.describe(rel, MARINA, "Mario", "Jotah", T0 + timedelta(minutes=12))
     assert text.startswith("Hace unos minutos Mario te dejó para hablar con Jotah; ya van 3 veces.")
     assert "dolida" in text and "celosa" in text
-    two_days = P.describe(rel, DAFNE, "Mario", "Jotah", T0 + timedelta(days=2))
+    two_days = P.describe(rel, MARINA, "Mario", "Jotah", T0 + timedelta(days=2))
     assert two_days is None
     very = P.describe(Relation("jotah", hurt=0.9, updated_at=T0.isoformat()), JOTAH, None, None, T0)
     assert "muy dolido y celoso" in very and "te dejó" not in very
 
 
 def test_farewell_by_bucket_and_emotion():
-    calm = P.on_left(Relation("dafne"), "jotah", T0, 0.7)
-    assert P.farewell(DAFNE, calm, "Jotah") == "Claro, te paso con Jotah. Aquí estaré."
+    calm = P.on_left(Relation("marina"), "jotah", T0, 0.7)
+    assert P.farewell(MARINA, calm, "Jotah") == "Claro, te paso con Jotah. Aquí estaré."
     hurt = P.on_left(calm, "jotah", T0 + timedelta(minutes=1), 0.7)
-    assert P.bucket(hurt) == "hurt" and P.farewell(DAFNE, hurt, "Jotah") == "¿Otra vez con Jotah? Está bien, ve."
+    assert P.bucket(hurt) == "hurt" and P.farewell(MARINA, hurt, "Jotah") == "¿Otra vez con Jotah? Está bien, ve."
     assert P.farewell_emotion(calm) == "neutral" and P.farewell_emotion(hurt) == "sad"
     assert P.farewell(P.FALLBACK, calm, "Jotah") == "Te paso con Jotah."
 
 
 def test_registry_public_objects_aliases_and_fallbacks(tmp_path):
     (tmp_path / "jotah.vrm").write_bytes(b"glTF")
-    registry = P.Registry({"active": "nadie", "list": [*CAST, {"name": "Sin Id"}, "basura", {"id": "dafne"}]},
+    registry = P.Registry({"active": "nadie", "list": [*CAST, {"name": "Sin Id"}, "basura", {"id": "marina"}]},
                           tmp_path)
-    assert [p.id for p in registry] == ["dafne", "jotah", "ciro", "sin-id"] and registry.active_id == "dafne"
+    assert [p.id for p in registry] == ["marina", "jotah", "mateo", "sin-id"] and registry.active_id == "marina"
     assert registry.public(JOTAH) == {"id": "jotah", "name": "Jotah", "gender": "m", "role": "trazabilidad",
                                       "voice": "auto:m", "pitch": 0.0, "speed": 1.0,
                                       "avatar": "/avatars/jotah.vrm", "tint": None}
     assert registry.public()["avatar"] == "procedural-f"
     assert P.Registry({}).active is P.FALLBACK
-    assert P.mentions("hola dafna, ¿y Jota?", registry) == ["dafne", "jotah"]
+    assert P.mentions("hola marinna, ¿y Jota?", registry) == ["marina", "jotah"]
 
 
 class Rig:
@@ -209,30 +209,30 @@ async def test_voice_switch_farewell_then_persona_then_greeting(make_rig):
     timeline = [(m["type"], m.get("persona") if m["type"] != "persona" else m["persona"]["id"], m.get("text"))
                 for m in rig.timeline()]
     assert timeline == [
-        ("audio", "dafne", "Claro, te paso con Jotah."), ("audio", "dafne", "Aquí estaré."),
-        ("assistant_done", "dafne", "Claro, te paso con Jotah. Aquí estaré."),
+        ("audio", "marina", "Claro, te paso con Jotah."), ("audio", "marina", "Aquí estaré."),
+        ("assistant_done", "marina", "Claro, te paso con Jotah. Aquí estaré."),
         ("persona", "jotah", None),
         ("audio", "jotah", "Hola."), ("audio", "jotah", "Aquí estoy, cuéntame."),
         ("assistant_done", "jotah", "Hola. Aquí estoy, cuéntame."),
     ]
     assert rig.tts.voices_used == ["auto:f", "auto:f", "auto:m", "auto:m"]
     event = rig.panel.messages("persona")[0]
-    assert event["previous"] == "dafne" and event["reason"] == "voice" and event["persona"]["gender"] == "m"
-    assert next(p for p in event["personas"] if p["id"] == "dafne")["relation"]["switched_away"] == 1
+    assert event["previous"] == "marina" and event["reason"] == "voice" and event["persona"]["gender"] == "m"
+    assert next(p for p in event["personas"] if p["id"] == "marina")["relation"]["switched_away"] == 1
     assert [a["emotion"] for a in rig.panel.messages("audio")][:2] == ["neutral", "neutral"]
     assert rig.cfg.get("personas.active") == "jotah" and rig.session.personas.active_id == "jotah"
     assert [m["state"] for m in rig.panel.messages("state")] == ["thinking", "speaking", "thinking", "speaking",
                                                                  "idle"]
     assert list(zip(rig.memory.logged, rig.memory.threads)) == [
-        (("invitado", "user", "quiero hablar con Jotah"), "dafne"),
-        (("invitado", "assistant", "Claro, te paso con Jotah. Aquí estaré."), "dafne"),
+        (("invitado", "user", "quiero hablar con Jotah"), "marina"),
+        (("invitado", "assistant", "Claro, te paso con Jotah. Aquí estaré."), "marina"),
         (("invitado", "assistant", "Hola. Aquí estoy, cuéntame."), "jotah")]
     assert rig.llm.warmups[0][0]["content"].startswith("Eres Jotah.")
     (call,) = rig.llm.calls
     assert call[0]["content"] == rig.llm.warmups[0][0]["content"]
-    assert call[-1]["content"].startswith("[La persona estaba hablando con Dafne y acaba de pedir hablar contigo. "
+    assert call[-1]["content"].startswith("[La persona estaba hablando con Marina y acaba de pedir hablar contigo. "
                                           "Dijo: «quiero hablar con Jotah». Salúdala en una o dos frases")
-    relation = rig.memory.get_relation("invitado", "dafne")
+    relation = rig.memory.get_relation("invitado", "marina")
     assert relation.switched_away == 1 and relation.last_left_for == "jotah" and P.bucket(relation) == "mild"
     assert rig.memory.get_relation("invitado", "jotah").last_active_at is not None
 
@@ -245,46 +245,46 @@ async def test_relation_reaches_the_prompt_of_the_character_that_was_left(make_r
     reply, _, error = await rig.session.chat("quiero hablar con Jotah")
     assert error is None and reply == "Claro, te paso con Jotah. Aquí estaré. Hola, Ana. Qué bueno verte."
     assert (await rig.session.chat("¿qué tal estás?"))[0] == "Muy bien, gracias."
-    reply, _, _ = await rig.session.chat("pásame con Dafne")
-    assert reply == "Ve tranquilo. Dafne te escucha. Ah, has vuelto. Hola."
+    reply, _, _ = await rig.session.chat("pásame con Marina")
+    assert reply == "Ve tranquilo. Marina te escucha. Ah, has vuelto. Hola."
     await rig.session.chat("¿me echabas de menos?")
     await rig.idle()
 
-    jotah_greet, jotah_chat, dafne_greet, dafne_chat = llm.calls
+    jotah_greet, jotah_chat, marina_greet, marina_chat = llm.calls
     assert "te dejó" not in jotah_greet[0]["content"]
-    system = dafne_greet[0]["content"]
-    assert system.startswith("Eres Dafne.") and "Hablas con Ana." in system
+    system = marina_greet[0]["content"]
+    assert system.startswith("Eres Marina.") and "Hablas con Ana." in system
     assert system.endswith("Hace un momento Ana te dejó para hablar con Jotah. Te dolió un poco, pero apenas se "
                            "nota: como mucho, algún comentario suelto y con humor.")
-    assert dafne_chat[0]["content"] == system
-    dafne_history = [m["content"] for m in dafne_chat[1:]]
-    assert "quiero hablar con Jotah" in dafne_history[0] and "Claro, te paso con Jotah. Aquí estaré." in dafne_history
-    assert not any("qué tal estás" in c or "Muy bien" in c for c in dafne_history)
+    assert marina_chat[0]["content"] == system
+    marina_history = [m["content"] for m in marina_chat[1:]]
+    assert "quiero hablar con Jotah" in marina_history[0] and "Claro, te paso con Jotah. Aquí estaré." in marina_history
+    assert not any("qué tal estás" in c or "Muy bien" in c for c in marina_history)
     assert [m["role"] for m in jotah_chat] == ["system", "user", "assistant", "user"]
     assert jotah_chat[2]["content"] == "Hola, Ana. Qué bueno verte."
     assert "Hablas con Ana." in jotah_chat[0]["content"] and "<contexto>" in jotah_chat[-1]["content"]
-    relation = rig.memory.get_relation("ana", "dafne")
-    assert relation.switched_away == 1 and relation.hurt < P.on_left(Relation("dafne"), "jotah", T0, 0.7).hurt
+    relation = rig.memory.get_relation("ana", "marina")
+    assert relation.switched_away == 1 and relation.hurt < P.on_left(Relation("marina"), "jotah", T0, 0.7).hurt
 
     again = Session(rig.cfg, Hub(), FakeLLM(), rig.memory)
     again.start()
     await again.activate(rig.memory.get_person("ana"))
     assert [t.text for t in again._thread("jotah")] == ["Hola, Ana. Qué bueno verte.", "¿qué tal estás?",
-                                                         "Muy bien, gracias.", "pásame con Dafne",
-                                                         "Ve tranquilo. Dafne te escucha."]
-    assert "Muy bien, gracias." not in [t.text for t in again._thread("dafne")]
+                                                         "Muy bien, gracias.", "pásame con Marina",
+                                                         "Ve tranquilo. Marina te escucha."]
+    assert "Muy bien, gracias." not in [t.text for t in again._thread("marina")]
     await again.stop()
 
 
 async def test_coming_back_after_hurting_colours_the_first_sentence(make_rig):
     rig = make_rig(device=False, llm=FakeLLM(*["Hola."] * 3, "Mm. Hola otra vez."))
-    for request in ("quiero hablar con Jotah", "pásame con Dafne", "quiero hablar con Jotah"):
+    for request in ("quiero hablar con Jotah", "pásame con Marina", "quiero hablar con Jotah"):
         await rig.session.chat(request)
-    farewells = [m["text"] for m in rig.panel.messages("assistant_done") if m["persona"] == "dafne"]
+    farewells = [m["text"] for m in rig.panel.messages("assistant_done") if m["persona"] == "marina"]
     assert farewells[-1] == "¿Otra vez con Jotah? Está bien, ve."
-    await rig.session.chat("pásame con Dafne")
+    await rig.session.chat("pásame con Marina")
     await rig.idle()
-    greeting = [m for m in rig.panel.messages("audio") if m["persona"] == "dafne"][-2:]
+    greeting = [m for m in rig.panel.messages("audio") if m["persona"] == "marina"][-2:]
     assert [m["text"] for m in greeting] == ["Mm.", "Hola otra vez."]
     assert greeting[0]["emotion"] == "sad" and greeting[1]["emotion"] == "neutral"
     assert "dolida y algo celosa" in rig.llm.calls[-1][0]["content"]
@@ -310,7 +310,7 @@ async def test_single_character_config_never_switches(make_rig):
     assert reply == "Hola. ¿Qué tal estás?" and not rig.panel.messages("persona")
     assert rig.llm.calls[0][-1]["content"].startswith("quiero hablar con Jotah")
     assert "te dejó" not in rig.llm.calls[0][0]["content"]
-    assert [p["id"] for p in rig.session.personas_view()] == ["dafne"]
+    assert [p["id"] for p in rig.session.personas_view()] == ["marina"]
 
 
 async def test_tts_without_a_voice_argument_still_speaks(make_rig):
@@ -324,12 +324,12 @@ async def test_silent_and_panel_switches(make_rig):
     public = await rig.session.set_persona("jotah", silent=True)
     assert public["id"] == "jotah" and rig.llm.calls == [] and rig.tts.texts == []
     (event,) = rig.panel.messages("persona")
-    assert event["previous"] == "dafne" and event["reason"] == "panel"
-    assert rig.memory.get_relation("invitado", "dafne").switched_away == 1
-    await rig.session.set_persona("dafne")
+    assert event["previous"] == "marina" and event["reason"] == "panel"
+    assert rig.memory.get_relation("invitado", "marina").switched_away == 1
+    await rig.session.set_persona("marina")
     await until(lambda: len(rig.done()) == 2, message="greeting")
     await rig.idle()
-    assert [m["persona"] for m in rig.done()] == ["jotah", "dafne"]
+    assert [m["persona"] for m in rig.done()] == ["jotah", "marina"]
     assert rig.llm.calls[0][-1]["content"].startswith("[La persona estaba hablando con Jotah y acaba de pedir "
                                                       "hablar contigo. Salúdala")
     with pytest.raises(KeyError):
@@ -337,7 +337,7 @@ async def test_silent_and_panel_switches(make_rig):
 
 
 async def test_listen_by_name_drops_wakes_and_falls_asleep(make_rig):
-    stt = FakeSTT("y entonces le dije que no", "Dafne, ¿qué hora es?", "¿y mañana?", "seguimos hablando")
+    stt = FakeSTT("y entonces le dije que no", "Marina, ¿qué hora es?", "¿y mañana?", "seguimos hablando")
     rig = make_rig(stt=stt, device=False, config={"audio": {"listen_mode": "name", "attention_s": 0.3}})
     assert rig.session.awake is False
     await rig.hear()
@@ -351,14 +351,14 @@ async def test_listen_by_name_drops_wakes_and_falls_asleep(make_rig):
     await rig.hear()
     await until(lambda: len(rig.done()) == 2, message="second answer")
     await rig.idle()
-    assert [t for _, r, t in rig.memory.logged if r == "user"] == ["Dafne, ¿qué hora es?", "¿y mañana?"]
+    assert [t for _, r, t in rig.memory.logged if r == "user"] == ["Marina, ¿qué hora es?", "¿y mañana?"]
 
     await until(lambda: rig.panel.messages("attention")[-1]["awake"] is False, timeout=3, message="asleep again")
     assert rig.session.awake is False and len(rig.panel.messages("attention")) == 2
     await rig.hear()
     await rig.idle()
     assert len(rig.llm.calls) == 2 and [m["text"] for m in rig.panel.messages("transcript")] == [
-        "Dafne, ¿qué hora es?", "¿y mañana?"]
+        "Marina, ¿qué hora es?", "¿y mañana?"]
 
 
 async def test_waking_with_the_other_name_switches(make_rig):
@@ -413,28 +413,28 @@ def test_personas_api_activate_reload_and_avatars(web):
     app = create_app(make_config(), llm=llm, stt=FakeSTT(), tts=tts, memory=FakeMemory(), warmup=False, web_dir=web)
     with TestClient(app) as client, client.websocket_connect("/ws?role=panel") as panel:
         hello = panel.receive_json()
-        assert hello["persona"]["id"] == "dafne" and hello["awake"] is True
+        assert hello["persona"]["id"] == "marina" and hello["awake"] is True
         assert next(p for p in hello["personas"] if p["id"] == "jotah")["avatar"] == "/avatars/jotah.vrm"
         listing = client.get("/api/personas").json()
-        assert listing["active"] == "dafne" and [p["id"] for p in listing["personas"]] == ["dafne", "jotah", "ciro"]
+        assert listing["active"] == "marina" and [p["id"] for p in listing["personas"]] == ["marina", "jotah", "mateo"]
 
         assert client.post("/api/personas/jotah/activate", json={"silent": True}).json()["id"] == "jotah"
         event = read_until(panel, "persona")
-        assert event["persona"]["id"] == "jotah" and event["previous"] == "dafne" and event["reason"] == "panel"
+        assert event["persona"]["id"] == "jotah" and event["previous"] == "marina" and event["reason"] == "panel"
         assert llm.calls == [] and tts.texts == []
-        dafne = next(p for p in client.get("/api/personas").json()["personas"] if p["id"] == "dafne")
-        assert dafne["relation"]["switched_away"] == 1 and dafne["relation"]["last_left_for"] == "jotah"
+        marina = next(p for p in client.get("/api/personas").json()["personas"] if p["id"] == "marina")
+        assert marina["relation"]["switched_away"] == 1 and marina["relation"]["last_left_for"] == "jotah"
         assert client.post("/api/personas/nadie/activate").status_code == 404
 
-        panel.send_json({"type": "set_persona", "id": "dafne", "silent": True})
-        assert read_until(panel, "persona")["persona"]["id"] == "dafne"
+        panel.send_json({"type": "set_persona", "id": "marina", "silent": True})
+        assert read_until(panel, "persona")["persona"]["id"] == "marina"
         panel.send_json({"type": "set_persona", "id": "nadie"})
         assert read_until(panel, "error")["code"] == "bad_request"
 
         merged = client.patch("/api/config", json={"personas": {"list": [CAST[1]]}}).json()
         assert [p["id"] for p in merged["personas"]["list"]] == ["jotah"]
         event = read_until(panel, "persona")
-        assert event["persona"]["id"] == "jotah" and event["previous"] == "dafne"
+        assert event["persona"]["id"] == "jotah" and event["previous"] == "marina"
         status = client.get("/api/status").json()
         assert status["persona"]["id"] == "jotah" and [p["id"] for p in status["personas"]] == ["jotah"]
 

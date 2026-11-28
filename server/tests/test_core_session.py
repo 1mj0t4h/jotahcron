@@ -194,12 +194,12 @@ async def test_echo_right_after_speaking_is_dropped_but_real_speech_is_not(make_
 
 
 async def test_a_voice_sample_the_microphone_overhears_is_echo(make_rig):
-    stt = FakeSTT("hola soy ciro así suena mi voz cuando hablamos", "quiero hablar de mi perro")
+    stt = FakeSTT("hola soy mateo así suena mi voz cuando hablamos", "quiero hablar de mi perro")
     rig = make_rig(stt=stt)
-    await rig.session.voice_sample("ciro")
+    await rig.session.voice_sample("mateo")
     await rig.session.on_utterance(*rig.utterance(8000))
     await until(lambda: len(stt.calls) == 1 and rig.session.state == "idle", message="sample dropped")
-    assert rig.llm.calls == [] and rig.session.person.name != "Ciro"
+    assert rig.llm.calls == [] and rig.session.person.name != "Mateo"
     await rig.session.on_utterance(*rig.utterance(8000))
     await rig.finish()
     assert rig.llm.calls[0][-1]["content"].startswith("quiero hablar de mi perro")

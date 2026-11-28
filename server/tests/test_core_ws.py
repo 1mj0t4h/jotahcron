@@ -36,8 +36,8 @@ def test_hello_describes_the_server(app_parts):
         hello = device.receive_json()
         assert hello["type"] == "hello" and hello["server"].startswith("jotahcron/")
         assert hello["state"] == "idle" and hello["person"]["id"] == "invitado"
-        assert hello["persona"]["name"] == "Dafne" and hello["persona"]["id"] == "dafne"
-        assert [p["name"] for p in hello["personas"]] == ["Dafne", "Jotah", "Ciro"] and hello["awake"] is True
+        assert hello["persona"]["name"] == "Marina" and hello["persona"]["id"] == "marina"
+        assert [p["name"] for p in hello["personas"]] == ["Marina", "Jotah", "Mateo"] and hello["awake"] is True
         assert hello["providers"]["stt"] == {"ok": True, "name": "fake-stt", "loading": False, "error": None}
         assert hello["providers"]["tts"]["name"] == "fake-tts"
         assert set(hello["config"]) == {"audio", "display"} and hello["config"]["audio"]["barge_in"] is True

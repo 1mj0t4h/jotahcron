@@ -452,6 +452,22 @@ campo: tu lote, el clima, la logística y las finanzas, con escenas 3D). Más ad
   los datos y la escena que se ve. Los tiempos se cambian en `config.json`, sección `vertical`: `scene_min_s` (3),
   `scene_linger_s` (4) y `scene_max_s` (45).
 
+## Mirar desde otros dispositivos
+
+Con `Q` el holograma muestra un código QR. Cualquier teléfono (iPhone o Android) conectado al mismo WiFi que la PC lo
+escanea con la cámara y ve y oye lo mismo que la PC: el holograma, los subtítulos, los dibujos, las escenas y la voz.
+Pueden mirar varios a la vez, y el cuadro del QR dice cuántos. Los que miran no tienen micrófono, ni teclas, ni panel:
+no pueden hablarle ni cambiar nada. La PC sigue escuchando y hablando como siempre (a diferencia de `T`, que pasa la
+conversación al teléfono).
+
+- En el teléfono hay que tocar la pantalla una vez para que suene: los navegadores no dejan sonar una página sola.
+- No se manda video: cada teléfono dibuja el holograma por su cuenta y la PC le manda solo la voz y lo que pasa, así que
+  va liviano.
+- La primera vez Windows pide permiso para una regla del firewall («jotahcron - espectadores»): deja entrar solo desde
+  tu red local y solo al puerto 8768.
+- El QR lleva una clave nueva cada vez que arrancas jotahcron: sin ella no se entra. Para cortar a todos, cierra jotahcron.
+- Si la PC no está conectada a ningún WiFi, el cuadro lo dice. Sin WiFi en común, usa `T`.
+
 ## Modo de escucha
 
 Panel → Ajustes → Audio → «Solo responde si la nombras». Con esa opción, la compañía está dormida (el holograma
@@ -654,6 +670,7 @@ con estas teclas, y `?` las muestra en pantalla.
 | `Esc` | cerrar el panel; si no está abierto, interrumpir lo que está diciendo |
 | «no» (dicho cerca) | mientras responde, pararla; nada más de lo que se oye la interrumpe |
 | `T` | conectar el teléfono: prende el WiFi propio de la PC y muestra los códigos QR ([docs/TELEFONO.md](docs/TELEFONO.md)) |
+| `Q` | mostrar un QR para que otros vean y oigan a Jota desde su teléfono, sin poder hablar (ver «Mirar desde otros dispositivos») |
 | `K` | calibrar la proyección |
 | `V` | calibrar mi voz: lee unas frases y aprende tu volumen y tu voz (`Esc` cancela; ver «Calibrar mi voz») |
 | `D` | datos técnicos (estado, FPS, nivel del micrófono, tiempos) |

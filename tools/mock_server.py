@@ -45,7 +45,7 @@ REPLIES = [
 ]
 EMOTIONS = ["happy", "neutral", "relaxed"]
 PERSONA_REPLIES = {
-    "dafne": [
+    "marina": [
         "¡Me encanta! ¿Y si empiezas con una prueba pequeña este fin de semana? Cuéntame qué te ilusiona más.",
         "Sí, y además podrías darle una vuelta: hazlo con alguien más. ¿Qué parte quieres probar primero?",
         "Qué buena idea. Imagina la versión más sencilla posible. ¿Cómo sería?",
@@ -55,7 +55,7 @@ PERSONA_REPLIES = {
         "Entonces queda decidido el qué; falta el cuándo y con cuánto dinero. ¿Lo anotamos así?",
         "Me parece una buena pregunta. Vamos a ordenarla juntos, con calma.",
     ],
-    "ciro": [
+    "mateo": [
         "¿Cuánto cuesta y cuánto te deja al mes? Sin esos dos números no te puedo decir si conviene.",
         "Todavía no. El supuesto débil es la demanda: prueba con diez clientes antes de invertir.",
         "Conviene, si el margen pasa del treinta por ciento. Si no, no.",
@@ -78,7 +78,7 @@ CLEAR_RANGES = {"1h": timedelta(hours=1), "24h": timedelta(days=1), "7d": timede
                 "30d": timedelta(days=30), "all": None}
 
 EXCHANGES = {
-    "dafne": [
+    "marina": [
         ("Estoy pensando en abrir una cafetería pequeña en mi barrio.",
          "¡Qué buena idea! Sí, y además podrías empezar con un puesto los sábados en el mercado. "
          "¿Qué café servirías primero?"),
@@ -120,7 +120,7 @@ EXCHANGES = {
         ("¿Me recuerdas por qué quería hacer esto?",
          "Dijiste que querías un sitio tranquilo donde la gente del barrio se encontrara. Esa es tu razón."),
     ],
-    "ciro": [
+    "mateo": [
         ("¿Crees que la cafetería puede ser rentable?",
          "Depende de dos números: cuánto cuesta abrir y cuántos cafés vendes al día. Sin eso no te puedo decir si "
          "conviene."),
@@ -145,42 +145,42 @@ EXCHANGES = {
         ("Son cuatro asignaturas y unas tres horas al día.",
          "Con doce horas por asignatura a la semana llegas. Empieza por la que más te cuesta."),
     ],
-    "leo-dafne": [
+    "leo-marina": [
         ("Quiero montar un club de lectura con mis amigos.",
          "¡Qué idea tan bonita! ¿Y si el primer libro lo elige cada uno por turnos?"),
     ],
-    "invitado-dafne": [
-        ("Hola, ¿quién eres?", "Soy Dafne. ¿Y tú cómo te llamas?"),
+    "invitado-marina": [
+        ("Hola, ¿quién eres?", "Soy Marina. ¿Y tú cómo te llamas?"),
     ],
 }
 DAY = 24 * 60
 SESSIONS = {
     "ana": [
         ("old", 15 * DAY, None, [], None),
-        ("je13", 13 * DAY + 120, "dafne", [6, 0, 7], "dafne"),
+        ("je13", 13 * DAY + 120, "marina", [6, 0, 7], "marina"),
         ("jo12", 12 * DAY + 300, "jotah", [0, 3, 4], "jotah"),
-        ("ja11", 11 * DAY + 200, "ciro", [0, 1, 2], "ciro"),
-        ("je10", 10 * DAY + 90, "dafne", [1, 4, 9], "dafne"),
+        ("ja11", 11 * DAY + 200, "mateo", [0, 1, 2], "mateo"),
+        ("je10", 10 * DAY + 90, "marina", [1, 4, 9], "marina"),
         ("jo9", 9 * DAY + 400, "jotah", [2, 1, 5], "jotah"),
-        ("ja8", 8 * DAY + 260, "ciro", [2, 3, 4], "ciro"),
-        ("je7", 7 * DAY + 30, "dafne", [7, 8, 9], "dafne"),
+        ("ja8", 8 * DAY + 260, "mateo", [2, 3, 4], "mateo"),
+        ("je7", 7 * DAY + 30, "marina", [7, 8, 9], "marina"),
         ("jo6", 6 * DAY + 500, "jotah", [4, 5, 6], "jotah"),
-        ("ja5", 5 * DAY + 180, "ciro", [4, 5, 6], "ciro"),
-        ("je4", 4 * DAY + 240, "dafne", [8, 2, 3], "dafne"),
+        ("ja5", 5 * DAY + 180, "mateo", [4, 5, 6], "mateo"),
+        ("je4", 4 * DAY + 240, "marina", [8, 2, 3], "marina"),
         ("jo3", 3 * DAY + 60, "jotah", [6, 7, 0], "jotah"),
-        ("ja2", 2 * DAY + 330, "ciro", [6, 0, 3], "ciro"),
-        ("je1", 23 * 60, "dafne", [9, 3, 5], "dafne"),
+        ("ja2", 2 * DAY + 330, "mateo", [6, 0, 3], "mateo"),
+        ("je1", 23 * 60, "marina", [9, 3, 5], "marina"),
         ("jo1", DAY + 40, "jotah", [3], "jotah"),
-        ("ja0", 300, "ciro", [1], "ciro"),
-        ("je0", 40, "dafne", [2, 5], "dafne"),
+        ("ja0", 300, "mateo", [1], "mateo"),
+        ("je0", 40, "marina", [2, 5], "marina"),
         ("jo0", 25, "jotah", [1, 6], "jotah"),
     ],
     "leo": [
         ("lj2", 2 * DAY + 600, "jotah", [0, 1, 2], "leo-jotah"),
-        ("le1", DAY + 420, "dafne", [0], "leo-dafne"),
+        ("le1", DAY + 420, "marina", [0], "leo-marina"),
     ],
     "invitado": [
-        ("ij0", 15, "dafne", [0], "invitado-dafne"),
+        ("ij0", 15, "marina", [0], "invitado-marina"),
     ],
 }
 OLD_TURNS = [("user", "Hola, ¿te acuerdas de mí?"), ("assistant", "Claro que sí, Ana. ¿Qué tal tu paseo de esta mañana?")]
@@ -205,7 +205,7 @@ FACTS = {
     ],
 }
 SWITCHES = {
-    "ana": [(3 * DAY + 50, "dafne", "jotah"), (5 * DAY + 170, "jotah", "ciro"), (30, "dafne", "jotah")],
+    "ana": [(3 * DAY + 50, "marina", "jotah"), (5 * DAY + 170, "jotah", "mateo"), (30, "marina", "jotah")],
 }
 
 
@@ -380,7 +380,7 @@ class Mock:
                 rel["last_left_for"] = other
         for (pid, persona_id), rel in self.relations.items():
             rel["hurt"] = hurt_of(rel["events"], float(self.persona(persona_id).get("sensitivity", 0.5)), stamp)
-        for pid, persona_id, affinity in (("ana", "dafne", 0.66), ("ana", "jotah", 0.57), ("ana", "ciro", 0.52),
+        for pid, persona_id, affinity in (("ana", "marina", 0.66), ("ana", "jotah", 0.57), ("ana", "mateo", 0.52),
                                           ("leo", "jotah", 0.53)):
             self.rel_of(pid, persona_id)["affinity"] = affinity
 
@@ -425,7 +425,7 @@ class Mock:
         return [p for p in self.cfg.get("personas.list", []) if isinstance(p, dict) and p.get("id")]
 
     def persona(self, pid: str | None = None) -> dict:
-        items = self.persona_list() or [{"id": "dafne", "name": "Dafne", "gender": "f"}]
+        items = self.persona_list() or [{"id": "marina", "name": "Marina", "gender": "f"}]
         wanted = pid or self.cfg.get("personas.active")
         return next((p for p in items if p["id"] == wanted), items[0])
 

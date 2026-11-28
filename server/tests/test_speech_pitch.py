@@ -65,7 +65,7 @@ def test_five_seconds_shift_in_under_80_ms():
         assert min(timings) < 0.080, (semitones, timings)
 
 
-def test_zero_tiny_silent_and_out_of_range_inputs():
+def test_mateyo_tiny_silent_and_out_of_range_inputs():
     x = speech_like(1.0)
     assert np.array_equal(pitch.shift_pitch(x, RATE, 0), x)
     assert len(pitch.shift_pitch(x[:100], RATE, -3)) == 100
@@ -93,14 +93,14 @@ def test_shift_audio_shifts_wav_only_and_logs_mp3_once(caplog):
 
 def test_pitch_is_a_character_field():
     cast = P.Registry(make_config().section("personas"))
-    assert {p.id: p.pitch for p in cast} == {"dafne": 0.0, "jotah": 0.0, "ciro": -3.0}
+    assert {p.id: p.pitch for p in cast} == {"marina": 0.0, "jotah": 0.0, "mateo": -3.0}
     assert P.Persona.from_config({"id": "x", "pitch": 40}).pitch == 6.0
     assert P.Persona.from_config({"id": "x", "pitch": "grave"}).pitch == 0.0
     assert P.Persona.from_config({"id": "x"}).pitch == 0.0
 
 
 LINES = SENTENCES + [
-    "Ve tranquilo. Dafne te escucha.",
+    "Ve tranquilo. Marina te escucha.",
     "Hola, qué gusto verte de nuevo. ¿Cómo te ha ido hoy?",
     "Respira un momento, no hay prisa. ¿Qué te ronda hoy?",
     "Entiendo. A veces basta con decirlo en voz alta para verlo más claro.",
@@ -141,16 +141,16 @@ def round_trip(stt, clips: list[TTSAudio], semitones: float) -> tuple[float, flo
 
 
 @pytest.mark.slow
-def test_ciro_is_lower_than_jotah_and_as_intelligible(speech):
+def test_mateo_is_lower_than_jotah_and_as_intelligible(speech):
     stt, tts = speech
     cast = P.Registry(make_config().section("personas"))
-    jotah, ciro = cast.get("jotah"), cast.get("ciro")
-    assert ciro.voice == jotah.voice and jotah.pitch == 0 and -4 <= ciro.pitch <= -2
+    jotah, mateo = cast.get("jotah"), cast.get("mateo")
+    assert mateo.voice == jotah.voice and jotah.pitch == 0 and -4 <= mateo.pitch <= -2
     clips = synthesize_lines(tts, jotah.voice)
     wer_jotah, hz_jotah, _ = round_trip(stt, clips, jotah.pitch)
-    wer_ciro, hz_ciro, misheard = round_trip(stt, clips, ciro.pitch)
-    assert 12 * np.log2(hz_jotah / hz_ciro) >= 2.0, (hz_jotah, hz_ciro)
-    assert wer_ciro <= wer_jotah + 0.03, (wer_jotah, wer_ciro, misheard)
+    wer_mateo, hz_mateo, misheard = round_trip(stt, clips, mateo.pitch)
+    assert 12 * np.log2(hz_jotah / hz_mateo) >= 2.0, (hz_jotah, hz_mateo)
+    assert wer_mateo <= wer_jotah + 0.03, (wer_jotah, wer_mateo, misheard)
 
 
 @pytest.mark.slow
@@ -167,8 +167,8 @@ REQUESTS = ["quiero hablar con {name}", "pásame con {name}", "hola {name}"]
 
 
 CASTS = {
-    "2026-11-22": (make_config, {"dafne": "jotah", "jotah": "ciro", "ciro": "dafne"}),
-    "2026-11-25": (default_config, {"jota": "dafne", "dafne": "jota", "bruno": "jota", "ciro": "jota"}),
+    "2026-11-22": (make_config, {"marina": "jotah", "jotah": "mateo", "mateo": "marina"}),
+    "2026-11-25": (default_config, {"jota": "marina", "marina": "jota", "bruno": "jota", "mateo": "jota"}),
 }
 
 

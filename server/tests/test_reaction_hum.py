@@ -179,7 +179,7 @@ async def test_the_cleanest_take_is_kept_and_a_voice_without_a_clean_hum_says_ok
 async def test_a_voice_with_no_clean_take_in_three_gets_a_few_more_until_the_first_clean_one(sessions):
     tts = HummingTTS(takes=[spelled_signal, spelled_signal, spelled_signal, spelled_signal, hum_signal,
                             lambda: hum_signal(0.5)])
-    session = sessions(tts, {"reaction_fillers": ["Mmm…"]}, personas=[{"id": "dafne", "name": "Dafne"}])
+    session = sessions(tts, {"reaction_fillers": ["Mmm…"]}, personas=[{"id": "marina", "name": "Marina"}])
     await session.schedule_reactions()
     p = session._persona(None)
     assert session._persona_fillers(p) == ["Mmm…"]
@@ -187,7 +187,7 @@ async def test_a_voice_with_no_clean_take_in_three_gets_a_few_more_until_the_fir
     assert sum(c[0] == hum.PIPER_HUM for c in tts.calls) == 5
 
     never = HummingTTS(takes=[spelled_signal])
-    session = sessions(never, {"reaction_fillers": ["Mmm…"]}, personas=[{"id": "dafne", "name": "Dafne"}])
+    session = sessions(never, {"reaction_fillers": ["Mmm…"]}, personas=[{"id": "marina", "name": "Marina"}])
     await session.schedule_reactions()
     assert session._persona_fillers(session._persona(None)) == ["Okey…"]
     assert sum(c[0] == hum.PIPER_HUM for c in never.calls) == hum.HUM_TAKES + hum.HUM_RETRIES
@@ -195,7 +195,7 @@ async def test_a_voice_with_no_clean_take_in_three_gets_a_few_more_until_the_fir
 
 async def test_a_take_the_app_s_stt_hears_words_in_is_never_the_hum(sessions):
     tts = HummingTTS(takes=[hum_signal, lambda: hum_signal(0.5)])
-    session = sessions(tts, {"reaction_fillers": ["Mmm…"]}, personas=[{"id": "dafne", "name": "Dafne"}])
+    session = sessions(tts, {"reaction_fillers": ["Mmm…"]}, personas=[{"id": "marina", "name": "Marina"}])
     session.stt = FakeSTT("Oh no.", "")
     await session.schedule_reactions()
     kept = samples_of(session._reactions[session._reaction_key(session._persona(None), "Mmm…")])
@@ -241,8 +241,8 @@ def test_the_sherpa_voices_say_how_they_hum():
     assert supertonic_2 and all("hum" not in v.options for v in supertonic_2)
 
 
-CAST = [("jota", "es_ES-sharvard-medium-m", 5.5), ("bruno", "auto:m", 0.0), ("ciro", "auto:m", -6.0),
-        ("dafne", "auto:f", 0.0)]
+CAST = [("jota", "es_ES-sharvard-medium-m", 5.5), ("bruno", "auto:m", 0.0), ("mateo", "auto:m", -6.0),
+        ("marina", "auto:f", 0.0)]
 
 
 @pytest.fixture(scope="module")
@@ -300,7 +300,7 @@ async def test_okey_is_read_as_the_word_slow_soft_and_whole(real_speech):
 
 async def test_a_hum_warmed_up_before_the_stt_loaded_is_checked_once_it_has(sessions):
     tts = HummingTTS(takes=[hum_signal, lambda: hum_signal(0.5)])
-    session = sessions(tts, {"reaction_fillers": ["Mmm…"]}, personas=[{"id": "dafne", "name": "Dafne"}])
+    session = sessions(tts, {"reaction_fillers": ["Mmm…"]}, personas=[{"id": "marina", "name": "Marina"}])
     session.stt = None
     await session.schedule_reactions()
     key = session._reaction_key(session._persona(None), "Mmm…")

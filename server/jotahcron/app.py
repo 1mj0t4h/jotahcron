@@ -30,6 +30,7 @@ from .knowledge import KnowledgeBase as DocumentBase
 from .llm import LLMError, OllamaClient
 from .personas import ORB, PORTRAIT_SUFFIXES, find_portrait, portrait_url
 from .phone import PhoneLink, RemoteGuard, is_remote
+from .viewer import VIEWER_SCOPE, ViewerLink
 from .session import Session, memory_event
 from .text import fold
 from .verticals import VerticalState
@@ -209,6 +210,7 @@ class Runtime:
         self._tasks: set[asyncio.Task] = set()
         self._vision: dict[str, Any] = {"available": False, "model": None, "reason": "Comprobando los modelos…"}
         self.phone: PhoneLink | None = None
+        self.viewer: ViewerLink | None = None
 
 
     async def start(self) -> None:
@@ -230,6 +232,8 @@ class Runtime:
     async def stop(self) -> None:
         if self.phone is not None:
             await self.phone.stop()
+        if self.viewer is not None:
+            await self.viewer.stop()
         for task in list(self._tasks):
             task.cancel()
         await self.session.stop()
@@ -398,6 +402,10 @@ class Runtime:
     def phone_view(self) -> dict:
         view = self.phone.view() if self.phone is not None else {"state": "off", "error": None}
         return {**view, "connected": self.hub.phone_connected()}
+
+    def viewer_view(self) -> dict:
+        view = self.viewer.view() if self.viewer is not None else {"state": "off", "error": None}
+        return {**view, "watching": self.hub.count("viewer")}
 
     def display_message(self) -> dict:
         return {"type": "display", "config": self.cfg.section("display"), "calibrate": self.calibrating}
@@ -832,6 +840,25 @@ async def phone_start(rt: Rt) -> dict:
     return rt.phone_view()
 
 
+@router.get("/viewer")
+async def viewer_status(rt: Rt) -> dict:
+    return rt.viewer_view()
+
+
+@router.post("/viewer")
+async def viewer_start(rt: Rt) -> dict:
+    if rt.viewer is not None:
+        await rt.viewer.start()
+    return rt.viewer_view()
+
+
+@router.delete("/viewer")
+async def viewer_stop(rt: Rt) -> dict:
+    if rt.viewer is not None:
+        await rt.viewer.stop()
+    return rt.viewer_view()
+
+
 @router.delete("/phone")
 async def phone_stop(rt: Rt) -> dict:
     if rt.phone is not None:
@@ -850,6 +877,9 @@ def _parse(text: str | None) -> dict | None:
 async def websocket_endpoint(ws: WebSocket) -> None:
     rt: Runtime = ws.app.state.runtime
     await ws.accept()
+    if ws.scope.get(VIEWER_SCOPE) is True:
+        await _watch(rt, ws)
+        return
     conn = rt.hub.add(ws, ws.query_params.get("role", "panel"), remote=is_remote(ws.client.host if ws.client else None))
     phone = conn.remote and conn.role == "device"
     header: dict | None = None
@@ -903,6 +933,24 @@ async def websocket_endpoint(ws: WebSocket) -> None:
             await rt.announce_vision()
         if phone and not rt.hub.phone_connected():
             await rt.announce_phone()
+
+
+async def _watch(rt: Runtime, ws: WebSocket) -> None:
+    conn = rt.hub.add(ws, "viewer", viewer=True)
+    try:
+        if not await rt.hub.send(conn, rt.hello()):
+            return
+        while True:
+            frame = await ws.receive()
+            if frame["type"] == "websocket.disconnect":
+                break
+            message = _parse(frame.get("text")) if frame.get("text") is not None else None
+            if message is not None and message["type"] == "ping":
+                await rt.hub.send(conn, {"type": "pong"})
+    except WebSocketDisconnect:
+        pass
+    finally:
+        rt.hub.remove(conn)
 
 
 async def _dispatch(rt: Runtime, conn: Connection, message: dict) -> None:
@@ -984,6 +1032,7 @@ def create_app(cfg: Config | None = None, *, llm: Any = None, stt: Any = None, t
     rt = app.state.runtime = Runtime(cfg, llm=llm, stt=stt, tts=tts, memory=memory, warmup=warmup, web_dir=web_dir,
                                      characters_dir=characters_dir, voice_dir=voice_dir, speaker=speaker)
     rt.phone = PhoneLink(cfg, app, folder=phone_dir, hotspot=hotspot)
+    rt.viewer = ViewerLink(cfg, app, hotspot=rt.phone.hotspot)
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:

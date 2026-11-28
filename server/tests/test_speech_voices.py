@@ -33,8 +33,8 @@ class SpeedTTS(FakeTTS):
 
 def test_the_characters_ship_with_the_piper_voices_at_their_natural_speed():
     assert {pid: (p["voice"], p["pitch"], p["speed"]) for pid, p in CAST.items()} == {
-        "jota": ("es_ES-sharvard-medium-m", 5.5, 1.0), "dafne": ("auto:f", 0, 1.0), "bruno": ("auto:m", 0, 1.0),
-        "ciro": ("auto:m", -3, 1.0)}
+        "jota": ("es_ES-sharvard-medium-m", 5.5, 1.0), "marina": ("auto:f", 0, 1.0), "bruno": ("auto:m", 0, 1.0),
+        "mateo": ("auto:m", -3, 1.0)}
     ids = [v.id for v in catalog.VOICES]
     for default in catalog.DEFAULT_VOICES:
         voice = catalog.find_voice(default)
@@ -63,13 +63,13 @@ def test_speed_is_a_clamped_character_field_in_the_public_object():
 
 
 def test_with_voice_changes_only_what_is_given_and_clamps_it():
-    ciro = P.Persona.from_config(CAST["ciro"])
-    assert vars(ciro.with_voice()) == vars(ciro)
-    other = ciro.with_voice("es_MX-ald-medium", 20, 0.01)
+    mateo = P.Persona.from_config(CAST["mateo"])
+    assert vars(mateo.with_voice()) == vars(mateo)
+    other = mateo.with_voice("es_MX-ald-medium", 20, 0.01)
     assert (other.voice, other.pitch, other.speed) == ("es_MX-ald-medium", P.PITCH_RANGE[1], P.SPEED_RANGE[0])
-    assert (other.name, other.gender, other.description) == (ciro.name, ciro.gender, ciro.description)
-    assert ciro.with_voice("  ", "x", None).voice == ciro.voice
-    assert ciro.with_voice("  ", "x", None).pitch == ciro.pitch
+    assert (other.name, other.gender, other.description) == (mateo.name, mateo.gender, mateo.description)
+    assert mateo.with_voice("  ", "x", None).voice == mateo.voice
+    assert mateo.with_voice("  ", "x", None).pitch == mateo.pitch
 
 
 def take(lead_s: float, rate: int = 44100) -> np.ndarray:
@@ -140,7 +140,7 @@ def test_the_provider_passes_a_characters_speed_to_the_model(no_models):
 
 @pytest.fixture
 async def speaking():
-    cast = [dict(CAST["dafne"], speed=0.9), dict(CAST["bruno"], speed=1.0), dict(CAST["ciro"], speed=0.8)]
+    cast = [dict(CAST["marina"], speed=0.9), dict(CAST["bruno"], speed=1.0), dict(CAST["mateo"], speed=0.8)]
     hub, device = Hub(), FakeSocket()
     hub.add(device, "device")
     tts = SpeedTTS()
@@ -164,7 +164,7 @@ async def speaking():
 
 async def test_every_chunk_is_spoken_at_the_characters_speed(speaking):
     session, tts, device = speaking
-    for persona_id, expected in (("dafne", 0.9), ("bruno", None), ("ciro", 0.8)):
+    for persona_id, expected in (("marina", 0.9), ("bruno", None), ("mateo", 0.8)):
         await session.set_persona(persona_id, silent=True)
         tts.speeds.clear()
         await session.say("Una frase.")
@@ -177,7 +177,7 @@ async def test_a_provider_without_speed_still_speaks(speaking):
     session, _, device = speaking
     legacy = LegacyTTS()
     session.tts = legacy
-    await session.set_persona("ciro", silent=True)
+    await session.set_persona("mateo", silent=True)
     await session.say("Una frase.")
     await until(lambda: legacy.texts, message="legacy speaks")
     assert legacy.texts == ["Una frase."]
@@ -187,17 +187,17 @@ async def test_voice_sample_uses_the_cards_values_and_reaches_no_device(speaking
     session, tts, device = speaking
     spoken = lambda: len(device.messages("audio")) + len(device.messages("speak_text"))
     before = spoken()
-    audio = await session.voice_sample("ciro", voice="es_MX-ald-medium", pitch=1.5, speed=1.2)
+    audio = await session.voice_sample("mateo", voice="es_MX-ald-medium", pitch=1.5, speed=1.2)
     assert audio is not None and audio.mime == "audio/wav"
-    assert tts.texts[-1] == VOICE_SAMPLE_LINE.format(name="Ciro")
+    assert tts.texts[-1] == VOICE_SAMPLE_LINE.format(name="Mateo")
     assert (tts.voices_used[-1], tts.speeds[-1]) == ("es_MX-ald-medium", 1.2)
-    saved = await session.voice_sample("dafne")
-    assert saved is not None and (tts.voices_used[-1], tts.speeds[-1]) == (CAST["dafne"]["voice"], 0.9)
+    saved = await session.voice_sample("marina")
+    assert saved is not None and (tts.voices_used[-1], tts.speeds[-1]) == (CAST["marina"]["voice"], 0.9)
     assert spoken() == before and session.state == "idle"
     with pytest.raises(KeyError):
         await session.voice_sample("nadie")
     session.tts = None
-    assert await session.voice_sample("ciro") is None
+    assert await session.voice_sample("mateo") is None
 
 
 @pytest.fixture
@@ -217,11 +217,11 @@ def test_voice_test_endpoint_returns_the_audio_for_the_panel(web):
         assert response.content[:4] == b"RIFF" and response.headers["cache-control"] == "no-store"
         assert (tts.texts[-1], tts.voices_used[-1], tts.speeds[-1]) == (
             "Hola, soy Jotah. Así suena mi voz cuando hablamos.", "auto:m", 0.9)
-        assert client.post("/api/personas/ciro/voice-test").status_code == 200
-        assert tts.voices_used[-1] == CAST["ciro"]["voice"]
+        assert client.post("/api/personas/mateo/voice-test").status_code == 200
+        assert tts.voices_used[-1] == CAST["mateo"]["voice"]
         missing = client.post("/api/personas/nadie/voice-test", json={})
         assert missing.status_code == 404 and missing.json() == {"error": "No existe el personaje «nadie»."}
-        bad = client.post("/api/personas/ciro/voice-test", json={"speed": "muy"})
+        bad = client.post("/api/personas/mateo/voice-test", json={"speed": "muy"})
         assert bad.status_code == 400 and "speed" in bad.json()["error"]
 
 
@@ -229,16 +229,16 @@ def test_voice_test_without_a_voice_provider_says_so(web):
     app = create_app(make_config({"tts": {"provider": "none"}}), llm=FakeLLM(), stt=FakeSTT(), memory=FakeMemory(),
                      warmup=False, web_dir=web)
     with TestClient(app) as client:
-        response = client.post("/api/personas/dafne/voice-test", json={})
+        response = client.post("/api/personas/marina/voice-test", json={})
         assert response.status_code == 503 and "voz" in response.json()["error"]
 
 
 def test_saved_voice_settings_load_as_they_are(tmp_path):
-    saved = [dict(CAST["dafne"], voice=SUPERTONIC_2_F3, speed=0.95), dict(CAST["bruno"], pitch=-1.5),
+    saved = [dict(CAST["marina"], voice=SUPERTONIC_2_F3, speed=0.95), dict(CAST["bruno"], pitch=-1.5),
              {k: v for k, v in CAST["jota"].items() if k != "speed"}]
     path = tmp_path / "config.json"
     path.write_text(json.dumps({"personas": {"list": saved}}), encoding="utf-8")
     cast = {p["id"]: p for p in C.load_config(path, persist=False).section("personas")["list"]}
-    assert (cast["dafne"]["voice"], cast["dafne"]["speed"]) == (SUPERTONIC_2_F3, 0.95)
+    assert (cast["marina"]["voice"], cast["marina"]["speed"]) == (SUPERTONIC_2_F3, 0.95)
     assert (cast["bruno"]["voice"], cast["bruno"]["pitch"], cast["bruno"]["speed"]) == ("auto:m", -1.5, 1.0)
     assert (cast["jota"]["voice"], cast["jota"]["pitch"], cast["jota"]["speed"]) == ("es_ES-sharvard-medium-m", 5.5, 1.0)

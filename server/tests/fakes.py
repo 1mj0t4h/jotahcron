@@ -33,15 +33,15 @@ def make_config(overrides: dict | None = None) -> Config:
 
 
 TEST_CAST = [
-    {"id": "dafne", "name": "Dafne", "gender": "f", "aliases": ["dafna", "dafnne", "dafme", "hafne", "dafine"],
+    {"id": "marina", "name": "Marina", "gender": "f", "aliases": ["marinna", "marrina", "malina", "marine", "mariña"],
      "voice": "auto:f", "pitch": 0, "speed": 1.0, "avatar": "auto", "tint": None},
     {"id": "bruno", "name": "Bruno", "gender": "m",
      "aliases": ["bruno", "brunno", "brunoe", "bruni", "brunoy", "vruno", "bruneo", "bruuno"],
      "voice": "auto:m", "pitch": 0, "speed": 1.0, "avatar": "auto", "tint": None},
-    {"id": "ciro", "name": "Ciro", "gender": "m", "aliases": ["siro", "zirro", "cir", "cyr", "syr", "chiro", "ziro"],
+    {"id": "mateo", "name": "Mateo", "gender": "m", "aliases": ["matteo", "mateus", "mati", "matu", "matto", "matheo", "mattheo", "mateyo"],
      "voice": "auto:m", "pitch": -3, "speed": 1.0, "avatar": "auto", "tint": None},
 ]
-TRACK_CAST = {"A": "ciro", "B": "dafne", "C": "bruno"}
+TRACK_CAST = {"A": "mateo", "B": "marina", "C": "bruno"}
 
 
 def _test_verticals() -> Path:

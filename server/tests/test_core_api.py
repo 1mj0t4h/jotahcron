@@ -43,10 +43,10 @@ def read_until(ws, kind):
 def test_status(client):
     status = client.get("/api/status").json()
     assert status["state"] == "idle" and status["person"]["id"] == "invitado"
-    assert status["persona"] == {"id": "dafne", "name": "Dafne", "gender": "f", "role": "mejora continua",
+    assert status["persona"] == {"id": "marina", "name": "Marina", "gender": "f", "role": "mejora continua",
                                  "voice": "auto:f", "pitch": 0.0, "speed": 1.0, "avatar": "procedural-f",
                                  "tint": None}
-    assert [p["id"] for p in status["personas"]] == ["dafne", "jotah", "ciro"] and status["awake"] is True
+    assert [p["id"] for p in status["personas"]] == ["marina", "jotah", "mateo"] and status["awake"] is True
     assert status["personas"][1]["relation"] == {"bucket": "none", "hurt": 0.0, "affinity": 0.5,
                                                  "switched_away": 0, "last_left_for": None}
     assert status["providers"]["llm"]["ok"] is True and status["providers"]["llm"]["chat"] == "fake-1b"

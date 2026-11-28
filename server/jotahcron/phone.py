@@ -78,7 +78,8 @@ class RemoteGuard:
         self.key = key
 
     async def __call__(self, scope: dict, receive: Callable, send: Callable) -> None:
-        if scope["type"] not in ("http", "websocket") or not is_remote((scope.get("client") or (None,))[0]):
+        if (scope["type"] not in ("http", "websocket") or scope.get("jotahcron.viewer") is True
+                or not is_remote((scope.get("client") or (None,))[0])):
             await self.app(scope, receive, send)
             return
         key = self.key()
@@ -256,6 +257,10 @@ class WindowsHotspot:
     async def firewall(self, ports: list[int], address: str) -> dict:
         return await asyncio.to_thread(self._call, "-Action", "firewall", "-Ports", ",".join(map(str, ports)),
                                        "-Address", address, timeout=300)
+
+    async def lan_firewall(self, ports: list[int]) -> dict:
+        return await asyncio.to_thread(self._call, "-Action", "lanfirewall", "-Ports", ",".join(map(str, ports)),
+                                       timeout=300)
 
 
 class _Listener(uvicorn.Server):

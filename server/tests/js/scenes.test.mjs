@@ -6,12 +6,12 @@ import { createScenes } from '../../../web/js/app/device/scenes.js';
 import { chooserStep, modesOf } from '../../../web/js/app/device/mode-chooser.js';
 
 const VERTICAL = JSON.parse(readFileSync(fileURLToPath(new URL('../../../vertical/agrotech/vertical.json', import.meta.url)), 'utf8'));
-for (const [track, persona] of Object.entries({ A: 'ciro', B: 'dafne', C: 'bruno' })) VERTICAL.tracks[track].persona = persona;
+for (const [track, persona] of Object.entries({ A: 'mateo', B: 'marina', C: 'bruno' })) VERTICAL.tracks[track].persona = persona;
 const MODES = [{ id: 'normal', name: 'Normal', summary: 'Como siempre.' }, { id: 'agrotech', name: 'Agrotech', summary: VERTICAL.summary }];
 const DATA = { lote: { nombre: 'La Esperanza' } };
 const AGRO = { type: 'vertical', active: 'agrotech', modes: MODES, current: { ...VERTICAL, data: DATA, example: true }, problem: null };
 const NORMAL = { type: 'vertical', active: 'normal', modes: MODES, current: null, problem: null };
-const NAMES = { jota: 'Jota', ciro: 'Ciro', dafne: 'Dafne', bruno: 'Bruno' };
+const NAMES = { jota: 'Jota', mateo: 'Mateo', marina: 'Marina', bruno: 'Bruno' };
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
 function clock() {
@@ -249,23 +249,23 @@ test('the title of the character: its track, or the vertical for the host', () =
   assert.equal(holo.calls.find((x) => x[0] === 'title')[2], 3.5);
   scenes.setVertical(AGRO);
   scenes.setPersona('jota');
-  scenes.setPersona('ciro');
-  scenes.setPersona('dafne');
+  scenes.setPersona('mateo');
+  scenes.setPersona('marina');
   scenes.setPersona('bruno');
-  assert.deepEqual(holo.titles, ['Jota · Agrotech', 'Ciro · Logística', 'Dafne · Finanzas', 'Bruno · General']);
+  assert.deepEqual(holo.titles, ['Jota · Agrotech', 'Mateo · Logística', 'Marina · Finanzas', 'Bruno · General']);
   scenes.setVertical(NORMAL);
-  scenes.setPersona('ciro');
+  scenes.setPersona('mateo');
   assert.equal(holo.titles.length, 4);
   scenes.setVertical(AGRO);
-  assert.equal(holo.titles.at(-1), 'Ciro · Logística');
+  assert.equal(holo.titles.at(-1), 'Mateo · Logística');
   scenes.setConfig({ scenes: false });
-  scenes.setPersona('dafne');
-  assert.equal(holo.titles.at(-1), 'Dafne · Finanzas', 'the title goes with the mode, not with the scenes');
+  scenes.setPersona('marina');
+  assert.equal(holo.titles.at(-1), 'Marina · Finanzas', 'the title goes with the mode, not with the scenes');
 });
 
 test('a tie in a reply goes to the track of whoever says it', () => {
   const { scenes, holo, c } = setup();
-  scenes.chunkStarted(chunk('t1', 'La póliza cubre heladas.', { persona: 'dafne', duration: 1 }));
+  scenes.chunkStarted(chunk('t1', 'La póliza cubre heladas.', { persona: 'marina', duration: 1 }));
   c.advance(1);
   scenes.chunkStarted(chunk('t2', 'La póliza cubre heladas.', { persona: 'bruno', duration: 1 }));
   c.advance(5);
@@ -346,21 +346,21 @@ test('a reply to a question that named nothing shows the lot only on an empty st
 
 test('the greeting of a character who has just come brings no scene; its next reply does', () => {
   const { scenes, holo, c } = setup();
-  scenes.heard(said('t1', 'Pásame con Ciro'));
-  scenes.setPersona('ciro');
-  scenes.chunkStarted(chunk('t1', 'Hola, soy Ciro.', { persona: 'ciro', duration: 1 }));
-  scenes.chunkStarted(chunk('t1', 'Logística: fletes, acopio y puerto.', { persona: 'ciro', duration: 2 }));
+  scenes.heard(said('t1', 'Pásame con Mateo'));
+  scenes.setPersona('mateo');
+  scenes.chunkStarted(chunk('t1', 'Hola, soy Mateo.', { persona: 'mateo', duration: 1 }));
+  scenes.chunkStarted(chunk('t1', 'Logística: fletes, acopio y puerto.', { persona: 'mateo', duration: 2 }));
   c.advance(5);
   assert.deepEqual(holo.shows, []);
   assert.equal(scenes.claims('t1'), true);
-  scenes.chunkStarted(chunk('t2', 'Necesitas 28 camiones.', { persona: 'ciro', duration: 2 }));
+  scenes.chunkStarted(chunk('t2', 'Necesitas 28 camiones.', { persona: 'mateo', duration: 2 }));
   c.advance(2);
   assert.deepEqual(holo.shows, ['flete']);
   scenes.turnEnded('t2', false);
   c.advance(10);
   scenes.heard(said('t3', '¿Cuánto me sale el seguro?'));
-  scenes.setPersona('dafne');
-  scenes.chunkStarted(chunk('t3', 'Finanzas: margen, precios, seguro y crédito.', { persona: 'dafne', duration: 2 }));
+  scenes.setPersona('marina');
+  scenes.chunkStarted(chunk('t3', 'Finanzas: margen, precios, seguro y crédito.', { persona: 'marina', duration: 2 }));
   c.advance(3);
   assert.deepEqual(holo.shows, ['flete', 'seguro']);
   scenes.turnEnded('t3', false);

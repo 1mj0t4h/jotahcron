@@ -29,7 +29,7 @@ VISION_ON = {"vision": {"enabled": True}}
 
 
 POSITIVES = [
-    "¿Qué ves?", "Dafne, ¿qué ves?", "¿Qué estás viendo ahora?", "¿Me ves?", "¿Puedes verme?", "¿Cómo me veo?",
+    "¿Qué ves?", "Marina, ¿qué ves?", "¿Qué estás viendo ahora?", "¿Me ves?", "¿Puedes verme?", "¿Cómo me veo?",
     "¿Qué tal me queda esta camisa?", "¿Qué tengo en la mano?", "Mira esto", "¡Mira!", "Mírame bien",
     "Fíjate en esto", "¿Cuántos dedos tengo levantados?", "¿De qué color es mi camisa?", "¿Qué llevo puesto?",
     "Échale un vistazo", "Dime qué ves", "¿Qué hay detrás de mí?", "¿Qué es esto?", "Mira mi camisa nueva",
@@ -201,12 +201,12 @@ async def test_the_filler_uses_the_characters_voice_and_pitch(make_rig, monkeypa
         return audio
 
     monkeypatch.setattr(session_module, "_shift_audio", fake_shift)
-    rig = make_rig(config={**VISION_ON, "personas": {"active": "ciro"}})
+    rig = make_rig(config={**VISION_ON, "personas": {"active": "mateo"}})
     await rig.session.on_text("¿Cómo me veo?", "panel")
     await rig.finish()
     assert rig.tts.texts[0] in FILLERS
     assert rig.tts.voices_used[0] == "auto:m" and shifted[0] == -3.0
-    assert rig.chunks()[0]["persona"] == "ciro"
+    assert rig.chunks()[0]["persona"] == "mateo"
 
 
 @pytest.mark.parametrize("answer, payload, line", [

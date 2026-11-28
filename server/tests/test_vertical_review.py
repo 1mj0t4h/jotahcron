@@ -37,9 +37,9 @@ async def test_a_mode_change_during_a_warm_up_of_the_old_prompt_warms_the_new_on
         await rt.session.stop()
 
 
-def test_ciro_hears_what_is_loaded_per_day_with_its_unit(tmp_path):
+def test_mateo_hears_what_is_loaded_per_day_with_its_unit(tmp_path):
     from test_vertical import agro_state
-    block = agro_state(tmp_path).prompt_block("ciro")
+    block = agro_state(tmp_path).prompt_block("mateo")
     assert "Días de cosecha: 4, cargando 7 camiones por día." in block
 
 
@@ -134,7 +134,7 @@ def test_a_file_in_pesos_is_used_and_the_characters_say_pesos(tmp_path):
     state = agro_state(tmp_path)
     view = state.view()
     assert view["problem"] is None and view["current"]["example"] is False
-    block = state.prompt_block("dafne")
+    block = state.prompt_block("marina")
     assert "222000 pesos la tonelada" in block and "603420 pesos por hectárea, 52316514 en total" in block
     assert "dólares" not in block and "Datos de la persona:" in block
 
@@ -164,7 +164,7 @@ def test_one_truck_one_millimetre_and_one_kilometre_are_said_in_the_singular(tmp
     own_file(tmp_path, source)
     state = agro_state(tmp_path)
     assert state.view()["problem"] is None
-    blocks = "\n".join(state.prompt_block(who) for who in ("jota", "ciro", "dafne", "bruno"))
+    blocks = "\n".join(state.prompt_block(who) for who in ("jota", "mateo", "marina", "bruno"))
     for right in ("toneladas, 1 camión.", "cargando 1 camión por día.", "Pronóstico: 1 milímetro esta semana",
                   "Camino: 1 kilómetro de tierra"):
         assert right in blocks

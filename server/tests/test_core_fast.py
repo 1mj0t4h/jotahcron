@@ -106,14 +106,14 @@ def test_the_tts_text_of_an_open_piece_keeps_its_voice_up():
 @pytest.mark.parametrize("heard, end", [
     ("¿Cuál es la capital de Italia?", T.COMPLETE), ("Dame una idea rápida para cenar.", T.COMPLETE),
     ("¿Qué hora es?", T.COMPLETE), ("No.", T.COMPLETE), ("Sí, claro.", T.COMPLETE), ("Hola.", T.COMPLETE),
-    ("Dafne.", T.COMPLETE), ("Gracias.", T.COMPLETE),
+    ("Marina.", T.COMPLETE), ("Gracias.", T.COMPLETE),
     ("Cuéntame algo sobre los", T.INCOMPLETE), ("Cuéntame algo sobre los.", T.INCOMPLETE),
     ("Quiero saber cuál es la capital de", T.INCOMPLETE), ("Me gustaría ir a la playa y", T.INCOMPLETE),
     ("Quiero saber,", T.INCOMPLETE), ("Pues...", T.INCOMPLETE), ("Oye.", T.INCOMPLETE), ("Mira esto.", T.INCOMPLETE),
     ("", T.UNSURE),
 ])
 def test_how_a_provisional_transcript_ends(heard, end):
-    assert T.utterance_end(heard, {"dafne", "jota"}) == end
+    assert T.utterance_end(heard, {"marina", "jota"}) == end
 
 
 class Rig:
@@ -288,14 +288,14 @@ async def test_never_the_same_filler_twice_in_a_row(make_rig):
 
 
 async def test_no_filler_for_typing_a_bare_switch_or_a_look(make_rig):
-    rig = make_rig(stt=FakeSTT("Dafne."), config={"vision": {"enabled": True}})
+    rig = make_rig(stt=FakeSTT("Marina."), config={"vision": {"enabled": True}})
     await rig.warm()
     await rig.session.on_text("¿cuál es la capital de Italia?", "panel")
     await rig.finished()
     await rig.send()
     await rig.finished(2)
     assert not any(c.get("reaction") for c in rig.chunks())
-    assert rig.session.personas.active_id == "dafne"
+    assert rig.session.personas.active_id == "marina"
 
 
 async def test_no_filler_for_a_stop_word_or_dropped_input(make_rig):
@@ -337,7 +337,7 @@ async def test_the_fillers_are_made_once_per_voice_and_again_when_a_voice_change
     task = rig.session.schedule_reactions()
     await task
     assert rig.tts.texts == []
-    rig.cfg.patch({"personas": {"list": [{**p, "pitch": 2} if p["id"] == "dafne" else p
+    rig.cfg.patch({"personas": {"list": [{**p, "pitch": 2} if p["id"] == "marina" else p
                                          for p in rig.cfg.get("personas.list")]}})
     await rig.session.reload_personas()
     await rig.session.schedule_reactions()

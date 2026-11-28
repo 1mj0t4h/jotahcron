@@ -37,8 +37,8 @@ class Hub:
     def __init__(self) -> None:
         self._connections: dict[int, Connection] = {}
 
-    def add(self, ws: Any, role: str, remote: bool = False) -> Connection:
-        conn = Connection(ws, role if role in ROLES else "panel", remote)
+    def add(self, ws: Any, role: str, remote: bool = False, *, viewer: bool = False) -> Connection:
+        conn = Connection(ws, "viewer" if viewer else (role if role in ROLES else "panel"), remote)
         self._connections[conn.id] = conn
         log.info("connected %r (%s)", conn, self.counts())
         return conn
@@ -51,7 +51,10 @@ class Hub:
         return sum(1 for c in self._connections.values() if c.role == role)
 
     def counts(self) -> dict[str, int]:
-        return {role: self.count(role) for role in ROLES}
+        counts = {role: self.count(role) for role in ROLES}
+        if self.count("viewer"):
+            counts["viewer"] = self.count("viewer")
+        return counts
 
     def cameras(self) -> list[Connection]:
         return [c for c in self._connections.values() if c.role == "device" and c.camera and not c.remote]
@@ -75,7 +78,7 @@ class Hub:
     async def broadcast(self, message: dict, payload: bytes | None = None) -> None:
         sends = []
         for conn in list(self._connections.values()):
-            if payload is not None and conn.role != "device":
+            if payload is not None and conn.role not in ("device", "viewer"):
                 sends.append(self.send(conn, {**message, "bytes": 0}))
             else:
                 sends.append(self.send(conn, message, payload))

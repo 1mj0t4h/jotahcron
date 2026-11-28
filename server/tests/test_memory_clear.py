@@ -18,7 +18,7 @@ AGES = {"mes": timedelta(days=40), "quincena": timedelta(days=20), "semana": tim
         "dia": timedelta(hours=5), "hora": timedelta(minutes=20)}
 RANGES = {"1h": timedelta(hours=1), "24h": timedelta(hours=24), "7d": timedelta(days=7), "30d": timedelta(days=30),
           "all": None}
-CAST = ("dafne", "jotah", "ciro")
+CAST = ("marina", "jotah", "mateo")
 WHO = (*CAST, None)
 PERSONAS = (*CAST, None)
 
@@ -96,27 +96,27 @@ def hits(root, *needles):
 
 
 FACTS = {
-    "kiwi": ("Le gusta el kiwi.", "gustos", "hora", [("dafne", "hora")]),
-    "gata": ("Tiene una gata llamada Mora.", "familia", "semana", [("jotah", "semana"), ("dafne", "hora")]),
+    "kiwi": ("Le gusta el kiwi.", "gustos", "hora", [("marina", "hora")]),
+    "gata": ("Tiene una gata llamada Mora.", "familia", "semana", [("jotah", "semana"), ("marina", "hora")]),
     "noche": ("Trabaja de noche.", "trabajo", "dia", [(None, "dia")]),
     "verde": ("Su color favorito es el verde.", "gustos", "semana", []),
-    "ajedrez": ("Juega ajedrez los domingos.", "rutina", "mes", [("ciro", "mes")]),
+    "ajedrez": ("Juega ajedrez los domingos.", "rutina", "mes", [("mateo", "mes")]),
     "sellos": ("Colecciona sellos.", "otros", timedelta(hours=2), ["20200101-000000-000"]),
 }
 FACTS_GONE = {
-    **{("dafne", span): {"kiwi"} for span in RANGES},
+    **{("marina", span): {"kiwi"} for span in RANGES},
     **{("jotah", span): set() for span in RANGES},
-    **{("ciro", span): set() for span in RANGES}, ("ciro", "all"): {"ajedrez"},
+    **{("mateo", span): set() for span in RANGES}, ("mateo", "all"): {"ajedrez"},
     (None, "1h"): {"kiwi"}, (None, "24h"): {"kiwi", "noche", "sellos"},
     (None, "7d"): {"kiwi", "gata", "noche", "verde", "sellos"},
     (None, "30d"): {"kiwi", "gata", "noche", "verde", "sellos"},
     (None, "all"): set(FACTS),
 }
 FEELINGS = {
-    **{("dafne", span): ["dafne"] for span in RANGES},
+    **{("marina", span): ["marina"] for span in RANGES},
     ("jotah", "1h"): [], **{("jotah", span): ["jotah"] for span in ("24h", "7d", "30d", "all")},
-    **{("ciro", span): [] for span in RANGES},
-    (None, "1h"): ["dafne"], **{(None, span): ["dafne", "jotah"] for span in ("24h", "7d", "30d", "all")},
+    **{("mateo", span): [] for span in RANGES},
+    (None, "1h"): ["marina"], **{(None, span): ["marina", "jotah"] for span in ("24h", "7d", "30d", "all")},
 }
 
 
@@ -143,15 +143,15 @@ async def seed(mem, clock, cfg, *, warm=False):
                                source_turns=ids))
     path = cfg.path("memory.kb_dir") / "people" / pid / "memories.md"
     path.write_text(memfile.render(memories, "Recuerdos de Ana"), encoding="utf-8")
-    dafne = [left(NOW - AGES["mes"], "jotah"), left(NOW - AGES["semana"], "ciro"),
-              left(NOW - timedelta(minutes=30), "jotah"), left(NOW - timedelta(minutes=10), "ciro")]
-    mem.save_relation(pid, "dafne", Relation(
-        persona_id="dafne", affinity=0.44, hurt=0.55, switched_away=5, last_left_at=dafne[-1]["ts"],
-        last_left_for="ciro", last_active_at=dafne[-1]["ts"], updated_at=dafne[-1]["ts"], events=dafne))
-    jotah = [left(NOW - AGES["dia"], "dafne")]
+    marina = [left(NOW - AGES["mes"], "jotah"), left(NOW - AGES["semana"], "mateo"),
+              left(NOW - timedelta(minutes=30), "jotah"), left(NOW - timedelta(minutes=10), "mateo")]
+    mem.save_relation(pid, "marina", Relation(
+        persona_id="marina", affinity=0.44, hurt=0.55, switched_away=5, last_left_at=marina[-1]["ts"],
+        last_left_for="mateo", last_active_at=marina[-1]["ts"], updated_at=marina[-1]["ts"], events=marina))
+    jotah = [left(NOW - AGES["dia"], "marina")]
     mem.save_relation(pid, "jotah", Relation(
         persona_id="jotah", affinity=0.5, hurt=0.05, switched_away=1, last_left_at=jotah[0]["ts"],
-        last_left_for="dafne", updated_at=jotah[0]["ts"], events=jotah))
+        last_left_for="marina", updated_at=jotah[0]["ts"], events=jotah))
     if warm:
         await mem.consolidate(pid)
     return pid, turns
@@ -192,7 +192,7 @@ async def test_clear_every_range(mem, cfg, clock, persona, span):
     assert not any(fold(c) in fold(log) for c in deleted)
 
 
-@pytest.mark.parametrize("persona", ["dafne", None])
+@pytest.mark.parametrize("persona", ["marina", None])
 async def test_cleared_text_leaves_no_trace_in_files_or_cache(mem, cfg, clock, persona):
     pid, turns = await seed(mem, clock, cfg, warm=True)
     mem.clear(pid, within=RANGES["7d"], persona=persona)
@@ -209,10 +209,10 @@ async def test_cleared_text_leaves_no_trace_in_files_or_cache(mem, cfg, clock, p
 
 async def test_one_character_keeps_what_the_others_were_told(mem, cfg, clock):
     pid, turns = await seed(mem, clock, cfg)
-    mem.clear(pid, within=None, persona="dafne")
+    mem.clear(pid, within=None, persona="marina")
     left_turns = mem.recent_turns(pid, limit=1000)
-    assert not any(t.persona == "dafne" for t in left_turns)
-    assert {t.persona for t in left_turns} == {"jotah", "ciro", None}
+    assert not any(t.persona == "marina" for t in left_turns)
+    assert {t.persona for t in left_turns} == {"jotah", "mateo", None}
     gata = next(m for m in mem.list_memories(pid) if m.id == "mgata")
     assert gata.source_turns == [turns[("jotah", "semana")][0].id]
     assert next(f for f in mem.history(pid)["facts"] if f["id"] == "mgata")["learned_with"] == ["jotah"]
@@ -221,11 +221,11 @@ async def test_one_character_keeps_what_the_others_were_told(mem, cfg, clock):
 async def test_clear_does_nothing_when_nothing_is_in_range(mem, cfg, clock):
     pid = mem.get_or_create_person("Ana").id
     clock.now = NOW - timedelta(days=2)
-    await mem.log_turn(pid, "user", "hola Ciro", persona="ciro")
+    await mem.log_turn(pid, "user", "hola Mateo", persona="mateo")
     clock.now = NOW
     kb = cfg.path("memory.kb_dir")
     before = files(kb)
-    assert mem.clear(pid, within=RANGES["1h"], persona="ciro") == {
+    assert mem.clear(pid, within=RANGES["1h"], persona="mateo") == {
         "turns": 0, "memories": 0, "feelings_reset": [], "person_deleted": False}
     assert files(kb) == before
     with pytest.raises(KeyError):
@@ -236,14 +236,14 @@ async def test_clear_does_nothing_when_nothing_is_in_range(mem, cfg, clock):
 
 async def test_clearing_the_guest_completely_keeps_its_profile(mem, cfg, clock):
     guest = mem.guest().id
-    await mem.log_turn(guest, "user", "mi clave del wifi es tortuga", persona="dafne")
-    mem.save_relation(guest, "dafne", Relation(persona_id="dafne", hurt=0.3,
+    await mem.log_turn(guest, "user", "mi clave del wifi es tortuga", persona="marina")
+    mem.save_relation(guest, "marina", Relation(persona_id="marina", hurt=0.3,
                                                 events=[left(NOW - timedelta(minutes=5), "jotah")]))
     assert mem.clear(guest, within=None, persona=None, dry_run=True)["person_deleted"] is False
     assert mem.clear(guest, within=None, persona=None) == {
-        "turns": 1, "memories": 0, "feelings_reset": ["dafne"], "person_deleted": False}
+        "turns": 1, "memories": 0, "feelings_reset": ["marina"], "person_deleted": False}
     assert mem.get_person(guest) is not None and mem.recent_turns(guest) == []
-    assert mem.get_relation(guest, "dafne") == Relation(persona_id="dafne")
+    assert mem.get_relation(guest, "marina") == Relation(persona_id="marina")
     assert hits(cfg.path("memory.kb_dir"), "tortuga") == []
     assert "scope=clear since=all persona=all memories=0 turns=1 feelings=1" in (
         cfg.path("memory.kb_dir") / "people" / guest / "forget.log").read_text("utf-8")
@@ -251,45 +251,45 @@ async def test_clearing_the_guest_completely_keeps_its_profile(mem, cfg, clock):
 
 async def test_feelings_drop_the_switches_in_the_range(mem, cfg, clock):
     pid, _ = await seed(mem, clock, cfg)
-    stored = mem.get_relation(pid, "dafne")
+    stored = mem.get_relation(pid, "marina")
     assert personas.bucket(personas.decay(stored, NOW)) == "hurt"
-    mem.clear(pid, within=RANGES["1h"], persona="dafne")
-    dafne = mem.get_relation(pid, "dafne")
-    assert [e["ts"] for e in dafne.events] == [e["ts"] for e in stored.events[:2]]
-    assert dafne.switched_away == 3
-    assert (dafne.last_left_at, dafne.last_left_for) == (stored.events[1]["ts"], "ciro")
-    assert dafne.hurt == 0.0 and dafne.affinity == stored.affinity
-    assert dafne.updated_at == NOW.isoformat()
-    assert mem.get_relation(pid, "jotah").events == [left(NOW - AGES["dia"], "dafne")]
+    mem.clear(pid, within=RANGES["1h"], persona="marina")
+    marina = mem.get_relation(pid, "marina")
+    assert [e["ts"] for e in marina.events] == [e["ts"] for e in stored.events[:2]]
+    assert marina.switched_away == 3
+    assert (marina.last_left_at, marina.last_left_for) == (stored.events[1]["ts"], "mateo")
+    assert marina.hurt == 0.0 and marina.affinity == stored.affinity
+    assert marina.updated_at == NOW.isoformat()
+    assert mem.get_relation(pid, "jotah").events == [left(NOW - AGES["dia"], "marina")]
 
     mem.clear(pid, within=RANGES["7d"], persona=None)
-    assert [len(mem.get_relation(pid, p).events) for p in ("dafne", "jotah")] == [1, 0]
+    assert [len(mem.get_relation(pid, p).events) for p in ("marina", "jotah")] == [1, 0]
     assert mem.get_relation(pid, "jotah").last_left_for is None
 
-    mem.clear(pid, within=None, persona="dafne")
-    assert mem.get_relation(pid, "dafne") == Relation(persona_id="dafne")
+    mem.clear(pid, within=None, persona="marina")
+    assert mem.get_relation(pid, "marina") == Relation(persona_id="marina")
     folder = cfg.path("memory.kb_dir") / "people" / pid / "personas"
     assert sorted(p.name for p in folder.iterdir()) == ["jotah.json"]
 
 
 async def test_the_hurt_keeps_what_older_switches_explain(mem, cfg, clock):
     pid = mem.get_or_create_person("Ana").id
-    rel = personas.on_left(Relation(persona_id="dafne"), "jotah", NOW - timedelta(minutes=70), 0.7)
-    rel = personas.on_left(rel, "ciro", NOW - timedelta(minutes=10), 0.7)
-    mem.save_relation(pid, "dafne", rel)
-    mem.clear(pid, within=RANGES["1h"], persona="dafne")
-    older = personas.on_left(Relation(persona_id="dafne"), "jotah", NOW - timedelta(minutes=70), 0.7)
-    calmer = mem.get_relation(pid, "dafne")
+    rel = personas.on_left(Relation(persona_id="marina"), "jotah", NOW - timedelta(minutes=70), 0.7)
+    rel = personas.on_left(rel, "mateo", NOW - timedelta(minutes=10), 0.7)
+    mem.save_relation(pid, "marina", rel)
+    mem.clear(pid, within=RANGES["1h"], persona="marina")
+    older = personas.on_left(Relation(persona_id="marina"), "jotah", NOW - timedelta(minutes=70), 0.7)
+    calmer = mem.get_relation(pid, "marina")
     assert 0 < calmer.hurt == personas.decay(older, NOW).hurt < personas.decay(rel, NOW).hurt
     assert calmer.last_left_for == "jotah" and calmer.switched_away == 1
 
 
 async def test_history_facts_name_who_learned_them(mem, cfg, clock):
     pid, turns = await seed(mem, clock, cfg)
-    page = mem.history(pid, persona="dafne")
+    page = mem.history(pid, persona="marina")
     assert [(f["id"], f["learned_with"]) for f in page["facts"]] == [
-        ("mkiwi", ["dafne"]), ("mverde", []), ("mgata", ["jotah", "dafne"]), ("mnoche", []),
-        ("majedrez", ["ciro"]), ("msellos", [])]
+        ("mkiwi", ["marina"]), ("mverde", []), ("mgata", ["jotah", "marina"]), ("mnoche", []),
+        ("majedrez", ["mateo"]), ("msellos", [])]
     assert set(page["facts"][0]) == {"id", "text", "category", "created_at", "updated_at", "learned_with"}
     assert mem.history(pid)["facts"] == page["facts"]
 
@@ -329,9 +329,9 @@ async def test_history_never_splits_one_second(mem, clock):
 async def test_a_consolidation_in_flight_never_brings_back_what_was_cleared(mem, llm, cfg, clock):
     pid = mem.get_or_create_person("Ana").id
     clock.now = NOW - timedelta(hours=3)
-    await mem.log_turn(pid, "user", "me gusta el té verde", persona="dafne")
+    await mem.log_turn(pid, "user", "me gusta el té verde", persona="marina")
     clock.now = NOW - timedelta(minutes=5)
-    await mem.log_turn(pid, "user", "mi pin del banco es 7391", persona="dafne")
+    await mem.log_turn(pid, "user", "mi pin del banco es 7391", persona="marina")
     clock.now = NOW
     llm.chat_gate = asyncio.Event()
     llm.replies = [{"gustos": ["Le gusta el té verde."], "otros": ["Su pin del banco es 7391."]}]
