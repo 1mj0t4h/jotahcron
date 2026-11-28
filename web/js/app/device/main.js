@@ -878,7 +878,7 @@ const voiceCal = createVoiceCalibration({
   getMic: () => mic,
   micProblem: () => {
     if (micState === 'denied' || micState === 'unavailable') return 'No tengo micrófono en este dispositivo.';
-    return muted ? 'El micrófono está apagado: préndelo con E.' : '';
+    return muted ? 'El micrófono está apagado: préndelo con M.' : '';
   },
   onStart() {
     drawer.close();
