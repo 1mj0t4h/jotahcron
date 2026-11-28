@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="jotahcron">
+  <title>Holograma</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.45' stop-color='%23a7b4ff'/%3E%3Cstop offset='1' stop-color='%23a7b4ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='15' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/device.css">
+  <link rel="stylesheet" href="/css/voice-calibration.css">
+  <link rel="stylesheet" href="/css/vertical.css">
+  <script type="module" src="/js/app/device/main.js"></script>
+</head>
+<body>
+  <div id="stage" class="stage"></div>
+
+  <div class="signs">
+    <span id="stt-sign" class="sign sign-stt" hidden title="Reconocimiento del navegador: necesita internet">
+      <svg role="img" aria-label="Reconocimiento del navegador: necesita internet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 18.5h9.5a4 4 0 0 0 .4-8 6 6 0 0 0-11.6 1.6 3.2 3.2 0 0 0 1.7 6.4z"/></svg>
+    </span>
+    <span id="mic-sign" class="sign sign-mic" hidden title="Micrófono apagado (E)">
+      <svg role="img" aria-label="Micrófono apagado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 10.5V6a3 3 0 0 0-5.8-1.1M9 9v2a3 3 0 0 0 4.6 2.5M5.5 11a6.5 6.5 0 0 0 10.9 4.8M18.4 12.6c.1-.5.1-1 .1-1.6M12 17.5V21M4 4l16 16"/></svg>
+    </span>
+    <span id="camera-sign" class="sign sign-camera" hidden title="Cámara encendida (C)">
+      <svg role="img" aria-label="Cámara encendida" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></svg>
+    </span>
+  </div>
+
+  <button id="gate" class="gate" type="button" hidden>
+    <span class="gate-inner">
+      <span class="gate-orb" aria-hidden="true"></span>
+      <span class="gate-title">Toca para despertar a <span id="gate-name">Jota</span></span>
+      <span id="gate-hint" class="gate-hint"></span>
+    </span>
+  </button>
+
+  <section id="keys" class="keys-sheet" hidden aria-labelledby="keys-title">
+    <h2 id="keys-title">Teclas</h2>
+    <dl class="keys">
+      <dt><kbd>E</kbd></dt><dd>Encender o apagar el micrófono</dd>
+      <dt><kbd>M</kbd></dt><dd>Elegir el modo: Normal o Agrotech</dd>
+      <dt><kbd>C</kbd></dt><dd>Encender o apagar la cámara</dd>
+      <dt><kbd>S</kbd></dt><dd>Abrir o cerrar el panel</dd>
+      <dt><kbd>Espacio</kbd></dt><dd>Mantén pulsado para hablar sin esperar a que te detecte (también la interrumpe)</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Cerrar el panel; si no está abierto, interrumpir lo que está diciendo</dd>
+      <dt>«No»</dt><dd>Dicho cerca del micrófono mientras responde, la para; nada más que se oiga la interrumpe</dd>
+      <dt><kbd>T</kbd></dt><dd>Conectar el teléfono: prende el WiFi de la PC y muestra los códigos QR</dd>
+      <dt><kbd>K</kbd></dt><dd>Calibrar la proyección (sus teclas aparecen en pantalla)</dd>
+      <dt><kbd>V</kbd></dt><dd>Calibrar mi voz: lee unas frases y aprende cómo y desde dónde hablas (Esc cancela)</dd>
+      <dt><kbd>D</kbd></dt><dd>Datos técnicos</dd>
+      <dt><kbd>?</kbd></dt><dd>Mostrar estas teclas (también <kbd>H</kbd>)</dd>
+    </dl>
+    <p class="keys-foot">Cualquier tecla cierra esta lista. Arrastra aquí un retrato (.jpg, .png, .webp) o un archivo .vrm para probar otro avatar.</p>
+  </section>
+
+  <section id="phone" class="phone-sheet" hidden aria-labelledby="phone-title">
+    <h2 id="phone-title">Conectar el teléfono</h2>
+    <p id="phone-status" class="phone-status"></p>
+    <ol id="phone-steps" class="phone-steps" hidden>
+      <li>
+        <img id="phone-qr-wifi" alt="Código QR del WiFi de la PC">
+        <strong>1 · Únete al WiFi de la PC</strong>
+        <small id="phone-wifi"></small>
+      </li>
+      <li id="phone-cert-step">
+        <img id="phone-qr-cert" alt="Código QR del certificado">
+        <strong>2 · Solo la primera vez: el certificado</strong>
+        <small>Permite la descarga. En Configuración: Perfil descargado → Instalar. Luego General → Información →
+          Confianza de certificados → activa «jotahcron (solo esta PC)».</small>
+      </li>
+      <li>
+        <img id="phone-qr-app" alt="Código QR de jotahcron">
+        <strong>3 · Abre jotahcron</strong>
+        <small>Toca la pantalla y permite el micrófono. Compartir → «Agregar a inicio» la deja como app.</small>
+      </li>
+    </ol>
+    <p class="keys-foot">Funciona sin internet. Cualquier tecla cierra esto; el teléfono sigue conectado.</p>
+  </section>
+
+  <section id="voice-cal" class="voice-sheet" hidden aria-labelledby="voice-cal-title">
+    <h2 id="voice-cal-title">Calibrar mi voz</h2>
+    <p id="voice-cal-count" class="voice-count"></p>
+    <p id="voice-cal-step" class="voice-step" aria-live="polite"></p>
+    <p id="voice-cal-phrase" class="voice-phrase" hidden></p>
+    <div class="voice-meter" aria-hidden="true"><span class="voice-meter-fill"></span><span class="voice-meter-mark"></span></div>
+    <p id="voice-cal-note" class="voice-note" aria-live="polite"></p>
+    <p class="keys-foot voice-foot">Habla como siempre, desde donde sueles estar. La grabación no se guarda: solo tu huella de voz y tu volumen.
+      <button id="voice-cal-cancel" class="voice-cancel" type="button">Cancelar (Esc)</button></p>
+  </section>
+
+  <section id="mode-sheet" class="mode-sheet" hidden aria-labelledby="mode-title">
+    <h2 id="mode-title">Modo</h2>
+    <ol id="mode-list" class="mode-list" role="listbox" aria-labelledby="mode-title"></ol>
+    <p id="mode-problem" class="mode-problem" role="alert" hidden></p>
+    <p class="keys-foot"><kbd>M</kbd> o las flechas para moverte, <kbd>Enter</kbd> o el número para elegir,
+      <kbd>Esc</kbd> para salir sin cambiar nada.</p>
+  </section>
+
+  <aside id="hud" class="hud" hidden aria-label="Datos técnicos">
+    <dl>
+      <dt>Conexión</dt><dd data-hud="socket"></dd>
+      <dt>Estado</dt><dd data-hud="state"></dd>
+      <dt>Atención</dt><dd data-hud="attention"></dd>
+      <dt>Personaje</dt><dd data-hud="persona"></dd>
+      <dt>Modo</dt><dd data-hud="vertical"></dd>
+      <dt>Render</dt><dd data-hud="renderer"></dd>
+      <dt>FPS</dt><dd data-hud="fps"></dd>
+      <dt>Audio</dt><dd data-hud="audio"></dd>
+      <dt>Micrófono</dt><dd data-hud="mic"></dd>
+      <dt>Cámara</dt><dd data-hud="camera"></dd>
+      <dt>Voz</dt><dd data-hud="vad"></dd>
+      <dt>Altavoz</dt><dd data-hud="playback"></dd>
+      <dt>STT</dt><dd data-hud="stt"></dd>
+      <dt>LLM 1.º tok.</dt><dd data-hud="llm"></dd>
+      <dt>TTS 1.º aud.</dt><dd data-hud="tts"></dd>
+      <dt>1.ª voz</dt><dd data-hud="first-audio"></dd>
+      <dt>Ida y vuelta</dt><dd data-hud="round-trip"></dd>
+    </dl>
+    <div class="meter" aria-hidden="true">
+      <span class="meter-fill"></span><span class="meter-floor"></span><span class="meter-threshold"></span>
+    </div>
+    <div class="meter-legend">nivel · gris: ruido de fondo · ámbar: umbral de voz</div>
+  </aside>
+
+  <aside id="drawer" class="drawer" aria-label="Panel" inert></aside>
+
+  <p id="mic-problem" class="mic-problem" role="alert" hidden></p>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>

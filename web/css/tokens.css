@@ -1,0 +1,109 @@
+:root {
+  color-scheme: dark;
+  --accent: #a7b4ff;
+  --accent-ink: #07080b;
+  --accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);
+  --accent-line: color-mix(in oklab, var(--accent) 42%, transparent);
+  --accent-glow: color-mix(in oklab, var(--accent) 55%, transparent);
+
+  --bg: #0a0b0e;
+  --surface: #111318;
+  --surface-2: #171a20;
+  --surface-3: #1f232b;
+  --line: #242832;
+  --line-strong: #323844;
+  --text: #e8eaef;
+  --text-2: #a3aab7;
+  --text-3: #6d7482;
+
+  --ok: #4ade80;
+  --warn: #f5b947;
+  --bad: #f87171;
+
+  --radius: 14px;
+  --radius-sm: 9px;
+  --radius-pill: 999px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, Menlo, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1.125rem;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+.toasts {
+  position: fixed;
+  left: 50%;
+  bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: min(92vw, 460px);
+  pointer-events: none;
+}
+
+.toast {
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--surface-3) 92%, transparent);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  font: 500 var(--text-sm)/1.4 var(--font);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
+  backdrop-filter: blur(10px);
+  animation: toast-in 220ms var(--ease);
+  transition: opacity 300ms var(--ease), transform 300ms var(--ease);
+}
+
+.toast-error {
+  border-color: color-mix(in oklab, var(--bad) 55%, transparent);
+}
+
+.toast.leaving {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jotahcron · prueba del holograma</title>
+<link rel="icon" href="data:,">
+<style>  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #stage { position: fixed; inset: 0; }
+  #panel { position: fixed; left: 8px; bottom: 8px; z-index: 20; display: none; gap: 6px; flex-wrap: wrap;
+    max-width: calc(100vw - 16px); font: 13px "Segoe UI", system-ui, sans-serif; color: #9fe; }
+  #panel.on { display: flex; }
+  #panel select, #panel button { background: #000; color: #9fe; border: 1px solid #2a6; padding: 3px 6px; font: inherit; }
+  #status { position: fixed; right: 8px; bottom: 8px; z-index: 20; font: 12px monospace; color: #3a6; display: none; }
+  #status.on { display: block; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="panel"></div>
+<div id="status"></div>
+<script type="module">
+import { createHologram } from './js/holo/index.js';
+
+const params = new URLSearchParams(location.search);
+const display = {};
+for (const key of ['look', 'mode', 'tint', 'framing', 'quality', 'avatar']) if (params.has(key)) display[key] = params.get(key);
+for (const key of ['brightness', 'shadows']) if (params.has(key)) display[key] = Number(params.get(key));
+if (params.has('rim')) display.effects = { rim: Number(params.get('rim')) };
+if (params.has('scene') && !params.has('avatar')) display.avatar = 'orb';
+
+window.holoErrors = [];
+const holo = await createHologram(document.getElementById('stage'), {
+  display,
+  avatarsBaseUrl: './avatars/',
+  onDisplayConfigChange: (d) => console.log('[demo] display config changed', JSON.stringify(d.calibration)),
+  onError: (e) => window.holoErrors.push(String(e && e.message || e)),
+});
+window.holo = holo;
+
+const fixedState = params.get('state');
+if (fixedState) holo.setState(fixedState);
+if (params.get('calibrate') === '1') holo.setCalibrating(true);
+if (params.has('caption')) holo.setCaption(params.get('caption'));
+
+window.swapLog = [];
+async function swap(spec) {
+  const options = {};
+  if (params.has('swapTint')) options.tint = params.get('swapTint');
+  if (params.has('swapFallback')) options.fallback = params.getAll('swapFallback');
+  const t0 = performance.now();
+  const applied = await holo.swapAvatar(spec, options);
+  window.swapLog.push({ spec, applied, ms: Math.round(performance.now() - t0), avatar: holo.info.avatar });
+}
+const swaps = params.getAll('swap');
+const swapAfter = Number(params.get('swapAfter') ?? 3) * 1000;
+swaps.forEach((spec, i) => setTimeout(() => swap(spec), swapAfter * (i + 1)));
+
+const LINES = [
+  'Hola, Mario. Me alegra verte de nuevo.',
+  'Ayer me contaste que estabas aprendiendo a tocar la guitarra.',
+  '¿Quieres que te recuerde algo para mañana?',
+];
+
+function envelope(t) {
+  const syllable = Math.max(0, Math.sin(t * Math.PI * 4.2)) ** 0.6;
+  const phrase = Math.sin(t * 0.8) > -0.5 ? 1 : 0;
+  return syllable * phrase * (0.6 + 0.4 * Math.sin(t * 1.7));
+}
+
+function startFakeAudio() {
+  const ctx = new AudioContext();
+  const voice = new OscillatorNode(ctx, { type: 'sawtooth', frequency: 200 });
+  const f1 = new BiquadFilterNode(ctx, { type: 'bandpass', Q: 6 });
+  const f2 = new BiquadFilterNode(ctx, { type: 'bandpass', Q: 8 });
+  const mix = new GainNode(ctx, { gain: 0 });
+  const analyser = new AnalyserNode(ctx, { fftSize: 1024, smoothingTimeConstant: 0.3 });
+  const out = new GainNode(ctx, { gain: params.get('sound') === '1' ? 0.3 : 0 });
+  voice.connect(f1).connect(mix);
+  voice.connect(f2).connect(mix);
+  mix.connect(analyser).connect(out).connect(ctx.destination);
+  voice.start();
+  const vowels = [[800, 1200], [400, 2300], [300, 2700], [450, 800], [325, 700]];
+  setInterval(() => {
+    const t = ctx.currentTime;
+    const [a, b] = vowels[Math.floor(t * 4.2) % vowels.length];
+    f1.frequency.setTargetAtTime(a, t, 0.02);
+    f2.frequency.setTargetAtTime(b, t, 0.02);
+    voice.frequency.setTargetAtTime(190 + 30 * Math.sin(t * 1.3), t, 0.05);
+    mix.gain.setTargetAtTime(envelope(t) * 0.8, t, 0.015);
+  }, 20);
+  holo.setAnalyser(analyser);
+  return ctx;
+}
+
+const CYCLE = [['idle', 4], ['listening', 4], ['thinking', 3], ['speaking', 7]];
+function startFake(useAudio) {
+  if (useAudio) startFakeAudio();
+  let phase = -1, phaseEnd = -Infinity, line = 0;
+  const t0 = performance.now();
+  const tick = (now) => {
+    const t = (now - t0) / 1000;
+    let state = fixedState;
+    if (!state) {
+      if (t >= phaseEnd) {
+        phase = (phase + 1) % CYCLE.length;
+        phaseEnd = t + CYCLE[phase][1];
+        state = CYCLE[phase][0];
+        holo.setState(state);
+        if (state === 'speaking') {
+          holo.setCaption(LINES[line++ % LINES.length]);
+          holo.setExpression('happy', 0.5, 2000);
+        }
+        if (state === 'idle' && phase === 0 && t > 1) { holo.setCaption(null); holo.pulse('memory-saved'); }
+      }
+      state = CYCLE[phase][0];
+    }
+    if (state === 'listening') holo.setMicLevel(Math.max(0, envelope(t * 0.9) * 0.8 + (Math.random() - 0.5) * 0.1));
+    if (state === 'speaking' && !useAudio) holo.setMouth(envelope(t));
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+if (params.has('fake')) startFake(params.get('fake') === 'audio');
+const held = (key, set) => {
+  const level = Number(params.get(key));
+  if (params.has(key) && Number.isFinite(level)) setInterval(() => set(level), 100);
+};
+held('mouth', (level) => holo.setMouth(level));
+held('mic', (level) => holo.setMicLevel(level));
+if (params.has('freeze')) {
+  try {
+    holo.debug.freeze(JSON.parse(params.get('freeze')));
+  } catch (error) {
+    window.holoErrors.push(`freeze: ${error.message}`);
+  }
+}
+
+const panel = document.getElementById('panel');
+const status = document.getElementById('status');
+function select(label, key, values, onChange) {
+  const el = document.createElement('select');
+  el.title = label;
+  for (const v of values) el.add(new Option(`${label}: ${v}`, v));
+  el.value = key;
+  el.onchange = () => onChange(el.value);
+  panel.appendChild(el);
+}
+function button(label, onClick) {
+  const el = document.createElement('button');
+  el.textContent = label;
+  el.onclick = onClick;
+  panel.appendChild(el);
+}
+const cfg = holo.getDisplayConfig();
+select('aspecto', cfg.look, ['real', 'holo'], (v) => holo.setDisplayConfig({ look: v }));
+select('estado', fixedState || 'idle', ['idle', 'listening', 'thinking', 'speaking'], (v) => holo.setState(v));
+select('tono', cfg.tint, ['natural', 'cyan', 'magenta', 'green', 'amber'], (v) => holo.setDisplayConfig({ tint: v }));
+select('modo', cfg.mode, ['single', 'pepper', 'pyramid', 'fan'], (v) => holo.setDisplayConfig({ mode: v }));
+select('encuadre', cfg.framing, ['face', 'bust', 'half', 'full'], (v) => holo.setDisplayConfig({ framing: v }));
+select('calidad', cfg.quality, ['low', 'medium', 'high'], (v) => holo.setDisplayConfig({ quality: v }));
+select('emoción', 'neutral', ['neutral', 'happy', 'sad', 'angry', 'surprised', 'relaxed'], (v) => holo.setExpression(v, 1, 3000));
+for (const kind of ['memory-saved', 'memory-forgotten', 'wake', 'glitch', 'error']) button(kind, () => holo.pulse(kind));
+button('calibrar', () => holo.setCalibrating(true));
+button('orbe', () => holo.loadAvatar('orb'));
+button('procedural', () => holo.loadAvatar('procedural'));
+button('procedural-m', () => holo.loadAvatar('procedural-m'));
+button('VRM', () => holo.loadAvatar('auto'));
+for (const spec of ['orb', 'procedural-f', 'procedural-m']) button(`cambiar → ${spec}`, () => swap(spec));
+const listed = await fetch('/api/avatars').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const portraits = (listed?.avatars ?? []).filter((a) => a.kind === 'photo' && a.url).map((a) => [a.persona ?? a.id, a.url]);
+for (const [id, url] of portraits) {
+  button(`retrato → ${id}`, () => swap(url));
+}
+function togglePanel(on) {
+  panel.classList.toggle('on', on);
+  status.classList.toggle('on', on);
+}
+togglePanel(params.get('ui') === '1');
+window.addEventListener('keydown', (e) => { if (e.key === 'h' || e.key === 'H') togglePanel(!panel.classList.contains('on')); });
+setInterval(() => { const i = holo.info; status.textContent = `${i.avatar} · ${i.fps} fps · ${i.quality}`; }, 500);
+
+window.sceneLog = [];
+async function startScenes() {
+  const wanted = params.get('scene');
+  const message = await fetch(params.get('payload') || './js/holo/scenes/ejemplo.json', { cache: 'no-store' }).then((r) => r.json());
+  const current = message.current ?? message.vertical?.current;
+  const scenes = current?.scenes ?? [];
+  const persona = params.get('persona') || 'jota';
+  const show = async (spec) => {
+    const t0 = performance.now();
+    if (params.get('title') === '1') holo.setTitle(spec.title);
+    const ok = await holo.showScene({ id: spec.id, type: spec.type, spec, data: current?.data ?? {}, persona });
+    window.sceneLog.push({ id: spec.id, ok, ms: Math.round(performance.now() - t0) });
+    return ok;
+  };
+  const after = Number(params.get('sceneAfter') ?? 0.5) * 1000;
+  await new Promise((r) => setTimeout(r, after));
+  if (wanted === 'all') {
+    const every = Number(params.get('sceneEvery') ?? 8) * 1000;
+    let i = 0;
+    const next = () => { show(scenes[i++ % scenes.length]); };
+    next();
+    setInterval(next, every);
+  } else {
+    const spec = scenes.find((s) => s.id === wanted || s.type === wanted) ?? { id: wanted, type: wanted, title: wanted, track: 'C' };
+    await show(spec);
+  }
+  if (params.has('clearAfter')) setTimeout(() => holo.clearScene(), Number(params.get('clearAfter')) * 1000);
+}
+window.showDemoScene = async (id) => {
+  const message = await fetch(params.get('payload') || './js/holo/scenes/ejemplo.json', { cache: 'no-store' }).then((r) => r.json());
+  const current = message.current ?? message.vertical?.current;
+  const spec = current.scenes.find((s) => s.id === id) ?? { id, type: id, title: id, track: 'C' };
+  return holo.showScene({ id, type: spec.type, spec, data: current.data, persona: params.get('persona') || 'jota' });
+};
+if (params.has('scene')) startScenes().catch((error) => window.holoErrors.push(`scene: ${error.message}`));
+
+window.holoReady = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0b0e">
+  <title>Panel</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.45' stop-color='%23a7b4ff'/%3E%3Cstop offset='1' stop-color='%23a7b4ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='15' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/panel.css">
+
+  <script>
+
+    if (window.parent !== window && new URLSearchParams(location.search).has('embed')) {
+      document.documentElement.classList.add('embed');
+    }
+</script>
+  <script type="module" src="/js/app/panel/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-main wrap">
+      <div class="now">
+        <span class="now-face" aria-hidden="true">
+          <img id="now-portrait" class="now-portrait" alt="" width="34" height="34" decoding="async" hidden>
+          <span id="now-initial" class="now-initial"></span>
+        </span>
+        <div class="now-text">
+          <h1 id="persona-title">jotahcron</h1>
+          <p id="conn" class="now-status" data-status="connecting" data-state="offline">
+            <i class="dot" aria-hidden="true"></i><span id="conn-text">Conectando…</span>
+          </p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn btn-quiet btn-small holo-link" href="/" target="jotahcron-holo">Abrir holograma</a>
+        <button id="btn-interrupt" class="btn btn-small interrupt needs-server" type="button" title="Que deje de hablar o de pensar (Esc en el holograma)">
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12"><rect x="3" y="3" width="10" height="10" rx="2" fill="currentColor"/></svg>
+          Interrumpir
+        </button>
+        <button id="btn-close-drawer" class="btn btn-icon embed-only" type="button" aria-label="Cerrar el panel" title="Cerrar el panel (Esc o S)">
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="tabs wrap" role="tablist" aria-label="Secciones del panel">
+      <button class="tab" role="tab" type="button" id="tab-personajes" aria-controls="personajes" aria-selected="true">Personajes</button>
+      <button class="tab" role="tab" type="button" id="tab-conversacion" aria-controls="conversacion" aria-selected="false" tabindex="-1">Conversación</button>
+      <button class="tab" role="tab" type="button" id="tab-historial" aria-controls="historial" aria-selected="false" tabindex="-1">Historial</button>
+      <button class="tab" role="tab" type="button" id="tab-avanzado" aria-controls="avanzado" aria-selected="false" tabindex="-1">Opciones<span class="tab-more"> avanzadas</span></button>
+    </div>
+  </header>
+
+  <main class="panels">
+
+    <section id="personajes" class="tabpanel" role="tabpanel" aria-labelledby="tab-personajes" hidden>
+      <div class="wrap">
+        <div class="panel-intro">
+          <p id="characters-person" class="panel-note">Los cambios se guardan solos.</p>
+          <span id="characters-status" class="save-status" aria-live="polite"></span>
+        </div>
+        <div id="character-list" class="character-list needs-server"></div>
+      </div>
+    </section>
+
+    <section id="conversacion" class="tabpanel tabpanel-chat" role="tabpanel" aria-labelledby="tab-conversacion" hidden>
+      <div class="chat wrap">
+        <p id="conversation-person" class="panel-note chat-with"></p>
+        <ol id="transcript" class="transcript" aria-live="polite"></ol>
+        <form id="chat-form" class="composer needs-server">
+          <label class="sr-only" for="chat-input">Mensaje</label>
+          <input id="chat-input" autocomplete="off" placeholder="Escríbele algo…" maxlength="2000">
+          <button class="btn btn-primary" type="submit">Enviar</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="historial" class="tabpanel" role="tabpanel" aria-labelledby="tab-historial" hidden>
+      <div class="wrap history">
+
+        <div class="memory-off-only card memory-off-note">
+          <h3>La memoria está apagada</h3>
+          <p>Los personajes no guardan nada sobre ti: cada uno solo recuerda la conversación desde que se abrió jotahcron,
+            y al cerrarlo se olvida. La conversación de ahora está en «Conversación».</p>
+          <small class="hint">Para volver a encenderla: <code>"memory": {"enabled": true}</code> en
+            <code>config.json</code>, y reinicia jotahcron.</small>
+        </div>
+        <div class="history-bar needs-memory">
+          <label id="history-person-field" class="field history-person" hidden>
+            <span class="label">Persona</span>
+            <select id="history-person"></select>
+          </label>
+          <p id="history-person-name" class="history-person-name"></p>
+          <button id="btn-clear" class="btn btn-danger needs-server" type="button" aria-haspopup="dialog">
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.7 8.2a1 1 0 0 0 1 .8h4.6a1 1 0 0 0 1-.8l.7-8.2"/></svg>
+            Limpiar historial…
+          </button>
+        </div>
+
+        <div id="history-chips" class="persona-chips needs-memory" role="radiogroup" aria-label="Qué personaje"></div>
+
+        <div class="history-columns needs-memory">
+          <div class="history-column">
+            <section id="feelings-section" class="history-section" aria-labelledby="feelings-title">
+              <h3 id="feelings-title" class="section-title">Cómo se siente contigo</h3>
+              <p id="history-feelings" class="feelings" data-bucket="none"></p>
+            </section>
+
+            <section class="history-section" aria-labelledby="facts-title">
+              <div class="section-head">
+                <h3 id="facts-title" class="section-title">Lo que sabe de ti <span id="memory-count" class="count"></span></h3>
+                <button id="btn-add-memory" class="btn btn-small btn-quiet needs-server" type="button" aria-expanded="false" aria-controls="memory-add">Añadir</button>
+              </div>
+              <p id="facts-note" class="section-note"></p>
+              <form id="memory-add" class="memory-add needs-server" hidden>
+                <label class="sr-only" for="memory-text">Nuevo recuerdo</label>
+                <input id="memory-text" autocomplete="off" placeholder="«Le gusta el té verde.»" maxlength="300">
+                <label class="sr-only" for="memory-category">Categoría</label>
+                <select id="memory-category"></select>
+                <button class="btn btn-primary" type="submit">Guardar</button>
+              </form>
+              <div id="memory-list" class="memory-list"></div>
+            </section>
+          </div>
+
+          <section class="history-section history-column" aria-labelledby="threads-title">
+            <h3 id="threads-title" class="section-title">Conversaciones</h3>
+            <div id="history-turns" class="history-turns"></div>
+            <button id="btn-more" class="btn more" type="button" hidden>Cargar más</button>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="avanzado" class="tabpanel" role="tabpanel" aria-labelledby="tab-avanzado" hidden>
+      <div class="wrap">
+        <h2 class="overline">Sistema</h2>
+        <div class="settings-grid system">
+          <div class="card group" role="group" aria-labelledby="g-status">
+            <h3 id="g-status">Estado</h3>
+            <div id="providers" class="providers" aria-label="Servicios"></div>
+            <small class="hint">En verde, listo. Pulsa uno para ver qué modelo usa o qué falla.</small>
+          </div>
+
+          <div class="card group" role="group" aria-labelledby="g-say">
+            <h3 id="g-say">Decir</h3>
+            <form id="say-form" class="composer needs-server">
+              <label class="sr-only" for="say-input">Lo que dirá</label>
+              <input id="say-input" autocomplete="off" placeholder="Lo dirá tal cual, sin pensar" maxlength="600">
+              <button class="btn" type="submit">Decir</button>
+            </form>
+            <small class="hint">Lo dice el personaje activo con su voz, sin pasar por el modelo. No queda en la conversación.</small>
+          </div>
+
+          <div class="card group" role="group" aria-labelledby="g-people">
+            <h3 id="g-people">Personas</h3>
+            <label class="field needs-memory">
+              <span class="label">Con quién habla</span>
+              <select id="person-select" class="needs-server"></select>
+            </label>
+            <div class="row group-row needs-server needs-memory">
+              <button id="btn-new-person" class="btn" type="button">Nueva persona</button>
+              <button id="btn-delete-person" class="btn btn-quiet-danger" type="button">Borrar persona</button>
+            </div>
+            <small class="hint needs-memory">También aprende nombres solo, cuando alguien se presenta («me llamo Ana»).</small>
+            <small class="hint memory-off-only">Con la memoria apagada no hay personas: jotahcron no guarda quién le habla.</small>
+          </div>
+
+          <div class="card group" role="group" aria-labelledby="g-memory">
+            <h3 id="g-memory">Memoria <span id="memory-person" class="card-note needs-memory"></span></h3>
+            <form id="forget-form" class="forget needs-server needs-memory">
+              <label for="forget-text" class="label">Olvidar un tema</label>
+              <div class="row">
+                <input id="forget-text" autocomplete="off" placeholder="«Olvida lo de mi viaje»" maxlength="300">
+                <button class="btn btn-quiet-danger" type="submit">Olvidar…</button>
+              </div>
+              <small class="hint">Se borra de todos los archivos. Si es mucho, pide confirmación.</small>
+            </form>
+            <div class="group-row needs-server needs-memory">
+              <button id="btn-consolidate" class="btn btn-small" type="button">Consolidar ahora</button>
+            </div>
+            <small class="hint needs-memory">Anota lo aprendido en la conversación sin esperar al silencio.</small>
+            <p class="memory-off-only panel-note">Apagada: no aprende ni guarda nada de nadie, y cada personaje solo
+              recuerda la conversación desde que se abrió jotahcron. Se enciende con
+              <code>"memory": {"enabled": true}</code> en <code>config.json</code> (y reiniciando).</p>
+          </div>
+        </div>
+
+        <section id="ajustes" class="settings" aria-labelledby="settings-title">
+          <header class="settings-head">
+            <h2 id="settings-title" class="overline">Ajustes</h2>
+            <span id="save-status" class="save-status" aria-live="polite"></span>
+          </header>
+
+          <div class="settings-grid needs-server">
+            <div class="card group" role="group" aria-labelledby="g-llm">
+              <h3 id="g-llm">Modelo</h3>
+              <div class="field">
+                <span class="label" id="profile-label">Perfil</span>
+                <div class="segmented" role="radiogroup" aria-labelledby="profile-label">
+                  <label><input type="radio" name="chat_profile" value="fast" data-path="llm.chat_profile"><span>Rápido</span></label>
+                  <label><input type="radio" name="chat_profile" value="quality" data-path="llm.chat_profile"><span>Calidad</span></label>
+                </div>
+                <small class="hint">Elige el modelo cuando la conversación está en automático.</small>
+              </div>
+              <label class="field">
+                <span class="label">Modelo de conversación</span>
+                <select data-path="llm.chat_model" data-models></select>
+              </label>
+              <label class="field needs-memory">
+                <span class="label">Modelo de memoria</span>
+                <select data-path="llm.memory_model" data-models></select>
+              </label>
+              <label class="field">
+                <span class="label">Temperatura <output data-for="llm.temperature" data-format="2"></output></span>
+                <input type="range" min="0" max="1.5" step="0.05" data-path="llm.temperature">
+              </label>
+              <label class="field">
+                <span class="label">Frases por respuesta <output data-for="personas.max_sentences"></output></span>
+                <input type="range" min="1" max="6" step="1" data-path="personas.max_sentences">
+                <small class="hint">Para todos los personajes.</small>
+              </label>
+            </div>
+
+            <div class="card group" role="group" aria-labelledby="g-voice">
+              <h3 id="g-voice">Voz</h3>
+              <label class="field">
+                <span class="label">Velocidad <output data-for="tts.speed" data-format="x"></output></span>
+                <input type="range" min="0.6" max="1.6" step="0.05" data-path="tts.speed">
+                <small class="hint">La voz de cada personaje se elige en Personajes.</small>
+              </label>
+            </div>
+
+            <div class="card group" role="group" aria-labelledby="g-audio">
+              <h3 id="g-audio">Audio</h3>
+
+              <div class="voice-calibration">
+                <div class="group-actions" style="margin-top: 0; padding-top: 0; border-top: 0">
+                  <button id="btn-voice-calibrate" class="btn needs-server" type="button">Calibrar mi voz</button>
+                  <button id="btn-voice-clear" class="btn btn-quiet-danger needs-server" type="button">Borrar mi voz</button>
+                </div>
+                <p id="voice-status" class="vision-status" data-state="off" aria-live="polite"></p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" data-path="audio.only_my_voice">
+                <span class="track" aria-hidden="true"></span>
+                <span class="switch-text"><strong>Solo mi voz</strong><small>Solo tu voz empieza una conversación: otras voces, la tele y los ruidos se ignoran sin decir nada. Se enciende al calibrar tu voz. Un «no» es demasiado corto para reconocer voces: ese sigue funcionando por cercanía. Apágalo para que otra persona pueda hablarle.</small></span>
+              </label>
+              <label class="switch">
+                <input type="checkbox" data-path="audio.listen_mode" data-on="name" data-off="always">
+                <span class="track" aria-hidden="true"></span>
+                <span class="switch-text"><strong>Solo responde si la nombras</strong><small>Ignora lo que se habla en la habitación hasta oír el nombre de un personaje.</small></span>
+              </label>
+              <label class="field">
+                <span class="label">Segundos de atención <output data-for="audio.attention_s" data-format="s"></output></span>
+                <input type="range" min="10" max="300" step="5" data-path="audio.attention_s">
+                <small class="hint">Cuánto sigue escuchando tras cada respuesta sin volver a oír su nombre.</small>
+              </label>
+              <label class="switch">
+                <input type="checkbox" data-path="audio.barge_in">
+                <span class="track" aria-hidden="true"></span>
+                <span class="switch-text"><strong>Pararla con un «no»</strong><small>Mientras responde, nada de lo que se oye la interrumpe salvo un «no» dicho cerca del micrófono. Esc y Espacio la paran siempre.</small></span>
+              </label>
+              <label class="field">
+                <span class="label">Fuerza del «no» <output data-for="audio.reply_threshold_factor" data-format="x"></output></span>
+                <input type="range" min="1.5" max="6" step="0.25" data-path="audio.reply_threshold_factor">
+                <small class="hint">Cuánto más fuerte que lo normal tiene que sonar el «no» mientras responde. Más alto, menos cortes por ruido o por su propio eco; más bajo, la para un «no» más suave.</small>
+              </label>
+              <label class="switch">
+                <input type="checkbox" data-path="audio.half_duplex">
+                <span class="track" aria-hidden="true"></span>
+                <span class="switch-text"><strong>Micrófono cerrado mientras habla</strong><small>Para altavoces fuertes sin auriculares.</small></span>
+              </label>
+              <label class="switch">
+                <input type="checkbox" data-path="audio.reaction">
+                <span class="track" aria-hidden="true"></span>
+                <span class="switch-text"><strong>Reacción al instante</strong><small>Antes de responder dice algo corto como «Mmm…» o «A ver…», como haría una persona, mientras piensa la respuesta.</small></span>
+              </label>
+              <label class="field">
+                <span class="label">Umbral de voz <output data-for="audio.vad_threshold" data-format="3"></output></span>
+                <input type="range" min="0.003" max="0.08" step="0.001" data-path="audio.vad_threshold">
+                <small class="hint">Más bajo, más sensible. Moverlo deja de usar el umbral calibrado con «Calibrar mi voz» (manda lo último que hiciste).</small>
+              </label>
+              <label class="field">
+                <span class="label">Silencio para terminar <output data-for="audio.vad_silence_ms" data-format="ms"></output></span>
+                <input type="range" min="300" max="2000" step="50" data-path="audio.vad_silence_ms">
+              </label>
+              <label class="field">
+                <span class="label">Voz mínima <output data-for="audio.vad_min_speech_ms" data-format="ms"></output></span>
+                <input type="range" min="100" max="1000" step="25" data-path="audio.vad_min_speech_ms">
+              </label>
+              <label class="field">
+                <span class="label">Duración máxima <output data-for="audio.max_utterance_s" data-format="s"></output></span>
+                <input type="range" min="5" max="60" step="1" data-path="audio.max_utterance_s">
+              </label>
+            </div>
+
+            <div class="card group" role="group" aria-labelledby="g-camera">
+              <h3 id="g-camera">Cámara</h3>
+              <label class="switch">
+                <input type="checkbox" data-path="vision.enabled">
+                <span class="track" aria-hidden="true"></span>
+                <span class="switch-text"><strong>Ver por la cámara</strong><small>Si le preguntas algo que necesita ojos («¿qué ves?», «¿cómo me veo?»), mira una foto de la cámara del holograma. La foto no se guarda en ningún sitio.</small></span>
+              </label>
+              <p id="vision-status" class="vision-status" data-state="off" aria-live="polite"></p>
+              <label class="field">
+                <span class="label">Tamaño de la foto <output data-for="vision.max_side" data-format="px"></output></span>
+                <input type="range" min="256" max="1024" step="128" data-path="vision.max_side">
+                <small class="hint">Lado mayor. En este equipo mirar añade unos 3 s a la respuesta con cualquier tamaño; con 512 acierta más que con 256 o 384.</small>
+              </label>
+            </div>
+
+            <div class="card group" role="group" aria-labelledby="g-visuals">
+              <h3 id="g-visuals">Dibujos</h3>
+              <label class="switch">
+                <input type="checkbox" data-path="visuals.enabled">
+                <span class="track" aria-hidden="true"></span>
+                <span class="switch-text"><strong>Dibujar lo que nombra</strong><small>De vez en cuando el personaje se convierte unos segundos en un dibujo de lo que nombra («una manzana», «el tractor») y vuelve. Si le dices «muéstrame una vaca», la dibuja enseguida. Tus propias imágenes van en kb/imagenes/.</small></span>
+              </label>
+            </div>
+
+            <div class="card group" role="group" aria-labelledby="g-vertical">
+              <h3 id="g-vertical">Modo</h3>
+              <div class="field">
+                <span class="label" id="vertical-label">Trabajar en</span>
+                <div id="vertical-modes" class="segmented" role="radiogroup" aria-labelledby="vertical-label">
+                  <label><input type="radio" name="vertical" value="normal" data-path="vertical.active"><span>Normal</span></label>
+                </div>
+                <small class="hint">También con la tecla M en el holograma.</small>
+              </div>
+              <label class="switch">
+                <input type="checkbox" data-path="vertical.scenes">
+                <span class="track" aria-hidden="true"></span>
+                <span class="switch-text"><strong>Escenas 3D</strong><small>Mientras hablan del campo, el holograma muestra una escena animada de lo que se nombra: tu lote, el clima, el flete, el margen… En el modo normal no se muestra ninguna.</small></span>
+              </label>
+              <p id="vertical-status" class="vision-status" data-state="off" aria-live="polite"></p>
+            </div>
+
+            <div class="card group group-wide" role="group" aria-labelledby="g-display">
+              <h3 id="g-display">Pantalla</h3>
+              <div class="group-columns">
+                <div>
+                  <div class="field">
+                    <span class="label" id="look-label">Aspecto</span>
+                    <div class="segmented" role="radiogroup" aria-labelledby="look-label">
+                      <label><input type="radio" name="look" value="real" data-path="display.look"><span>Real</span></label>
+                      <label><input type="radio" name="look" value="holo" data-path="display.look"><span>Holograma</span></label>
+                    </div>
+                    <small class="hint" data-look="real">Personas reales sobre negro total: lo negro es transparente en Pepper y en los hologramas.</small>
+                  </div>
+                  <label class="field">
+                    <span class="label">Tipo de proyección</span>
+                    <select data-path="display.mode">
+                      <option value="single">Imagen única (pantalla, gasa, film)</option>
+                      <option value="pepper">Pepper (cristal reflectante)</option>
+                      <option value="pyramid">Pirámide (cuatro vistas)</option>
+                      <option value="fan">Ventilador LED</option>
+                    </select>
+                  </label>
+                  <div class="field" data-look="holo">
+                    <span class="label" id="tint-label">Color</span>
+                    <div class="swatches" role="radiogroup" aria-labelledby="tint-label">
+                      <label class="swatch" style="--swatch: #d9def5"><input type="radio" name="tint" value="natural" data-path="display.tint"><span>Natural</span></label>
+                      <label class="swatch" style="--swatch: #40e0ff"><input type="radio" name="tint" value="cyan" data-path="display.tint"><span>Cian</span></label>
+                      <label class="swatch" style="--swatch: #ff5fd2"><input type="radio" name="tint" value="magenta" data-path="display.tint"><span>Magenta</span></label>
+                      <label class="swatch" style="--swatch: #4cf59b"><input type="radio" name="tint" value="green" data-path="display.tint"><span>Verde</span></label>
+                      <label class="swatch" style="--swatch: #ffb547"><input type="radio" name="tint" value="amber" data-path="display.tint"><span>Ámbar</span></label>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <span class="label" id="framing-label">Encuadre</span>
+                    <div class="segmented" role="radiogroup" aria-labelledby="framing-label">
+                      <label><input type="radio" name="framing" value="face" data-path="display.framing"><span>Cara</span></label>
+                      <label><input type="radio" name="framing" value="bust" data-path="display.framing"><span>Busto</span></label>
+                      <label><input type="radio" name="framing" value="half" data-path="display.framing"><span>Medio</span></label>
+                      <label><input type="radio" name="framing" value="full" data-path="display.framing"><span>Entero</span></label>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <span class="label" id="quality-label">Calidad</span>
+                    <div class="segmented" role="radiogroup" aria-labelledby="quality-label">
+                      <label><input type="radio" name="quality" value="low" data-path="display.quality"><span>Baja</span></label>
+                      <label><input type="radio" name="quality" value="medium" data-path="display.quality"><span>Media</span></label>
+                      <label><input type="radio" name="quality" value="high" data-path="display.quality"><span>Alta</span></label>
+                    </div>
+                  </div>
+                  <label class="field">
+                    <span class="label">Avatar</span>
+                    <select data-path="display.avatar" id="avatar-select"></select>
+                    <small class="hint">Con «Automático», cada personaje usa el suyo.</small>
+                  </label>
+                </div>
+                <div>
+                  <label class="field">
+                    <span class="label">Brillo <output data-for="display.brightness" data-format="x"></output></span>
+                    <input type="range" min="0.2" max="3" step="0.05" data-path="display.brightness">
+                  </label>
+                  <label class="field" data-look="real">
+                    <span class="label">Sombras <output data-for="display.shadows" data-format="pct"></output></span>
+                    <input type="range" min="0" max="1" step="0.05" data-path="display.shadows">
+                    <small class="hint">Aclara la ropa y el pelo oscuros para que no desaparezcan al proyectar.</small>
+                  </label>
+                  <label class="field" data-look="holo">
+                    <span class="label">Líneas de escaneo <output data-for="display.effects.scanlines" data-format="pct"></output></span>
+                    <input type="range" min="0" max="1" step="0.05" data-path="display.effects.scanlines">
+                  </label>
+                  <label class="field" data-look="holo">
+                    <span class="label">Parpadeo <output data-for="display.effects.flicker" data-format="pct"></output></span>
+                    <input type="range" min="0" max="1" step="0.05" data-path="display.effects.flicker">
+                  </label>
+                  <label class="field" data-look="holo">
+                    <span class="label">Interferencias <output data-for="display.effects.glitch" data-format="pct"></output></span>
+                    <input type="range" min="0" max="1" step="0.05" data-path="display.effects.glitch">
+                  </label>
+                  <label class="field">
+                    <span class="label">Borde de luz <output data-for="display.effects.rim" data-format="pct"></output></span>
+                    <input type="range" min="0" max="1" step="0.05" data-path="display.effects.rim">
+                  </label>
+                  <div class="toggles">
+                    <label class="switch compact" data-look="holo"><input type="checkbox" data-path="display.effects.beam"><span class="track" aria-hidden="true"></span><span class="switch-text"><strong>Haz de luz</strong></span></label>
+                    <label class="switch compact" data-look="holo"><input type="checkbox" data-path="display.effects.particles"><span class="track" aria-hidden="true"></span><span class="switch-text"><strong>Partículas</strong></span></label>
+                    <label class="switch compact"><input type="checkbox" data-path="display.effects.captions"><span class="track" aria-hidden="true"></span><span class="switch-text"><strong>Subtítulos</strong></span></label>
+                  </div>
+                </div>
+              </div>
+              <div class="group-actions">
+                <button id="btn-calibrate" class="btn" type="button" aria-pressed="false">Calibrar proyección</button>
+                <button id="btn-reset-calibration" class="btn btn-quiet" type="button">Restablecer calibración</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dialog" class="dialog" aria-labelledby="dialog-title">
+    <form method="dialog" class="dialog-body">
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-message"></p>
+      <label id="dialog-field" class="field" hidden>
+        <span id="dialog-label" class="label"></span>
+        <input id="dialog-input" name="value" autocomplete="off" maxlength="40">
+      </label>
+      <div class="dialog-actions">
+        <button id="dialog-cancel" class="btn btn-quiet" type="button">Cancelar</button>
+        <button id="dialog-confirm" value="ok" class="btn btn-primary" type="submit">Aceptar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="clear-dialog" class="dialog clear-dialog" aria-labelledby="clear-title" aria-describedby="clear-preview">
+    <form id="clear-form" method="dialog" class="dialog-body">
+      <h2 id="clear-title">Limpiar historial</h2>
+      <fieldset class="choice-set">
+        <legend class="label">Quién olvida</legend>
+        <div id="clear-scope" class="choices"></div>
+        <p id="clear-scope-hint" class="hint" hidden></p>
+      </fieldset>
+      <fieldset class="choice-set">
+        <legend class="label">Qué periodo</legend>
+        <div id="clear-range" class="range-pills"></div>
+      </fieldset>
+      <p id="clear-preview" class="clear-preview" data-state="loading" aria-live="polite"></p>
+      <div id="clear-danger" class="clear-danger" hidden>
+        <p class="clear-danger-title">
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2 14.3 13H1.7z"/><path d="M8 6.5v3M8 11.4v.1"/></svg>
+          Olvidar todo y empezar de cero
+        </p>
+        <p id="clear-danger-text" class="clear-danger-text"></p>
+        <label class="field">
+          <span id="clear-word-label" class="label"></span>
+          <input id="clear-word" autocomplete="off" spellcheck="false" maxlength="60">
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button id="clear-cancel" class="btn btn-quiet" type="button">Cancelar</button>
+        <button id="clear-confirm" class="btn btn-danger-solid" type="submit" value="ok" disabled>Borrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>

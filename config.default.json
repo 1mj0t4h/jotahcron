@@ -1,0 +1,190 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8765
+  },
+  "personas": {
+    "active": "jota",
+    "language": "es",
+    "max_sentences": 2,
+    "start_mode": "solo",
+    "trio": false,
+    "personality": false,
+    "debate_rounds": 2,
+    "list": [
+      {
+        "id": "jota",
+        "name": "Jota",
+        "gender": "n",
+        "aliases": [
+          "jota",
+          "yota",
+          "hota",
+          "iota",
+          "j"
+        ],
+        "voice": "es_ES-sharvard-medium-m",
+        "pitch": 5.5,
+        "speed": 1.0,
+        "avatar": "orb",
+        "tint": null
+      }
+    ]
+  },
+  "llm": {
+    "base_url": "http://127.0.0.1:11434",
+    "chat_model": "auto",
+    "memory_model": "auto",
+    "embed_model": "embeddinggemma",
+    "chat_profile": "quality",
+    "auto_min_gb": 0.5,
+    "auto_max_gb": 6.0,
+    "cloud_model": "",
+    "prefer_cloud": false,
+    "num_ctx": 4096,
+    "temperature": 0.7,
+    "keep_alive": "30m",
+    "request_timeout_s": 180
+  },
+  "stt": {
+    "provider": "auto",
+    "language": "es",
+    "model": "auto",
+    "threads": 4
+  },
+  "tts": {
+    "provider": "auto",
+    "voice": "auto",
+    "speed": 1.0,
+    "threads": 4
+  },
+  "audio": {
+    "listen_mode": "always",
+    "attention_s": 45,
+    "barge_in": true,
+    "stop_word_only": true,
+    "reply_threshold_factor": 2.5,
+    "reply_max_ms": 1500,
+    "half_duplex": false,
+    "vad_threshold": 0.015,
+    "vad_silence_ms": 650,
+    "vad_min_speech_ms": 250,
+    "max_utterance_s": 30,
+    "speak_pieces": true,
+    "reaction": true,
+    "reaction_fillers": [
+      "Mmm…",
+      "Bueno…",
+      "A ver…",
+      "Okey…",
+      "Eh…",
+      "Este…"
+    ],
+    "reaction_delay_ms": 0,
+    "reaction_chance": 0.8,
+    "reaction_speed": 0.85,
+    "reaction_gain": 0.7,
+    "early_pause_ms": 280,
+    "complete_silence_ms": 480,
+    "incomplete_silence_ms": 1200,
+    "only_my_voice": false,
+    "calibration_phrases": 5,
+    "voice_similarity": 0.35,
+    "voice_min_speech_s": 1.0,
+    "voice_dir": ".voice",
+    "auto_gain": "auto"
+  },
+  "vision": {
+    "enabled": false,
+    "model": "auto",
+    "max_side": 512,
+    "jpeg_quality": 0.8,
+    "fillers": [
+      "Déjame ver…",
+      "A ver, miro.",
+      "Un segundo, te miro."
+    ]
+  },
+  "memory": {
+    "enabled": false,
+    "kb_dir": "kb",
+    "recall_k": 6,
+    "history_turns": 6,
+    "consolidate_idle_s": 12,
+    "dedupe_similarity": 0.88
+  },
+  "knowledge": {
+    "dir": "kb",
+    "top_k": 3,
+    "min_score": 0.3,
+    "window": 0.1,
+    "wait_s": 0.8,
+    "index_pause_s": 6
+  },
+  "visuals": {
+    "enabled": true,
+    "hold_s": 4,
+    "request_hold_s": 6,
+    "gap_s": 10,
+    "form_s": 0.7,
+    "back_s": 0.8,
+    "min_words": 5
+  },
+  "vertical": {
+    "active": "normal",
+    "dir": "vertical",
+    "scenes": true,
+    "scene_min_s": 3,
+    "scene_linger_s": 4,
+    "scene_max_s": 45,
+    "voice_switch": true,
+    "handoff": false
+  },
+  "display": {
+    "look": "real",
+    "mode": "single",
+    "avatar": "auto",
+    "framing": "bust",
+    "tint": "natural",
+    "quality": "medium",
+    "brightness": 1.0,
+    "shadows": 0.5,
+    "effects": {
+      "scanlines": 0.5,
+      "flicker": 0.3,
+      "glitch": 0.4,
+      "rim": 0.6,
+      "beam": true,
+      "particles": true,
+      "captions": true
+    },
+    "calibration": {
+      "corners": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "mirror_x": false,
+      "mirror_y": false,
+      "rotate": 0,
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    }
+  }
+}

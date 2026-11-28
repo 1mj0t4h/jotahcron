@@ -1,0 +1,1263 @@
+{
+ "type": "vertical",
+ "active": "agrotech",
+ "modes": [
+  {
+   "id": "normal",
+   "name": "Normal",
+   "summary": "Jota y los personajes, como siempre."
+  },
+  {
+   "id": "agrotech",
+   "name": "Agrotech",
+   "summary": "El campo: tu lote, el clima, la logística y las finanzas, con escenas 3D."
+  }
+ ],
+ "current": {
+  "id": "agrotech",
+  "name": "Agrotech",
+  "summary": "El campo: tu lote, el clima, la logística y las finanzas, con escenas 3D.",
+  "host": "jota",
+  "tracks": {
+   "A": {
+    "title": "Logística",
+    "areas": [
+     "caminos rurales",
+     "puerto y terminales",
+     "flete",
+     "acopio",
+     "cadenas cortas",
+     "maquinaria"
+    ]
+   },
+   "B": {
+    "title": "Finanzas",
+    "areas": [
+     "cobros",
+     "crédito",
+     "contratos",
+     "precios",
+     "seguros",
+     "compras conjuntas"
+    ]
+   },
+   "C": {
+    "title": "General",
+    "areas": [
+     "trazabilidad",
+     "clima y riesgo",
+     "gestión del campo",
+     "sanidad y monitoreo"
+    ]
+   }
+  },
+  "scenes": [
+   {
+    "id": "lote",
+    "type": "lote",
+    "track": "C",
+    "title": "Tu lote",
+    "general": true,
+    "words": [
+     "lote",
+     "parcela",
+     "hectarea",
+     "superficie",
+     "cultivo",
+     "maiz",
+     "rinde",
+     "sembrado",
+     "plantado"
+    ],
+    "phrases": [
+     "mi campo",
+     "el campo",
+     "mi lote",
+     "como esta el lote",
+     "como esta mi campo"
+    ]
+   },
+   {
+    "id": "satelite",
+    "type": "satelite",
+    "track": "C",
+    "title": "Visto desde el satélite",
+    "words": [
+     "satelite",
+     "satelital",
+     "orbita",
+     "nasa",
+     "sensor",
+     "modis",
+     "nisar",
+     "sentinel"
+    ],
+    "phrases": [
+     "desde el espacio",
+     "imagen satelital",
+     "imagenes satelitales",
+     "de donde salen los datos",
+     "salen los datos",
+     "salen esos datos",
+     "sacas los datos",
+     "sacan los datos"
+    ]
+   },
+   {
+    "id": "sanidad",
+    "type": "sanidad",
+    "track": "C",
+    "title": "Sanidad y monitoreo",
+    "words": [
+     "sanidad",
+     "monitoreo",
+     "ndvi",
+     "vigor",
+     "plaga",
+     "maleza",
+     "enfermedad",
+     "hongo",
+     "manchon",
+     "fumigar",
+     "fumigacion",
+     "pulverizar",
+     "pulverizacion",
+     "chicharrita",
+     "oruga",
+     "isoca",
+     "pulgon",
+     "roya",
+     "insecto",
+     "sano",
+     "floja",
+     "flojo",
+     "bicho"
+    ],
+    "phrases": [
+     "zona baja",
+     "vigor bajo",
+     "indice verde",
+     "como viene el cultivo",
+     "salud del cultivo",
+     "salud del lote",
+     "zona a revisar",
+     "zona de vigor",
+     "zonas de vigor",
+     "las zonas",
+     "por zonas",
+     "esquina norte",
+     "que tengo que revisar",
+     "hay que revisar",
+     "estres hidrico",
+     "estres del cultivo",
+     "estres del maiz",
+     "que zona del lote",
+     "que zona tengo",
+     "que zona hay",
+     "tengo que recorrer",
+     "hay que recorrer",
+     "recorrer el lote"
+    ]
+   },
+   {
+    "id": "clima",
+    "type": "clima",
+    "track": "C",
+    "title": "Clima y riesgo",
+    "words": [
+     "clima",
+     "lluvia",
+     "llover",
+     "llueve",
+     "llovio",
+     "pronostico",
+     "helada",
+     "sequia",
+     "tormenta",
+     "humedad",
+     "milimetro",
+     "temperatura"
+    ],
+    "phrases": [
+     "va a llover",
+     "riesgo climatico",
+     "humedad del suelo",
+     "falta de agua",
+     "cuanta agua",
+     "falta agua",
+     "como viene el tiempo",
+     "como esta el tiempo",
+     "que tiempo va a hacer",
+     "riesgo de helada",
+     "riesgo de lluvia",
+     "hay riesgo de",
+     "que riesgo hay"
+    ]
+   },
+   {
+    "id": "campana",
+    "type": "campana",
+    "track": "C",
+    "title": "La campaña",
+    "words": [
+     "campana",
+     "calendario",
+     "siembra",
+     "floracion",
+     "madurez",
+     "cosecha",
+     "sembre",
+     "sembraste",
+     "sembramos",
+     "sembro",
+     "florece",
+     "florecio",
+     "florecer",
+     "cosechar"
+    ],
+    "phrases": [
+     "cuando cosecho",
+     "cuando se cosecha",
+     "gestion del campo",
+     "fecha de siembra",
+     "fecha de cosecha",
+     "cuando es la cosecha",
+     "cuando empieza la cosecha",
+     "cuando florece",
+     "proxima tarea",
+     "que tarea",
+     "las tareas",
+     "que etapa",
+     "etapa del cultivo",
+     "la etapa del",
+     "proxima etapa",
+     "que tengo que hacer esta semana",
+     "que tengo que hacer en el lote",
+     "que tengo que hacer en el campo",
+     "que hay que hacer en el lote"
+    ]
+   },
+   {
+    "id": "trazabilidad",
+    "type": "trazabilidad",
+    "track": "C",
+    "title": "Trazabilidad",
+    "words": [
+     "trazabilidad",
+     "trazar",
+     "pasaporte",
+     "certificado",
+     "custodia",
+     "verificado",
+     "rastrear",
+     "rastreo",
+     "deforestacion",
+     "certificar",
+     "certificacion",
+     "auditoria",
+     "blockchain",
+     "trazable"
+    ],
+    "phrases": [
+     "cadena de custodia",
+     "del lote al puerto",
+     "huella de carbono",
+     "origen del grano",
+     "certificado de origen",
+     "de donde viene el grano",
+     "de donde viene este grano",
+     "de donde viene el maiz",
+     "de donde viene mi grano",
+     "que esta registrado",
+     "que falta registrar",
+     "registro del lote"
+    ]
+   },
+   {
+    "id": "cosecha",
+    "type": "cosecha",
+    "track": "A",
+    "title": "La cosecha",
+    "words": [
+     "cosecha",
+     "cosechar",
+     "cosechadora",
+     "trilla",
+     "trillar",
+     "tolva",
+     "maquinaria",
+     "maquina",
+     "contratista",
+     "cosechamos"
+    ],
+    "phrases": [
+     "dias de cosecha",
+     "levantar la cosecha"
+    ]
+   },
+   {
+    "id": "flete",
+    "type": "flete",
+    "track": "A",
+    "title": "El flete",
+    "words": [
+     "flete",
+     "camion",
+     "transporte",
+     "transportista",
+     "tarifa",
+     "logistica",
+     "camionero",
+     "fletero",
+     "fletar"
+    ],
+    "phrases": [
+     "carta de porte",
+     "cuantos camiones",
+     "sacar la cosecha",
+     "llevar el grano",
+     "tarifa por kilometro",
+     "por kilometro"
+    ]
+   },
+   {
+    "id": "acopio",
+    "type": "acopio",
+    "track": "A",
+    "title": "Acopio y silobolsa",
+    "words": [
+     "acopio",
+     "silo",
+     "silobolsa",
+     "cooperativa",
+     "embolsar",
+     "acopiador",
+     "embolso",
+     "embolsamos"
+    ],
+    "phrases": [
+     "silo bolsa",
+     "donde guardo",
+     "guardar el grano",
+     "planta de acopio",
+     "en bolsa",
+     "las bolsas",
+     "guardar en silo",
+     "guardar en silobolsa",
+     "guardar en bolsa",
+     "guardar la cosecha",
+     "guardar en el acopio",
+     "lo guardo",
+     "almacenar el grano",
+     "almacenamiento de grano",
+     "donde almaceno",
+     "cuantas bolsas"
+    ]
+   },
+   {
+    "id": "puerto",
+    "type": "puerto",
+    "track": "A",
+    "title": "El puerto",
+    "words": [
+     "puerto",
+     "barco",
+     "buque",
+     "exportar",
+     "exportacion",
+     "cupo",
+     "exporto"
+    ],
+    "phrases": [
+     "gran rosario",
+     "directo al puerto",
+     "turno de descarga",
+     "las terminales",
+     "terminal portuaria",
+     "terminal del puerto",
+     "por rosario",
+     "turno para descargar",
+     "descarga en el puerto",
+     "descargar en el puerto",
+     "que terminal"
+    ]
+   },
+   {
+    "id": "caminos",
+    "type": "caminos",
+    "track": "A",
+    "title": "Caminos rurales",
+    "words": [
+     "barro",
+     "intransitable",
+     "ripio",
+     "transitable"
+    ],
+    "phrases": [
+     "camino de tierra",
+     "caminos rurales",
+     "camino rural",
+     "se corta el camino",
+     "los caminos",
+     "camino cortado",
+     "queda cortado",
+     "camino de acceso",
+     "acceso al lote",
+     "acceso al campo",
+     "el camino si",
+     "el camino esta",
+     "el camino se",
+     "el camino con",
+     "como esta el camino",
+     "corta el camino",
+     "cortan el camino",
+     "cortar el camino",
+     "kilometros de tierra",
+     "estado del camino",
+     "el camino al"
+    ]
+   },
+   {
+    "id": "margen",
+    "type": "margen",
+    "track": "B",
+    "title": "El margen",
+    "words": [
+     "margen",
+     "rentabilidad",
+     "ganancia",
+     "costo",
+     "gasto",
+     "alquiler",
+     "rentable"
+    ],
+    "phrases": [
+     "rinde de indiferencia",
+     "cuanto gano",
+     "cuanto me queda",
+     "los numeros",
+     "mis numeros",
+     "punto de equilibrio",
+     "costo de produccion",
+     "cuanta plata",
+     "cuesta producir",
+     "el ingreso por",
+     "ingreso por hectarea",
+     "los ingresos",
+     "cuanto ingreso"
+    ]
+   },
+   {
+    "id": "precio",
+    "type": "precio",
+    "track": "B",
+    "title": "Precios",
+    "words": [
+     "precio",
+     "pizarra",
+     "cotizacion",
+     "vender",
+     "venta",
+     "forward",
+     "contrato",
+     "vendi",
+     "vendido",
+     "vendo",
+     "chicago",
+     "matba",
+     "rofex"
+    ],
+    "phrases": [
+     "vendo ahora",
+     "vender ahora",
+     "me conviene vender",
+     "mercado de futuros",
+     "los futuros",
+     "precio futuro",
+     "vender o guardar",
+     "vendo o guardo",
+     "conviene guardar",
+     "bolsa de cereales",
+     "bolsa de comercio",
+     "cuanto vale",
+     "el mercado de granos",
+     "como esta el mercado",
+     "como viene el mercado",
+     "precio de mercado",
+     "vender a futuro",
+     "a cuanto esta el maiz",
+     "a cuanto esta la soja",
+     "a cuanto esta el trigo",
+     "a cuanto esta la tonelada",
+     "a cuanto se vende",
+     "a cuanto vendo",
+     "cuanto me pagan"
+    ]
+   },
+   {
+    "id": "seguro",
+    "type": "seguro",
+    "track": "B",
+    "title": "Seguros",
+    "words": [
+     "poliza",
+     "asegurar",
+     "granizo",
+     "asegurado",
+     "aseguradora",
+     "graniza",
+     "granizada"
+    ],
+    "phrases": [
+     "suma asegurada",
+     "seguro de granizo",
+     "el seguro",
+     "un seguro",
+     "mi seguro",
+     "del seguro",
+     "los seguros",
+     "tengo seguro",
+     "seguro agricola",
+     "seguro agropecuario",
+     "seguro contra",
+     "de prima",
+     "la prima del",
+     "prima del seguro",
+     "la prima es",
+     "cuanto sale la prima",
+     "que cobertura",
+     "la cobertura del",
+     "cobertura de granizo",
+     "cobertura contra",
+     "cobertura del seguro"
+    ]
+   },
+   {
+    "id": "credito",
+    "type": "credito",
+    "track": "B",
+    "title": "Crédito y cobros",
+    "words": [
+     "credito",
+     "prestamo",
+     "financiar",
+     "financiamiento",
+     "interes",
+     "cuota",
+     "banco",
+     "cobro",
+     "cobrar",
+     "deuda",
+     "financiarme",
+     "financiacion",
+     "financio"
+    ],
+    "phrases": [
+     "pedir un credito",
+     "costo financiero",
+     "pedir un prestamo",
+     "cuanto devuelvo",
+     "pagar el credito",
+     "pagar el prestamo",
+     "pagar la cuota",
+     "cuando me pagan",
+     "cuando pago",
+     "el pago de",
+     "los pagos",
+     "que tasa",
+     "la tasa del",
+     "tasa de interes",
+     "tasa anual",
+     "a que tasa"
+    ]
+   },
+   {
+    "id": "compras",
+    "type": "compras",
+    "track": "B",
+    "title": "Compras conjuntas",
+    "words": [
+     "insumo",
+     "fertilizante",
+     "semilla",
+     "agroquimico",
+     "descuento",
+     "pool",
+     "ahorro"
+    ],
+    "phrases": [
+     "compra conjunta",
+     "compras conjuntas",
+     "comprar juntos",
+     "comprar insumos",
+     "comprar en conjunto",
+     "compra en conjunto",
+     "ahorrar en",
+     "compramos juntos",
+     "comprando juntos"
+    ]
+   }
+  ],
+  "example": false,
+  "own": false,
+  "data": {
+   "ejemplo": false,
+   "fuente": {
+    "nombre": "LoTestigo",
+    "nota": "datos abiertos de la NASA",
+    "resumen": "Lote de prueba de LoTestigo. El lote, la siembra, el verdor, la lluvia, el suelo y la trazabilidad son reales (datos abiertos de la NASA); el rinde, las tareas, las zonas de vigor, el pronóstico, la logística y las finanzas son valores de ejemplo.",
+    "generado": "2026-11-26"
+   },
+   "de_ejemplo": [
+    "lote.rinde_esperado_t_ha",
+    "campana.tareas",
+    "monitoreo.zonas",
+    "clima.pronostico",
+    "logistica",
+    "finanzas"
+   ],
+   "moneda": "dólares",
+   "simbolo_moneda": "US$",
+   "lote": {
+    "nombre": "Lote de prueba",
+    "lugar": "Casilda, Santa Fe",
+    "latitud": -33.084,
+    "longitud": -61.1891,
+    "hectareas": 86.7,
+    "cultivo": "maíz",
+    "rinde_esperado_t_ha": 9.5,
+    "contorno": [
+     [
+      0.0,
+      0.323
+     ],
+     [
+      0.531,
+      0.0
+     ],
+     [
+      1.0,
+      0.677
+     ],
+     [
+      0.469,
+      1.0
+     ]
+    ],
+    "proporcion": 0.94,
+    "altura_m": 80,
+    "cultivo_origen": "estimado",
+    "calculos": {
+     "toneladas": 824
+    }
+   },
+   "campana": {
+    "etapas": [
+     {
+      "nombre": "siembra",
+      "fecha": "2026-09-07",
+      "margen_dias": 6,
+      "sensor": "NISAR",
+      "origen": "verificado",
+      "nota": "detectada por el radar NISAR, con 6 días de margen"
+     },
+     {
+      "nombre": "emergencia",
+      "fecha": "2026-09-17",
+      "estimada": true
+     },
+     {
+      "nombre": "crecimiento",
+      "fecha": "2026-10-01",
+      "nota": "hojas y tallo, antes de la floración",
+      "estimada": true
+     },
+     {
+      "nombre": "floración",
+      "fecha": "2026-12-12",
+      "estimada": true
+     },
+     {
+      "nombre": "madurez",
+      "fecha": "2027-02-20",
+      "estimada": true
+     },
+     {
+      "nombre": "cosecha",
+      "fecha": "2027-03-10",
+      "estimada": true
+     }
+    ],
+    "tareas": [
+     {
+      "fecha": "2026-12-01",
+      "tarea": "Recorrer a pie la zona de vigor bajo"
+     },
+     {
+      "fecha": "2026-12-09",
+      "tarea": "Monitorear plagas antes de la floración"
+     }
+    ],
+    "nombre": "2026/27",
+    "calculos": {
+     "hoy": "2026-11-26",
+     "dias_desde_siembra": 80,
+     "etapa_actual": "crecimiento",
+     "proxima_etapa": "floración",
+     "dias_a_proxima_etapa": 16,
+     "dias_a_cosecha": 104,
+     "avance_pct": 43,
+     "proxima_tarea": {
+      "fecha": "2026-12-01",
+      "tarea": "Recorrer a pie la zona de vigor bajo"
+     }
+    }
+   },
+   "monitoreo": {
+    "fuente": "satélite HLS, celdas de 30 metros",
+    "fecha": "2026-10-31",
+    "zonas": [
+     {
+      "nombre": "alto",
+      "hectareas": 55.3,
+      "ndvi": [
+       0.33,
+       0.41
+      ],
+      "pct": 64
+     },
+     {
+      "nombre": "medio",
+      "hectareas": 22.7,
+      "ndvi": [
+       0.27,
+       0.33
+      ],
+      "pct": 26
+     },
+     {
+      "nombre": "bajo",
+      "hectareas": 8.7,
+      "ndvi": [
+       0.21,
+       0.27
+      ],
+      "pct": 10
+     }
+    ],
+    "zona_baja": "la esquina norte",
+    "serie_ndvi": [
+     [
+      "2026-08-28",
+      0.23
+     ],
+     [
+      "2026-10-31",
+      0.34
+     ]
+    ],
+    "radar": {
+     "sensor": "NISAR",
+     "producto": "GCOV",
+     "pasada": "path 111 frame 105 descendente",
+     "fechas_comparadas": [
+      "2026-09-01",
+      "2026-09-13"
+     ],
+     "cambio_hh_db": -1.78,
+     "cambio_hv_db": 0.81,
+     "umbral_db": 1.03,
+     "umbral_validado": false
+    },
+    "grilla": {
+     "filas": 12,
+     "columnas": 12,
+     "ndvi": [
+      [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       0.21,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       null,
+       null,
+       null,
+       null,
+       0.24,
+       0.23,
+       0.22,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       null,
+       null,
+       0.3,
+       0.28,
+       0.27,
+       0.26,
+       0.25,
+       0.27,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       null,
+       0.34,
+       0.32,
+       0.3,
+       0.29,
+       0.28,
+       0.27,
+       0.28,
+       0.29,
+       null,
+       null,
+       null
+      ],
+      [
+       0.36,
+       0.35,
+       0.33,
+       0.32,
+       0.31,
+       0.3,
+       0.29,
+       0.31,
+       0.31,
+       null,
+       null,
+       null
+      ],
+      [
+       null,
+       0.36,
+       0.35,
+       0.34,
+       0.33,
+       0.33,
+       0.32,
+       0.33,
+       0.33,
+       0.34,
+       null,
+       null
+      ],
+      [
+       null,
+       null,
+       0.36,
+       0.35,
+       0.35,
+       0.34,
+       0.34,
+       0.34,
+       0.35,
+       0.36,
+       0.37,
+       null
+      ],
+      [
+       null,
+       null,
+       null,
+       0.37,
+       0.37,
+       0.36,
+       0.36,
+       0.37,
+       0.37,
+       0.37,
+       0.38,
+       0.39
+      ],
+      [
+       null,
+       null,
+       null,
+       0.39,
+       0.38,
+       0.38,
+       0.38,
+       0.38,
+       0.38,
+       0.39,
+       0.39,
+       null
+      ],
+      [
+       null,
+       null,
+       null,
+       null,
+       0.4,
+       0.4,
+       0.39,
+       0.4,
+       0.4,
+       0.4,
+       null,
+       null
+      ],
+      [
+       null,
+       null,
+       null,
+       null,
+       null,
+       0.41,
+       0.4,
+       0.41,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       null,
+       null,
+       null,
+       null,
+       null,
+       0.41,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     ]
+    },
+    "calculos": {
+     "ndvi_actual": 0.34,
+     "cambio_ndvi": 0.11,
+     "dias_entre_imagenes": 64,
+     "hectareas_a_revisar": 8.7,
+     "pct_a_revisar": 10
+    }
+   },
+   "clima": {
+    "lluvia_30_dias_mm": 76,
+    "lluvia_normal_30_dias_mm": 91,
+    "lluvia_7_dias_mm": 12,
+    "pronostico_7_dias_mm": 38,
+    "probabilidad_mas_de_20_mm_pct": 75,
+    "humedad_suelo_pct": 20.7,
+    "temperatura_maxima_c": 33,
+    "riesgo_helada": "bajo",
+    "lluvia_mensual_mm": [
+     [
+      "may",
+      19,
+      53
+     ],
+     [
+      "jun",
+      22,
+      7
+     ],
+     [
+      "jul",
+      55,
+      27
+     ],
+     [
+      "ago",
+      37,
+      47
+     ],
+     [
+      "sep",
+      46,
+      44
+     ],
+     [
+      "oct",
+      82,
+      92
+     ]
+    ],
+    "humedad_suelo_fecha": "2026-11-02",
+    "fuente_humedad": "satélite SMAP, humedad volumétrica",
+    "lluvia_al": "2026-11-14",
+    "fuente_lluvia": "satélite IMERG",
+    "producto_lluvia": "GPM_3IMERGDF V07 (Final) y GPM_3IMERGDL V07 (Late)",
+    "lluvia_normal_de": "2020 a 2025",
+    "calculos": {
+     "anomalia_lluvia_pct": -16,
+     "riesgo_falta_de_agua": "bajo",
+     "riesgo_lluvia_fuerte": "alto",
+     "camino_en_riesgo": true
+    }
+   },
+   "suelo": {
+    "textura": "franco arcillo limoso",
+    "arcilla_pct": 27.4,
+    "limo_pct": 66.0,
+    "arena_pct": 6.7,
+    "a_km": 0.0,
+    "fuente": "SoilGrids 2.0 (ISRIC), de 0 a 30 centímetros, celdas de 250 metros"
+   },
+   "uso_del_suelo": {
+    "desde": 2020,
+    "hasta": 2025,
+    "clase": "cultivo",
+    "cambios": false,
+    "fuente": "MODIS MCD12Q1, celdas de 500 metros",
+    "consulta": "2026-11-14",
+    "nota": "orientativo: ve que hubo cultivo, no cuál",
+    "campanas": [
+     {
+      "campana": "2026/27",
+      "cultivo": "maíz",
+      "origen": "estimado"
+     }
+    ]
+   },
+   "territorio": {
+    "zona_urbana": {
+     "localidad": "Casilda",
+     "distancia_m": 830,
+     "franja_terrestre_m": 500,
+     "dentro_franja_terrestre_pct": 0,
+     "franja_aerea_m": 3000,
+     "dentro_franja_aerea_pct": 100,
+     "estado": "posible conflicto",
+     "norma": "Ley 11.273 de Santa Fe, artículos 33 y 34",
+     "fuente": "áreas urbanas aproximadas de OpenStreetMap"
+    },
+    "bosque_nativo": {
+     "superpone": false,
+     "mas_cercano_m": 1370,
+     "categoria": "II",
+     "estado": "sin conflicto detectado",
+     "fuente": "OTBN de Santa Fe, Ley 26.331, categorías I y II"
+    },
+    "bpa": {
+     "estado": "sin declarar"
+    }
+   },
+   "logistica": {
+    "acopio": {
+     "nombre": "el acopio de Casilda",
+     "km": 18,
+     "km_de_tierra": 6,
+     "flete_us_t": 7
+    },
+    "puerto": {
+     "nombre": "el puerto de Gran Rosario",
+     "km": 62,
+     "flete_us_t": 15
+    },
+    "camion_t": 30,
+    "silobolsa_t": 200,
+    "silobolsa_costo_us_t": 5,
+    "cosechadora_ha_dia": 25,
+    "camino_cortado_desde_mm": 20,
+    "camino_cortado_dias": 2,
+    "calculos": {
+     "toneladas": 824,
+     "camiones": 28,
+     "dias_de_cosecha": 4,
+     "toneladas_por_dia": 206,
+     "camiones_por_dia": 7,
+     "flete_acopio_total_us": 5766,
+     "flete_puerto_total_us": 12355,
+     "flete_puerto_pct_del_precio": 8.1,
+     "flete_acopio_pct_del_precio": 3.8,
+     "silobolsas": 5,
+     "guardar_en_bolsa_total_us": 4118,
+     "camino_en_riesgo": true
+    }
+   },
+   "finanzas": {
+    "precio_us_t": 185,
+    "serie_precio_us_t": [
+     [
+      "jun",
+      172
+     ],
+     [
+      "jul",
+      176
+     ],
+     [
+      "ago",
+      174
+     ],
+     [
+      "sep",
+      181
+     ],
+     [
+      "oct",
+      183
+     ],
+     [
+      "nov",
+      185
+     ]
+    ],
+    "futuros": [
+     {
+      "mes": "abril de 2027",
+      "us_t": 178
+     },
+     {
+      "mes": "julio de 2027",
+      "us_t": 190
+     }
+    ],
+    "vendido_pct": 30,
+    "vendido_us_t": 182,
+    "costos_us_ha": {
+     "semilla": 165,
+     "fertilizante": 210,
+     "agroquímicos": 85,
+     "labores": 75,
+     "cosecha": 95,
+     "alquiler": 420
+    },
+    "comercializacion_pct": 2,
+    "costo_financiero_us_t_mes": 0.5,
+    "seguro": {
+     "cubre": "granizo",
+     "suma_asegurada_us_ha": 900,
+     "prima_pct": 3
+    },
+    "credito": {
+     "monto_us": 30000,
+     "tasa_anual_pct": 9,
+     "dias": 180
+    },
+    "compra_conjunta": {
+     "descuento_pct": 8,
+     "rubros": [
+      "semilla",
+      "fertilizante",
+      "agroquímicos"
+     ]
+    },
+    "calculos": {
+     "ingreso_us_ha": 1758,
+     "costos_us_ha": {
+      "semilla": 165,
+      "fertilizante": 210,
+      "agroquímicos": 85,
+      "labores": 75,
+      "cosecha": 95,
+      "alquiler": 420,
+      "seguro": 27,
+      "flete": 143,
+      "comercialización": 35
+     },
+     "costo_total_us_ha": 1255,
+     "margen_us_ha": 503,
+     "margen_total_us": 43597,
+     "rinde_de_indiferencia_t_ha": 6.5,
+     "escenarios": [
+      {
+       "nombre": "si el precio baja 10 por ciento",
+       "margen_us_ha": 331
+      },
+      {
+       "nombre": "si el precio sube 10 por ciento",
+       "margen_us_ha": 675
+      },
+      {
+       "nombre": "si el rinde baja 20 por ciento",
+       "margen_us_ha": 187
+      },
+      {
+       "nombre": "si el rinde sube 20 por ciento",
+       "margen_us_ha": 819
+      }
+     ],
+     "vender_o_guardar": {
+      "vender_en": "abril de 2027",
+      "precio_us_t": 178,
+      "guardar_hasta": "julio de 2027",
+      "precio_despues_us_t": 190,
+      "costo_de_guardar_us_t": 6.5,
+      "diferencia_us_t": 5.5,
+      "conviene_guardar": true
+     },
+     "vendido_t": 247,
+     "por_vender_t": 577,
+     "seguro": {
+      "prima_us_ha": 27,
+      "prima_total_us": 2341,
+      "suma_total_us": 78030
+     },
+     "credito": {
+      "intereses_us": 1332,
+      "devolucion_us": 31332,
+      "pct_del_ingreso": 20.6
+     },
+     "compra_conjunta": {
+      "ahorro_us_ha": 36.8,
+      "ahorro_total_us": 3191
+     }
+    }
+   },
+   "trazabilidad": {
+    "pasos": [
+     {
+      "nombre": "siembra",
+      "hecho": true,
+      "fecha": "2026-09-07",
+      "origen": "verificado",
+      "sensor": "NISAR",
+      "detalle": "radar NISAR, verificado"
+     },
+     {
+      "nombre": "fertilización",
+      "hecho": false
+     },
+     {
+      "nombre": "monitoreo",
+      "hecho": false
+     },
+     {
+      "nombre": "cosecha",
+      "hecho": false
+     },
+     {
+      "nombre": "transporte",
+      "hecho": false
+     },
+     {
+      "nombre": "acopio",
+      "hecho": false
+     },
+     {
+      "nombre": "puerto",
+      "hecho": false
+     }
+    ],
+    "calculos": {
+     "hechos": 1,
+     "total": 7,
+     "pct": 14,
+     "proximo": "fertilización"
+    }
+   }
+  }
+ },
+ "problem": null
+}

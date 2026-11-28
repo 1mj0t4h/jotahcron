@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+models/
+kb/*
+!kb/README.md
+config.json
+.chrome-profile/
+*.log
+.env
+.env.*
+web/vendor/mediapipe/
+characters/
+.phone/
+.voice/
