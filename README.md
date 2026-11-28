@@ -50,7 +50,7 @@ Chrome a pantalla completa. En este equipo el holograma aparece a los 12 segundo
 - Mientras responde no la interrumpe nada de lo que se oye (otra voz, la tele, un ruido, su propio eco): para
   pararla di **«no»** cerca del micrófono, o pulsa `Esc` (ver «Interrumpir»).
 - Con `Espacio` pulsado hablas sin esperar a que te detecte; si estaba hablando, se calla.
-- `E` («Escuchar») apaga el micrófono y lo vuelve a encender; mientras está apagado se ve arriba a la derecha un pequeño
+- `M` apaga el micrófono y lo vuelve a encender; mientras está apagado se ve arriba a la derecha un pequeño
   micrófono tachado. Úsalo cuando haya otra conversación o un televisor cerca: en el modo normal contesta a
   cualquier voz (o calibra tu voz con `V` y enciende «Solo mi voz»: ver «Calibrar mi voz»).
 - Si tienes que hablar fuerte para que te oiga, pulsa `V`: «Calibrar mi voz» ajusta el umbral a tu voz normal.
@@ -332,11 +332,11 @@ le cayó una manzana en la cabeza, justo cuando dice «manzana» aparece una man
 Un modo es el tema en el que trabaja Jota. Hay dos: **Normal** (como siempre) y **Agrotech** (el
 campo: tu lote, el clima, la logística y las finanzas, con escenas 3D). Más adelante se agregan otros.
 
-- **Cambiar de modo:** pulsa `M` en el holograma. Aparece «Modo» con la lista: `M` o las flechas para moverte,
+- **Cambiar de modo:** pulsa `X` en el holograma. Aparece «Modo» con la lista: `X` o las flechas para moverte,
   `Enter` o el número (`1` Normal, `2` Agrotech) para elegir, `Esc` para salir sin cambiar nada. Se aplica al
-  momento, se cierra y aparece «Modo Agrotech» o «Modo Normal». Para volver, `M` y `1`: nunca queda pegado en
+  momento, se cierra y aparece «Modo Agrotech» o «Modo Normal». Para volver, `X` y `1`: nunca queda pegado en
   Agrotech. También se cambia en el panel → Opciones avanzadas → Modo. El teléfono no tiene selector: sigue a la PC.
-  El micrófono, que antes estaba en `M`, ahora está en `E` («Escuchar»).
+  El micrófono está en `M`.
 - **Por voz:** di solo «modo agrotech» o «modo normal» (también «modo agro», «pon el modo agrotech», «vuelve al
   modo normal», «sal del modo agrotech», «Jota, modo agrotech»). Contesta al instante «Modo Agrotech.» o «Modo
   normal.», sin pensar. Tiene que ser una frase corta, de seis palabras como mucho y solo con eso: «¿qué es el modo
@@ -344,7 +344,7 @@ campo: tu lote, el clima, la logística y las finanzas, con escenas 3D). Más ad
   `vertical.voice_switch` en `config.json`. El cambio vale desde la pregunta siguiente: lo que está respondiendo no
   se corta y cada personaje recuerda lo que venían hablando. «Agrotech» no es una palabra del español y el
   reconocedor a veces escribe otra cosa («modo arte»); entonces no cambia nada. «Modo normal» lo entiende siempre, y
-  la tecla `M` es la forma segura.
+  la tecla `X` es la forma segura.
 - **El lote: el Lote de prueba de LoTestigo.** El lote que trae el modo es el del proyecto LoTestigo: 86,7 hectáreas en Casilda, Santa Fe. No es un ejemplo inventado: jotahcron lo arma con los
   archivos de ese proyecto y cada dato se dice como lo que es.
   - **Real** (datos abiertos de la NASA y capas públicas que procesó LoTestigo): el contorno y la ubicación (33,08°
@@ -413,7 +413,7 @@ campo: tu lote, el clima, la logística y las finanzas, con escenas 3D). Más ad
   ese archivo, nunca lo cambia, y lo vuelve a leer apenas lo guardas (en la pregunta siguiente). Solo lo usa si
   está completo y bien: si falta algo, o un valor no tiene sentido (un rinde de 95 toneladas, una probabilidad de
   140 por ciento, una fecha mal escrita), sigue con el lote que trae el modo y te dice qué está mal y dónde, en el panel, en la
-  línea «Modo» de la tecla `D` y en la lista de la tecla `M`. Por ejemplo: «No uso tu archivo
+  línea «Modo» de la tecla `D` y en la lista de la tecla `X`. Por ejemplo: «No uso tu archivo
   kb/agrotech/lote.json: «lote.hectareas» tiene que ser un número», o, si el archivo quedó mal escrito, la línea y
   el error probable: «…en la línea 186, cerca de «"camino_cortado_dias": 2,»: sobra una coma antes de «}»», «un
   número tiene coma decimal (va con punto: 86.7)», «no está guardado como UTF-8». Las fechas cuentan desde hoy:
@@ -472,7 +472,7 @@ campo: tu lote, el clima, la logística y las finanzas, con escenas 3D). Más ad
   llega («30 días al 14 nov») y la humedad del suelo, quién la midió («SMAP»).
 - **Escenas y dibujos:** en una respuesta con escena no hay dibujo (y un dibujo que estaba se va); en una sin escena
   los dibujos funcionan como siempre: «muéstrame una vaca» dibuja una vaca también en Agrotech.
-- **En el panel:** Opciones avanzadas → Modo: «Normal» o «Agrotech» (la misma elección que `M`), el interruptor
+- **En el panel:** Opciones avanzadas → Modo: «Normal» o «Agrotech» (la misma elección que `X`), el interruptor
   «Escenas 3D» (apagado, el modo sigue pero no muestra escenas) y una línea que dice qué datos usa: «Lote de
   prueba de LoTestigo. El lote, la siembra, el verdor, la lluvia, el suelo y la trazabilidad son reales (datos
   abiertos de la NASA); el rinde, las tareas, las zonas de vigor, el pronóstico, la logística y las finanzas son
@@ -583,7 +583,7 @@ cuatro pestañas, que también se recorren con las flechas, `Inicio` y `Fin`; al
   abierta.
 
 Lo que escribes en una casilla del panel nunca activa una tecla del holograma, y con un diálogo abierto tampoco
-(`Esc` cierra primero el diálogo). Fuera de eso, `E`, `M`, `C`, `S`, `K`, `D` y `?` siguen funcionando.
+(`Esc` cierra primero el diálogo). Fuera de eso, `M`, `X`, `C`, `S`, `K`, `D` y `?` siguen funcionando.
 
 **Historial** (con la memoria encendida). Si hay más de una persona, arriba se elige de quién (empieza por la que
 está hablando). Los botones de cada personaje y «Todos» eligen de quién se ve:
@@ -632,8 +632,8 @@ efectos de holograma pintados (destellos, rayas, el aro): con una foto limpia de
 Para ajustar la imagen a la superficie pulsa `K` en el holograma (o «Calibrar proyección» en el panel): aparece
 una cuadrícula verde con cuatro esquinas. Arrastra las esquinas, o usa `1`-`4` para elegir una y las flechas
 para moverla (`Shift` mueve más). `M` y `V` reflejan, `T` rota 90°, `+` y `-` cambian la escala, `R` restablece,
-`Enter`, `Esc` o `K` terminan. Se guarda solo. Mientras calibras esas teclas son de la calibración (`M` no abre los
-modos), y si la empiezas desde el panel, el panel se cierra para dejar ver la cuadrícula.
+`Enter`, `Esc` o `K` terminan. Se guarda solo. Mientras calibras esas teclas son de la calibración (`M` no apaga el
+micrófono), y si la empiezas desde el panel, el panel se cierra para dejar ver la cuadrícula.
 
 ## Cambiar modelo, voz o avatar
 
@@ -691,8 +691,8 @@ con estas teclas, y `?` las muestra en pantalla.
 
 | Tecla | Acción |
 |---|---|
-| `E` | encender o apagar el micrófono («Escuchar»; hasta el 26/11/2026 era `M`) |
-| `M` | elegir el modo: Normal o Agrotech (ver «Modos: Agrotech») |
+| `M` | encender o apagar el micrófono |
+| `X` | elegir el modo: Normal o Agrotech (ver «Modos: Agrotech») |
 | `C` | encender o apagar la cámara (el mismo ajuste que «Ver por la cámara» en el panel) |
 | `S` | abrir o cerrar el panel, a la derecha y encima del holograma |
 | `Espacio` (mantener) | hablar sin esperar a que te detecte; si está hablando, la para |
@@ -706,13 +706,13 @@ con estas teclas, y `?` las muestra en pantalla.
 | `D` | datos técnicos (estado, FPS, nivel del micrófono, tiempos) |
 | `?` o `H` | mostrar las teclas (cualquier tecla o un clic las oculta) |
 
-- Al pulsar `E` o `C` aparece un momento «Micrófono apagado», «Cámara encendida», etc.; al elegir un modo con `M`,
+- Al pulsar `M` o `C` aparece un momento «Micrófono apagado», «Cámara encendida», etc.; al elegir un modo con `X`,
   «Modo Agrotech» o «Modo Normal».
 - Arriba a la derecha, pequeñas y tenues, solo mientras hacen falta: un micrófono tachado si el micrófono está
   apagado, una cámara con un punto verde mientras la cámara está abierta (nunca se enciende sin esa señal) y una
   nube con un punto ámbar si se está usando el reconocimiento de voz del navegador, que necesita internet.
 - El cursor del ratón se oculta a los 2 segundos sin moverlo.
-- Con el panel abierto, `E`, `M`, `C`, `S`, `Esc`, `K`, `D` y `?` siguen funcionando, salvo mientras escribes en una
+- Con el panel abierto, `M`, `X`, `C`, `S`, `Esc`, `K`, `D` y `?` siguen funcionando, salvo mientras escribes en una
   casilla.
 - Si abres el holograma a mano en una pestaña normal, la primera tecla o el primer clic lo pone a pantalla
   completa. Ahí `Esc` sigue siendo del holograma; para salir de la pantalla completa, mantén pulsado `Esc`.
@@ -726,7 +726,7 @@ con estas teclas, y `?` las muestra en pantalla.
 - **STT o TTS en rojo.** Faltan los modelos de voz: repite `setup.ps1`. Mientras tanto usa la voz y el
   reconocimiento del navegador (este último necesita internet).
 - **No te oye.** Mira con `D` la línea «Micrófono» y la barra de nivel. Si Chrome pide permiso, acéptalo. Revisa
-  que no esté apagado (`E`; arriba a la derecha se vería un micrófono tachado) y cuál es el micrófono
+  que no esté apagado (`M`; arriba a la derecha se vería un micrófono tachado) y cuál es el micrófono
   predeterminado de Windows. Si el ambiente es ruidoso, sube «Umbral de voz» en el panel.
 - **Se para sola mientras habla.** Algo sonó como un «no» fuerte cerca del micrófono: sube «Fuerza del «no»» en el
   panel, baja el volumen o usa auriculares.
@@ -754,7 +754,7 @@ con estas teclas, y `?` las muestra en pantalla.
 
 - En el modo de escucha normal contesta a cualquier voz: en una prueba con gente hablando en la habitación
   contestó a esas frases (y, con la memoria encendida, guardó un recuerdo a partir de ellas). Usa «Solo responde si
-  la nombras» o apaga el micrófono (`E`). Ese modo se probó con texto del reconocimiento del navegador, no con el
+  la nombras» o apaga el micrófono (`M`). Ese modo se probó con texto del reconocimiento del navegador, no con el
   micrófono real.
 - El «no» que la para solo se probó con audio simulado y con texto, no con un micrófono real: cuánto hay que
   acercarse depende del micrófono y del ajuste «Fuerza del «no»».
@@ -819,7 +819,7 @@ con estas teclas, y `?` las muestra en pantalla.
   - Que un dato de ejemplo o una fecha estimada se digan como tales no depende del modelo (jotahcron lo agrega si
     falta), pero ese agregado mira cifras y palabras conocidas: una respuesta que cuente el dato con otras palabras
     y otro número se le puede escapar. En pantalla siempre figura: cada escena dice de dónde salen sus datos.
-  - Por voz, «modo agrotech» no siempre se reconoce (ver «Modos: Agrotech»); la tecla `M` siempre funciona.
+  - Por voz, «modo agrotech» no siempre se reconoce (ver «Modos: Agrotech»); la tecla `X` siempre funciona.
   - El micrófono del teléfono también puede cambiar el modo por voz (para jotahcron es tu voz); el selector y el
     panel, no.
 - Solo se usa desde este equipo (`127.0.0.1`), con una conversación a la vez.

@@ -661,7 +661,7 @@ function setPushToTalk(down) {
       socket.send({ type: 'interrupt', reason: 'ptt' });
     }
     if (micState === 'denied' || micState === 'unavailable') toast('No tengo micrófono.', 'error');
-    else if (muted) toast('El micrófono está apagado (E).');
+    else if (muted) toast('El micrófono está apagado (M).');
   }
   mic?.ptt(down);
 }
@@ -676,7 +676,7 @@ function showMicSign() {
   sign.hidden = !muted && micState !== 'denied' && micState !== 'unavailable';
   if (micState === 'denied') labelSign(sign, 'Micrófono sin permiso');
   else if (micState === 'unavailable') labelSign(sign, 'No hay micrófono');
-  else labelSign(sign, 'Micrófono apagado (E)');
+  else labelSign(sign, 'Micrófono apagado (M)');
 }
 
 function toggleMute() {
@@ -998,8 +998,8 @@ const keys = bindKeys({
   onCalibrationEnd: () => setCalibratingHere(false),
   onPushToTalk: VIEWER ? () => {} : setPushToTalk,
   actions: VIEWER ? { d: () => hud.toggle() } : {
-    m: () => openChooser(),
-    e: toggleMute,
+    x: () => openChooser(),
+    m: toggleMute,
     c: toggleCamera,
     s: () => drawer.toggle(),
     escape: interrupt,

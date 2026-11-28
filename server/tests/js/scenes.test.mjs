@@ -272,9 +272,9 @@ test('a tie in a reply goes to the track of whoever says it', () => {
   assert.deepEqual(holo.shows, ['seguro', 'clima']);
 });
 
-test('the chooser: M and the arrows move, Enter or a number chooses, anything else closes', () => {
-  assert.deepEqual(chooserStep({ index: 0, count: 2 }, 'm'), { index: 1 });
-  assert.deepEqual(chooserStep({ index: 1, count: 2 }, 'm'), { index: 0 });
+test('the chooser: X and the arrows move, Enter or a number chooses, anything else closes', () => {
+  assert.deepEqual(chooserStep({ index: 0, count: 2 }, 'x'), { index: 1 });
+  assert.deepEqual(chooserStep({ index: 1, count: 2 }, 'x'), { index: 0 });
   assert.deepEqual(chooserStep({ index: 1, count: 2 }, 'arrowdown'), { index: 0 });
   assert.deepEqual(chooserStep({ index: 0, count: 2 }, 'arrowup'), { index: 1 });
   assert.deepEqual(chooserStep({ index: 1, count: 2 }, 'enter'), { choose: 1 });

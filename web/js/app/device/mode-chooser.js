@@ -2,7 +2,7 @@ export function chooserStep({ index, count }, key) {
   const n = Math.max(0, count | 0);
   if (!n) return { close: true };
   const at = Number.isInteger(index) && index >= 0 && index < n ? index : 0;
-  if (key === 'm' || key === 'arrowdown') return { index: (at + 1) % n };
+  if (key === 'x' || key === 'arrowdown') return { index: (at + 1) % n };
   if (key === 'arrowup') return { index: (at - 1 + n) % n };
   if (key === 'enter') return { choose: at };
   if (/^[1-9]$/.test(key)) {
