@@ -173,6 +173,7 @@ function Get-HologramArguments {
         "--app=$Url",
         ('--user-data-dir="{0}"' -f $ProfileDir),
         '--autoplay-policy=no-user-gesture-required',
+        '--use-fake-ui-for-media-stream',
         '--no-first-run',
         '--no-default-browser-check',
         '--disable-features=Translate',
