@@ -699,6 +699,7 @@ con estas teclas, y `?` las muestra en pantalla.
 | `Esc` | cerrar el panel; si no está abierto, interrumpir lo que está diciendo |
 | «no» (dicho cerca) | mientras responde, pararla; nada más de lo que se oye la interrumpe |
 | `T` | conectar el teléfono: prende el WiFi propio de la PC y muestra los códigos QR ([docs/TELEFONO.md](docs/TELEFONO.md)) |
+| `1` | mostrar los QR del Instagram @1mj0t4h y del repositorio de GitHub; Jota lo anuncia. Se cierra con `1` o `Esc` |
 | `Q` | mostrar un QR para que otros vean y oigan a Jota desde su teléfono, sin poder hablar (ver «Mirar desde otros dispositivos») |
 | `K` | calibrar la proyección |
 | `V` | calibrar mi voz: lee unas frases y aprende tu volumen y tu voz (`Esc` cancela; ver «Calibrar mi voz») |

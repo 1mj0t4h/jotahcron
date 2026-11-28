@@ -29,7 +29,7 @@ from .interfaces import ForgetResult, Memory, MemoryStore, Person, Relation, Tur
 from .knowledge import KnowledgeBase as DocumentBase
 from .llm import LLMError, OllamaClient
 from .personas import ORB, PORTRAIT_SUFFIXES, find_portrait, portrait_url
-from .phone import PhoneLink, RemoteGuard, is_remote
+from .phone import PhoneLink, RemoteGuard, is_remote, qr_data_uri
 from .viewer import VIEWER_SCOPE, ViewerLink
 from .session import Session, memory_event
 from .text import fold
@@ -838,6 +838,21 @@ async def phone_start(rt: Rt) -> dict:
     if rt.phone is not None:
         await rt.phone.start()
     return rt.phone_view()
+
+
+LINKS = {"instagram": "https://www.instagram.com/1mj0t4h/", "github": "https://github.com/1mj0t4h/jotahcron"}
+LINKS_LINE = {
+    "es": "Puedes saber más de mí en este perfil de Instagram o repositorio GitHub.",
+    "en": "You can learn more about me on this Instagram profile or in the GitHub repository.",
+    "pt": "Você pode saber mais sobre mim neste perfil do Instagram ou no repositório do GitHub.",
+}
+
+
+@router.get("/links")
+async def links(rt: Rt) -> dict:
+    language = getattr(rt.session, "style_language", "es")
+    return {"links": [{"id": key, "url": url, "qr": qr_data_uri(url)} for key, url in LINKS.items()],
+            "line": LINKS_LINE.get(language, LINKS_LINE["es"])}
 
 
 @router.get("/viewer")

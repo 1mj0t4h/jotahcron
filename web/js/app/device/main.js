@@ -963,6 +963,10 @@ function showKeys(on) {
 function intercept(key) {
   if (voiceCal.intercept(key)) return true;
   if (chooser.intercept(key)) return true;
+  if (!$('links').hidden) {
+    if (key === '1' || key === 'escape') closeLinks();
+    return true;
+  }
   if (!$('keys').hidden) {
     showKeys(false);
     return true;
@@ -1001,6 +1005,7 @@ const keys = bindKeys({
     escape: interrupt,
     t: showPhone,
     q: showViewerQr,
+    1: showLinks,
     k: () => setCalibratingHere(!calibrating),
     d: () => hud.toggle(),
     '?': () => showKeys(true),
@@ -1104,6 +1109,30 @@ async function showPhone() {
 
 function closePhone() {
   $('phone').hidden = true;
+}
+
+let linksToken = 0;
+
+async function showLinks() {
+  if (REMOTE) return;
+  drawer.close();
+  closePhone();
+  closeViewerQr();
+  showKeys(false);
+  const token = ++linksToken;
+  $('links').hidden = false;
+  const view = await api('GET', '/api/links').catch(() => null);
+  if (token !== linksToken || $('links').hidden || !view) return;
+  for (const link of view.links || []) {
+    const img = $(`links-qr-${link.id}`);
+    if (img) img.src = link.qr;
+  }
+  if (view.line) api('POST', '/api/say', { text: view.line }).catch(() => {});
+}
+
+function closeLinks() {
+  linksToken++;
+  $('links').hidden = true;
 }
 
 let viewerTimer = 0;
