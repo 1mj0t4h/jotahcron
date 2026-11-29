@@ -1071,6 +1071,9 @@ class Session:
             await self._finalize(turn)
 
     async def _gates(self, turn: ActiveTurn) -> bool:
+        desktop = getattr(self, "desktop", None)
+        if desktop is not None and await desktop.handle(self, turn):
+            return True
         drawings = getattr(self, "drawings", None)
         if drawings is not None and drawings(turn.text):
             return True

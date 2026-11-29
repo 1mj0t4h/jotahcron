@@ -121,6 +121,10 @@
     "wait_s": 0.8,
     "index_pause_s": 6
   },
+  "desktop": {
+    "enabled": true,
+    "max_side": 1280
+  },
   "visuals": {
     "enabled": true,
     "hold_s": 4,

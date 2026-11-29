@@ -329,6 +329,21 @@ le cayó una manzana en la cabeza, justo cuando dice «manzana» aparece una man
   mínimo entre dos), `form_s` (0,7, lo que tarda en formarse), `back_s` (0,8, lo que tarda en volver) y `min_words`
   (5, las palabras mínimas de una respuesta para dibujar).
 
+## Usar el ordenador
+
+Jota puede usar el PC por ti, todo en local. Dile «abre la terminal», «abre Kali», «muéstrame el escritorio» o
+«controla mi ordenador»: se oculta, te deja el escritorio y sigue escuchando. Mientras tanto cada cosa que digas es una
+orden («abre el bloc de notas y escribe hola», «haz clic en el botón de guardar», «¿qué hay en la pantalla?»). Para
+órdenes que no son abrir una aplicación mira la pantalla principal con el modelo de visión local de Ollama (nunca uno
+en la nube). Para volver di «quiero hablar contigo», «vuelve» o «hablemos», y Jota reaparece a pantalla completa.
+
+- Antes de algo que borra, cierra, apaga, instala, envía, usa `sudo` o comandos parecidos, te dice qué va a hacer y
+  pregunta «¿Lo hago?». Contesta «sí» o «no» (la pregunta caduca al minuto). Los comandos solo se escriben si
+  hay una terminal delante.
+- Las capturas de pantalla viven solo en memoria: no se guardan en disco, no entran en el historial y no salen del
+  equipo. Al cerrar jotahcron se descarga el modelo de Ollama para que no quede nada de lo visto.
+- Se apaga con `"desktop": {"enabled": false}` en `config.json`; `max_side` fija el tamaño de la captura (1280).
+
 ## Mirar desde otros dispositivos
 
 Con `Q` el holograma muestra un código QR. Cualquier teléfono (iPhone o Android) conectado al mismo WiFi que la PC lo

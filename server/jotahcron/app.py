@@ -22,7 +22,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, StringConstraints
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import __version__, prompts, visuals
+from . import __version__, desktop, prompts, visuals
 from .config import ROOT, Config, load_config
 from .hub import Connection, Hub
 from .interfaces import ForgetResult, Memory, MemoryStore, Person, Relation, Turn
@@ -188,6 +188,7 @@ class Runtime:
         self.session.drawings = lambda text: (cfg.get("visuals.enabled", True) is not False
                                               and cfg.get("visuals.silent_requests", True) is not False
                                               and requests.find(text) is not None)
+        self.session.desktop = desktop.Desktop(cfg, self.llm)
         self.web_dir = web_dir
         self.characters_dir = characters_dir
         self.warmup = warmup
@@ -233,6 +234,7 @@ class Runtime:
             await self.viewer.stop()
         for task in list(self._tasks):
             task.cancel()
+        await self.session.desktop.close()
         await self.session.stop()
         await self.voice.aclose()
         if self.knowledge is not None:

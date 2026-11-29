@@ -182,6 +182,9 @@ function Get-HologramArguments {
         '--disable-sync',
         '--disable-domain-reliability',
         '--no-pings',
+        '--disable-background-timer-throttling',
+        '--disable-renderer-backgrounding',
+        '--disable-backgrounding-occluded-windows',
         ('--window-position={0},{1}' -f $Placement.X, $Placement.Y),
         ('--window-size={0},{1}' -f $Placement.Width, $Placement.Height)
     )
