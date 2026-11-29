@@ -8,8 +8,6 @@ from typing import Any
 
 GREEN = (34, 197, 94)
 BORDER_PX = 6
-ARROW = ((0, 0), (0, 25), (6, 19), (11, 30), (16, 28), (11, 18), (19, 18))
-ARROW_SCALE = 1.35
 
 
 class Overlay:
@@ -62,8 +60,6 @@ class Overlay:
         user32.DestroyWindow.argtypes = [wintypes.HWND]
         user32.PeekMessageW.argtypes = [ctypes.c_void_p, wintypes.HWND, wintypes.UINT, wintypes.UINT, wintypes.UINT]
         gdi32.CreateSolidBrush.restype = ctypes.c_void_p
-        gdi32.CreatePolygonRgn.restype = ctypes.c_void_p
-        gdi32.CreatePolygonRgn.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
         kernel32.GetModuleHandleW.restype = wintypes.HMODULE
         user32.UnregisterClassW.argtypes = [wintypes.LPCWSTR, wintypes.HINSTANCE]
 
@@ -96,15 +92,7 @@ class Overlay:
                                           None)
             user32.SetLayeredWindowAttributes(hwnd, 0, 235, 2)
             frames.append(hwnd)
-        points = [(int(px * ARROW_SCALE), int(py * ARROW_SCALE)) for px, py in ARROW]
-        size_w, size_h = max(p[0] for p in points) + 2, max(p[1] for p in points) + 2
-        pointer = user32.CreateWindowExW(ex_style, name, "jotahcron", 0x80000000, 0, 0, size_w, size_h, None, None,
-                                         instance, None)
-        user32.SetLayeredWindowAttributes(pointer, 0, 255, 2)
-        array = (wintypes.POINT * len(points))(*[wintypes.POINT(x, y) for x, y in points])
-        user32.SetWindowRgn(pointer, gdi32.CreatePolygonRgn(array, len(points), 2), True)
         message = wintypes.MSG()
-        cursor = wintypes.POINT()
         visible, last_top = False, 0.0
         topmost = wintypes.HWND(-1)
         try:
@@ -117,25 +105,20 @@ class Overlay:
                     break
                 if command in ("show", "hide"):
                     visible = command == "show"
-                    for hwnd in (*frames, pointer):
+                    for hwnd in frames:
                         user32.ShowWindow(hwnd, 4 if visible else 0)
                     last_top = 0.0
                 while user32.PeekMessageW(ctypes.byref(message), None, 0, 0, 1):
                     user32.TranslateMessage(ctypes.byref(message))
                     user32.DispatchMessageW(ctypes.byref(message))
-                if visible:
-                    user32.GetCursorPos(ctypes.byref(cursor))
-                    user32.SetWindowPos(pointer, topmost, cursor.x - 1, cursor.y - 1, 0, 0, 0x0001 | 0x0010)
-                    now = time.monotonic()
-                    if now - last_top > 1.0:
-                        for hwnd in frames:
-                            user32.SetWindowPos(hwnd, topmost, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
-                        last_top = now
-                    time.sleep(0.012)
-                else:
-                    time.sleep(0.05)
+                now = time.monotonic()
+                if visible and now - last_top > 1.0:
+                    for hwnd in frames:
+                        user32.SetWindowPos(hwnd, topmost, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
+                    last_top = now
+                time.sleep(0.05)
         finally:
-            for hwnd in (*frames, pointer):
+            for hwnd in frames:
                 user32.DestroyWindow(hwnd)
             user32.UnregisterClassW(name, instance)
             gdi32.DeleteObject(ctypes.c_void_p(brush))

@@ -122,7 +122,10 @@ def test_phrases():
         {"do": "open", "app": "bloc de notas"}, {"do": "wait", "seconds": 1.5}, {"do": "type", "text": "hola, ¿qué tal?"}]
     assert desktop.parse_command("presiona control más c") == [{"do": "key", "keys": "ctrl+c"}]
     assert desktop.parse_command("doble clic en la papelera")[0]["double"]
-    assert desktop.parse_command("busca el clima en google") == [{"do": "search", "text": "el clima"}]
+    assert desktop.parse_command("busca gatos en youtube")[0]["url"] == "https://www.youtube.com/results?search_query=gatos"
+    assert desktop.parse_command("entra a mis historias")[0]["url"] == "https://www.instagram.com/"
+    assert desktop.wants_desktop("pon youtube") and not desktop.wants_desktop("cuéntame un chiste")
+    assert desktop.is_name_only("oye Jota") and not desktop.is_name_only("Jota, ¿qué hora es?")
 
 
 def test_matching_crosses_languages():

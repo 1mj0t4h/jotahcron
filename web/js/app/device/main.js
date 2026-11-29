@@ -614,7 +614,7 @@ function applyAudioConfig(audio) {
 
 function applyProviders(providers) {
   const stt = providers?.stt || {};
-  const wanted = !stt.ok && !stt.loading;
+  const wanted = audioCfg?.browser_stt === true && !stt.ok && !stt.loading;
   if (wanted && !browserStt) browserStt = createBrowserStt({ lang: 'es-ES', onText: sendBrowserText });
   const use = wanted && browserStt !== null;
   if (use === usingBrowserStt) return;
@@ -928,7 +928,8 @@ setInterval(() => {
 function updateGate() {
   hud.set('audio', `${ctx.state === 'running' ? 'activo' : 'bloqueado'} · ${ctx.sampleRate} Hz`);
   const blocked = ctx.state !== 'running' || micState === 'pending';
-  $('gate').hidden = !blocked || !graceOver;
+  $('gate').hidden = !REMOTE || !blocked || !graceOver;
+  if (!REMOTE && ctx.state !== 'running') setTimeout(() => ctx.resume().catch(() => {}), 1000);
   $('gate-hint').textContent = ctx.state === 'running' && micState === 'pending'
     ? 'Permite el micrófono para que pueda escucharte.'
     : 'El navegador necesita un toque para activar el sonido.';

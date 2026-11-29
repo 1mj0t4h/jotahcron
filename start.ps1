@@ -176,7 +176,7 @@ function Get-HologramArguments {
         '--use-fake-ui-for-media-stream',
         '--no-first-run',
         '--no-default-browser-check',
-        '--disable-features=Translate,MediaRouter,OptimizationHints',
+        '--disable-features=Translate,MediaRouter,OptimizationHints,CalculateNativeWinOcclusion',
         '--disable-background-networking',
         '--disable-component-update',
         '--disable-sync',

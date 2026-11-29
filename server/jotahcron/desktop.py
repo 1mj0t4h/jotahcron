@@ -16,6 +16,7 @@ import time
 import zlib
 from dataclasses import dataclass, field
 from typing import Any
+from urllib.parse import quote_plus
 
 from .text import fold, parse_confirmation
 
@@ -31,18 +32,58 @@ MAX_ACTIONS = 8
 MAX_TEXT = 500
 MAX_ELEMENTS = 80
 CONFIRM_TIMEOUT_S = 60.0
+MAX_ROUNDS = 3
+AGENT_ELEMENTS = 45
+PAINT_GRACE_S = 1.5
 SCAN_TIMEOUT_S = 6.0
 TERMINAL_CLASSES = ("CASCADIA_HOSTING_WINDOW_CLASS", "ConsoleWindowClass", "mintty", "VirtualConsoleClass")
 
 ENTER_LINE = "Te dejo el escritorio. Dime qué hago, o di que quieres hablar conmigo para volver."
 BACK_LINE = "Aquí estoy."
 DONE_LINE = "Listo."
+WORKING_LINE = "Voy."
+STUCK_LINE = "Probé, pero no encuentro cómo hacerlo. ¿Me dices el botón o lo hacemos de otra forma?"
 CANCEL_LINE = "Vale, no lo hago."
 UNSUPPORTED_LINE = "Solo sé usar el ordenador en Windows."
 NO_MODEL_LINE = "No puedo ver la pantalla: no tengo un modelo local que entienda imágenes."
 FAILED_LINE = "No he podido hacerlo."
 NOT_UNDERSTOOD_LINE = "No sé cómo hacer eso en la pantalla. Prueba con abre, haz clic en, escribe o presiona."
 NO_TERMINAL_LINE = "No tengo una terminal delante, así que no escribo el comando. Pídeme que la abra."
+
+SITES: dict[str, tuple[str, str]] = {
+    "google": ("https://www.google.com/", "Google"),
+    "youtube": ("https://www.youtube.com/", "YouTube"),
+    "instagram": ("https://www.instagram.com/", "Instagram"),
+    "historias de instagram": ("https://www.instagram.com/", "Instagram"),
+    "las historias de instagram": ("https://www.instagram.com/", "Instagram"),
+    "mis historias": ("https://www.instagram.com/", "Instagram"),
+    "historias": ("https://www.instagram.com/", "Instagram"),
+    "mensajes de instagram": ("https://www.instagram.com/direct/inbox/", "tus mensajes de Instagram"),
+    "chats de instagram": ("https://www.instagram.com/direct/inbox/", "tus mensajes de Instagram"),
+    "facebook": ("https://www.facebook.com/", "Facebook"),
+    "mensajes de facebook": ("https://www.facebook.com/messages/", "tus mensajes de Facebook"),
+    "messenger": ("https://www.facebook.com/messages/", "Messenger"),
+    "whatsapp": ("https://web.whatsapp.com/", "WhatsApp"), "chats de whatsapp": ("https://web.whatsapp.com/", "WhatsApp"),
+    "mis chats": ("https://web.whatsapp.com/", "WhatsApp"), "chats": ("https://web.whatsapp.com/", "WhatsApp"),
+    "tiktok": ("https://www.tiktok.com/", "TikTok"), "twitter": ("https://x.com/", "X"), "x": ("https://x.com/", "X"),
+    "gmail": ("https://mail.google.com/", "Gmail"), "correo": ("https://mail.google.com/", "Gmail"),
+    "mi correo": ("https://mail.google.com/", "Gmail"), "linkedin": ("https://www.linkedin.com/", "LinkedIn"),
+    "reddit": ("https://www.reddit.com/", "Reddit"), "netflix": ("https://www.netflix.com/", "Netflix"),
+    "twitch": ("https://www.twitch.tv/", "Twitch"), "github": ("https://github.com/", "GitHub"),
+    "mercado libre": ("https://www.mercadolibre.com.ar/", "Mercado Libre"),
+    "google maps": ("https://www.google.com/maps", "Google Maps"), "maps": ("https://www.google.com/maps", "Google Maps"),
+    "mapas": ("https://www.google.com/maps", "Google Maps"),
+    "chatgpt": ("https://chatgpt.com/", "ChatGPT"), "claude": ("https://claude.ai/", "Claude"),
+    "telegram": ("https://web.telegram.org/", "Telegram"), "discord": ("https://discord.com/app", "Discord"),
+    "spotify": ("https://open.spotify.com/", "Spotify"), "drive": ("https://drive.google.com/", "Google Drive"),
+    "google drive": ("https://drive.google.com/", "Google Drive"),
+    "calendario": ("https://calendar.google.com/", "Google Calendar"),
+}
+SEARCHES = {"google": "https://www.google.com/search?q={}", "youtube": "https://www.youtube.com/results?search_query={}",
+            "mercado libre": "https://listado.mercadolibre.com.ar/{}", "maps": "https://www.google.com/maps/search/{}",
+            "google maps": "https://www.google.com/maps/search/{}", "wikipedia": "https://es.wikipedia.org/w/index.php?search={}",
+            "tiktok": "https://www.tiktok.com/search?q={}", "x": "https://x.com/search?q={}",
+            "twitter": "https://x.com/search?q={}", "reddit": "https://www.reddit.com/search/?q={}"}
 
 APPS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "terminal": ("terminal", "la terminal", ("terminal", "windows terminal", "powershell")),
@@ -68,13 +109,12 @@ APPS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "paint": ("paint", "Paint", ("paint",)), "teams": ("teams", "Teams", ("teams",)),
     "vs code": ("code", "VS Code", ("visual studio code",)), "vscode": ("code", "VS Code", ("visual studio code",)),
     "visual studio code": ("code", "VS Code", ("visual studio code",)),
-    "claude": ("claude", "Claude", ("claude",)),
 }
 
 _LEAD = r"^(?:(?:oye|jota|ahora|bueno|vale|ok|okay|y|luego|despues|entonces|por favor|porfa|puedes|podrias)\s+)*"
 _OPEN = r"(?:abre|abreme|abrime|abri|abrir|abrime|lanza|inicia|arranca|ejecuta|open|launch)"
 _ART = r"(?:(?:el|la|los|las|un|una|mi|me|tu) )?"
-_APP_NAMES = "|".join(sorted((re.escape(k) for k in APPS), key=len, reverse=True))
+_APP_NAMES = "|".join(sorted((re.escape(k) for k in {**APPS, **SITES}), key=len, reverse=True))
 _CLICK = (r"(?:(?:haz|has|hace|hacer|da|dale|dame|da un)\s+)?(?P<double>doble\s+)?(?:clic|click|clik|clip|cli)"
           r"(?P<right>\s+derecho)?(?:\s+(?:en|a|sobre|al|encima de))\s+")
 _ENTER = [re.compile(p) for p in (
@@ -87,6 +127,11 @@ _ENTER = [re.compile(p) for p in (
     r"\b(?:mira|revisa|lee|describe|describeme) (?:mi|la) pantalla\b",
     r"\bque (?:hay|ves|tengo|sale|aparece) en (?:mi|la) pantalla\b",
     r"\bopen (?:the )?(?:terminal|desktop)\b",
+    r"^(?:busca|buscame|googlea) .+ en (?:google|internet|la web|youtube|mercado ?libre|maps|google maps|wikipedia"
+    r"|tiktok|twitter|reddit)$",
+    r"\b(?:entra|entrar|ve|vete|anda|ir) (?:a|en) " + _ART + r"(?:" + "|".join(re.escape(k) for k in SITES) + r")$",
+    r"^(?:pon|ponme) " + _ART + r"(?:" + "|".join(re.escape(k) for k in SITES) + r")$",
+    r"\b(?:cambia|cambiate|pasa|pasate) (?:a|al) " + _ART + r"(?:ventana de )?(?:" + _APP_NAMES + r")\b",
 )]
 _BACK = [re.compile(p) for p in (
     r"\b(?:quiero|queria|vamos a|volvamos a|podemos|quiero volver a) (?:hablar|conversar|charlar)\b",
@@ -146,6 +191,12 @@ def _tokens(text: str) -> list[str]:
 def wants_desktop(text: str) -> bool:
     norm = _norm(text)
     return bool(norm) and any(p.search(norm) for p in _ENTER)
+
+
+def is_name_only(text: str) -> bool:
+    words = _tokens(text)
+    return bool(words) and len(words) <= 3 and any(w in ("jota", "jotah", "yota") for w in words) and all(
+        w in ("jota", "jotah", "yota", "oye", "hola", "hey", "che", "ey", "estas", "ahi") for w in words)
 
 
 def wants_back(text: str) -> bool:
@@ -253,6 +304,11 @@ def _parse_one(piece: str) -> list[dict] | None:
         return None
     if _DESCRIBE.search(norm):
         return [{"do": "describe"}]
+    match = re.fullmatch(r"(?:" + _OPEN + r"|entra a|entra en|ve a|vete a|anda a|ir a|pon|ponme) " + _ART + r"(.+?)"
+                         r"(?: en (?:el )?(?:navegador|chrome|internet))?", norm)
+    if match and match.group(1) in SITES:
+        url, label = SITES[match.group(1)]
+        return [{"do": "url", "url": url, "label": f"Abro {label}."}]
     if re.fullmatch(r"(?:muestra|muestrame|ensename|ve|vete|ir|pasa|vamos)(?: a| al)? (?:el |mi )?escritorio", norm):
         return [{"do": "key", "keys": "win+d"}]
     if re.fullmatch(r"(?:baja|bajale|bajá|desplazate|scroll|mas)(?: (?:hacia |para )?abajo)?(?: (?:un poco|mas))?",
@@ -276,10 +332,14 @@ def _parse_one(piece: str) -> list[dict] | None:
         if not body:
             return None
         return [{"do": "type", "text": body[:MAX_TEXT]}] + ([{"do": "key", "keys": "enter"}] if enter else [])
-    match = re.match(r"^(?:busc[aá]|googlea|search)\s+(.+?)(?:\s+en\s+(?:google|internet|la web|el navegador|chrome))?$",
-                     raw, re.I | re.S)
-    if match and not re.match(r"^(?:el|la) (?:boton|icono|ventana)", _norm(match.group(1))):
-        return [{"do": "search", "text": match.group(1).strip()[:200]}]
+    match = re.match(r"^(?:busc[aá]|b[uú]scame|googlea|search)\s+(.+?)(?:\s+en\s+(google|internet|la web|el navegador"
+                     r"|chrome|youtube|mercado ?libre|maps|google maps|wikipedia|tiktok|x|twitter|reddit))?$", raw,
+                     re.I | re.S)
+    if match and not re.match(r"^(?:el|la) (?:boton|icono|ventana)\b", _norm(match.group(1))):
+        site = _norm(match.group(2) or "google").replace("mercadolibre", "mercado libre")
+        template = SEARCHES.get(site, SEARCHES["google"])
+        return [{"do": "url", "url": template.format(quote_plus(match.group(1).strip()[:200])),
+                 "label": f"Busco {match.group(1).strip()[:80]}."}]
     match = re.match(r"^(?:ejecut[aá]|corr[eé]|lanz[aá]|pon[eé]?)\s+(?:el\s+)?comando\s+(.+)$", raw, re.I | re.S)
     if match:
         return [{"do": "run", "command": match.group(1).strip()[:MAX_TEXT]}]
@@ -340,6 +400,14 @@ def describe_action(action: dict) -> str:
         return f"hacer clic en {action.get('target') or action.get('label') or 'eso'}"
     if kind == "open":
         return f"abrir {action['app']}"
+    if kind == "focus":
+        return f"traer delante {action['target']}"
+    if kind == "scroll":
+        return "desplazar"
+    if kind == "wait":
+        return "esperar"
+    if kind == "url":
+        return f"abrir {action['url']}"
     return "hacer eso"
 
 
@@ -419,6 +487,7 @@ PLAN_SCHEMA = {
     "type": "object",
     "properties": {
         "say": {"type": "string"},
+        "done": {"type": "boolean"},
         "risky": {"type": "boolean"},
         "actions": {"type": "array", "items": {"type": "object", "properties": {
             "do": {"type": "string", "enum": ["open", "click", "type", "run", "key", "scroll", "focus", "close",
@@ -428,7 +497,7 @@ PLAN_SCHEMA = {
             "keys": {"type": "string"}, "target": {"type": "string"}, "amount": {"type": "integer"},
             "seconds": {"type": "number"}}, "required": ["do"]}},
     },
-    "required": ["say", "risky", "actions"],
+    "required": ["say", "done", "risky", "actions"],
 }
 
 PICK_SCHEMA = {"type": "object", "properties": {"id": {"type": "integer"}}, "required": ["id"]}
@@ -436,8 +505,10 @@ PICK_SCHEMA = {"type": "object", "properties": {"id": {"type": "integer"}}, "req
 PLAN_SYSTEM = (
     "Eres Jota y manejas el ordenador Windows de la persona porque te lo pide. Recibes la orden hablada, la ventana "
     "que tiene delante, las ventanas abiertas y una lista numerada de lo que se puede pulsar en pantalla (los nombres "
-    "pueden estar en inglés). Contesta solo con JSON: {\"say\": frase muy corta en español, \"risky\": true o false, "
-    "\"actions\": lista}. Acciones: {\"do\":\"click\",\"id\":número de la lista,\"button\":\"left\" o \"right\","
+    "pueden estar en inglés). Trabajas en pasos: miras el estado, actúas, y en la siguiente vuelta ves el resultado. "
+    "Piensa qué quiere de verdad la persona. Contesta solo con JSON: {\"say\": frase muy corta en español, \"done\": "
+    "true si la orden ya está cumplida en el estado actual, \"risky\": true o false, \"actions\": las siguientes "
+    "acciones}. Si ya está cumplida, actions vacía y en say di qué hiciste. Si algo falló, prueba otro camino; nunca repitas una acción que ya hiciste. Acciones: {\"do\":\"click\",\"id\":número de la lista,\"button\":\"left\" o \"right\","
     "\"double\":false}; {\"do\":\"open\",\"app\":nombre} abre una aplicación; {\"do\":\"focus\",\"target\":título} "
     "trae delante una ventana abierta; {\"do\":\"type\",\"text\":t} escribe donde está el cursor; {\"do\":\"key\","
     "\"keys\":\"ctrl+l\"}; {\"do\":\"run\",\"command\":c} escribe un comando en la terminal de delante y pulsa Enter; "
@@ -484,9 +555,12 @@ class Windows:
         self.dwmapi = ctypes.WinDLL("dwmapi")
         self.user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int, ctypes.c_int,
                                              ctypes.c_int, wintypes.UINT]
+        self.user32.VkKeyScanW.argtypes = [wintypes.WCHAR]
+        self.user32.VkKeyScanW.restype = ctypes.c_short
         self.user32.SetWindowRgn.argtypes = [wintypes.HWND, ctypes.c_void_p, wintypes.BOOL]
         self.user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
         self.gdi32.CreateEllipticRgn.restype = ctypes.c_void_p
+        self.gdi32.CreateRectRgn.restype = ctypes.c_void_p
         self.dwmapi.DwmGetWindowAttribute.argtypes = [wintypes.HWND, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD]
         with_handles = {"GetDC": ([wintypes.HWND], ctypes.c_void_p),
                         "ReleaseDC": ([wintypes.HWND, ctypes.c_void_p], ctypes.c_int),
@@ -620,6 +694,17 @@ class Windows:
         self.user32.SetWindowRgn(hwnd, region, True)
         self.user32.SetWindowPos(hwnd, -1, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
 
+    def conceal(self, hwnd: int) -> None:
+        self.user32.SetWindowRgn(hwnd, self.gdi32.CreateRectRgn(0, 0, 1, 1), True)
+
+    def keep_on_top(self, hwnds: set) -> None:
+        for hwnd in hwnds:
+            if not self.user32.IsWindow(hwnd):
+                continue
+            if self.user32.IsIconic(hwnd):
+                self.user32.ShowWindow(hwnd, 4)
+            self.user32.SetWindowPos(hwnd, -1, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
+
     def unclip(self) -> None:
         for hwnd in self.jota_windows():
             self.user32.SetWindowRgn(hwnd, None, True)
@@ -670,6 +755,13 @@ class Windows:
         for char in text:
             if char == "\n":
                 self.keys("enter")
+                continue
+            scan = self.user32.VkKeyScanW(char) if len(char.encode("utf-16-le")) == 2 else -1
+            if scan not in (-1, 0xFFFF) and not scan & 0x600 and char.isascii():
+                vk, shift = scan & 0xFF, bool(scan & 0x100)
+                items = ([self._key(0x10)] if shift else []) + [self._key(vk), self._key(vk, flags=0x2)]
+                self._send(items + ([self._key(0x10, flags=0x2)] if shift else []))
+                time.sleep(0.004)
                 continue
             encoded = char.encode("utf-16-le")
             for index in range(0, len(encoded), 2):
@@ -734,11 +826,20 @@ class Windows:
             return False
         return bool(value.value)
 
-    def focus(self, hwnd: int) -> None:
+    def focus(self, hwnd: int) -> bool:
         if self.user32.IsIconic(hwnd):
             self.user32.ShowWindow(hwnd, 9)
-        self.user32.SwitchToThisWindow(hwnd, True)
-        self.user32.SetForegroundWindow(hwnd)
+        for attempt in range(3):
+            self._send([self._key(0x87), self._key(0x87, flags=0x2)])
+            self.user32.SetForegroundWindow(hwnd)
+            time.sleep(0.12)
+            if self.foreground() == hwnd:
+                return True
+            if attempt == 1:
+                rect = self.wt.RECT()
+                self.user32.GetWindowRect(hwnd, self.ctypes.byref(rect))
+                self.click_at((rect.left + rect.right) // 2, rect.top + 12)
+        return self.foreground() == hwnd
 
     def close_window(self, hwnd: int) -> None:
         self.user32.PostMessageW(hwnd, 0x0010, 0, 0)
@@ -797,6 +898,11 @@ _KEYS = {"ctrl": 0x11, "control": 0x11, "alt": 0x12, "shift": 0x10, "win": 0x5B,
          "supr": 0x2E, "del": 0x2E, "insert": 0x2D, "space": 0x20, "espacio": 0x20, "up": 0x26, "down": 0x28,
          "left": 0x25, "right": 0x27, "arriba": 0x26, "abajo": 0x28, "izquierda": 0x25, "derecha": 0x27, "home": 0x24,
          "inicio": 0x24, "end": 0x23, "fin": 0x23, "pageup": 0x21, "pagedown": 0x22}
+
+
+def _short_title(title: str) -> str:
+    parts = [p.strip() for p in re.split(r"\s+[-–—]\s+", title) if p.strip()]
+    return (parts[-1] if len(parts) > 1 else title).strip()[:60] or "la ventana"
 
 
 def _vk(name: str) -> int | None:
@@ -904,8 +1010,10 @@ class Automation:
 
 class Desktop:
     def __init__(self, cfg: Any, llm: Any, *, hub: Any = None, system: Any = None, automation: Any = None,
-                 overlay: Any = None):
+                 overlay: Any = None, live: bool = True):
         self.cfg, self.llm, self.hub = cfg, llm, hub
+        self.live = live
+        self._target: int | None = None
         self._overlay = overlay
         self._badged: set[int] = set()
         self._system = system
@@ -916,7 +1024,7 @@ class Desktop:
         self._lock = asyncio.Lock()
 
     def enabled(self) -> bool:
-        return self.cfg.get("desktop.enabled", True) is not False
+        return self.live and self.cfg.get("desktop.enabled", True) is not False
 
     def _win(self) -> Any:
         if self._system is None and sys.platform == "win32":
@@ -962,18 +1070,54 @@ class Desktop:
             await asyncio.to_thread(win.clip, shape["hwnd"], shape["cx"], shape["cy"], shape["size"])
         self._badged = {shape["hwnd"] for shape in shapes}
 
+    def _page_ready(self) -> bool:
+        count = getattr(self.hub, "count", None)
+        return count is None or count("device") > 0
+
     async def watch(self) -> None:
+        if not self.live:
+            return
+        waiting: dict[int, float] = {}
+        last_raise = 0.0
         while True:
-            await asyncio.sleep(2.0)
+            await asyncio.sleep(0.2)
             win = self._win()
-            if win is None or not self.badge_on():
+            if win is None or not self.enabled():
                 continue
             try:
                 hwnds = set(await asyncio.to_thread(win.jota_windows))
-                if hwnds - self._badged:
-                    await self._show_badge(self.active)
+                if not hwnds and (self.active or self._badged):
+                    self.active, self.pending, self._badged = False, None, set()
+                    if self._overlay is not None:
+                        self._overlay.hide()
+                if not self.badge_on():
+                    continue
+                now = time.monotonic()
+                for hwnd in hwnds - self._badged - set(waiting):
+                    await asyncio.to_thread(win.conceal, hwnd)
+                    waiting[hwnd] = now
+                for hwnd in list(waiting):
+                    if hwnd not in hwnds:
+                        waiting.pop(hwnd)
+                    elif now - waiting[hwnd] > PAINT_GRACE_S and (self._page_ready() or now - waiting[hwnd] > 20):
+                        waiting.clear()
+                        await self._show_badge(self.active)
+                if self._badged and now - last_raise > 2.0:
+                    last_raise = now
+                    await asyncio.to_thread(win.keep_on_top, self._badged)
             except Exception as exc:
                 log.warning("desktop: badge failed: %s", exc)
+
+    async def bring_up(self) -> None:
+        win = self._win()
+        if win is None or not self.enabled():
+            return
+        if self.badge_on():
+            await asyncio.to_thread(win.keep_on_top, set(await asyncio.to_thread(win.jota_windows)))
+            if not self.active:
+                await asyncio.to_thread(win.focus_jota)
+        elif not self.active:
+            await asyncio.to_thread(win.show_jota)
 
     async def _enter(self) -> None:
         win = self._win()
@@ -1004,6 +1148,9 @@ class Desktop:
             if answer is False:
                 await session._speak_lines(turn, CANCEL_LINE, logged=False)
                 return True
+        if is_name_only(text):
+            await self.bring_up()
+            return False
         if self.active and wants_back(text):
             await self.leave()
             await session._speak_lines(turn, BACK_LINE, logged=False)
@@ -1047,34 +1194,71 @@ class Desktop:
             return
         await self._execute(session, turn, actions, say, "" if say else text)
 
-    async def _plan(self, session: Any, turn: Any, text: str) -> None:
+    async def _state(self) -> tuple[str, list[dict], list[str]]:
         win, uia = self._win(), self._uia()
         hwnd = await asyncio.to_thread(win.foreground)
-        elements = await asyncio.to_thread(uia.scan, hwnd) if uia is not None else []
-        elements = elements[:MAX_ELEMENTS]
-        titles = [t for _, t in await asyncio.to_thread(win.windows)][:20]
-        listing = "\n".join(f"{i}: {e['n']} [{e.get('t', '')}{', barra de tareas' if e.get('w') == 'taskbar' else ''}]"
-                            for i, e in enumerate(elements))
-        prompt = (f"Orden: {text}\nVentana delante: {win.title_of(hwnd) or 'ninguna'}\nVentanas abiertas: "
-                  f"{'; '.join(titles) or 'ninguna'}\nElementos:\n{listing or 'ninguno'}")
+        if is_jota_title(win.title_of(hwnd)):
+            hwnd = 0
+        found = await asyncio.to_thread(uia.scan, hwnd) if uia is not None else []
+        inside = [e for e in found if e.get("w") == "window"]
+        elements = (inside or found)[:AGENT_ELEMENTS]
+        titles = [t for _, t in await asyncio.to_thread(win.windows)][:12]
+        return win.title_of(hwnd) if hwnd else "", elements, titles
+
+    async def _plan(self, session: Any, turn: Any, text: str) -> None:
+        done: list[str] = []
+        say = ""
         try:
             model = await self.llm.resolve("chat")
             self._models.add(model)
-            plan = await self.llm.chat_json([{"role": "system", "content": PLAN_SYSTEM},
-                                             {"role": "user", "content": prompt}], PLAN_SCHEMA, role="chat",
-                                            model=model, num_predict=300)
         except Exception as exc:
-            log.warning("desktop: planning failed: %s", type(exc).__name__)
+            log.warning("desktop: no model: %s", type(exc).__name__)
             await session._speak_lines(turn, FAILED_LINE, logged=False)
             return
-        finally:
-            prompt = listing = None
-        actions = clean_actions(plan.get("actions"), elements)
-        say = " ".join(str(plan.get("say") or "").split())[:200]
-        if not actions:
+        for round_index in range(MAX_ROUNDS):
+            front, elements, titles = await self._state()
+            listing = "\n".join(f"{i}: {e['n']}{' (barra de tareas)' if e.get('w') == 'taskbar' else ''}"
+                                for i, e in enumerate(elements))
+            prompt = (f"Orden: {text}\nVentana delante: {front or 'ninguna'}\nVentanas abiertas: "
+                      f"{'; '.join(titles) or 'ninguna'}\n"
+                      + (f"Ya hiciste, en orden: {' | '.join(done)}\n" if done else "")
+                      + f"Elementos:\n{listing or 'ninguno'}")
+            try:
+                plan = await self.llm.chat_json([{"role": "system", "content": PLAN_SYSTEM},
+                                                 {"role": "user", "content": prompt}], PLAN_SCHEMA, role="chat",
+                                                model=model, num_predict=160, temperature=0.1)
+            except Exception as exc:
+                log.warning("desktop: planning failed: %s", type(exc).__name__)
+                await session._speak_lines(turn, FAILED_LINE, logged=False)
+                return
+            finally:
+                prompt = listing = None
+            actions = clean_actions(plan.get("actions"), elements)
+            say = " ".join(str(plan.get("say") or "").split())[:200] or say
+            if plan.get("done") is True or not actions:
+                break
+            signature = "; ".join(describe_action(a) for a in actions)
+            if any(step.startswith(signature + " ->") for step in done):
+                say = STUCK_LINE
+                break
+            if plan.get("risky") is True or any(risky(a) for a in actions) or (
+                    _SPOKEN_DANGER.search(_norm(text)) and any(a["do"] != "open" for a in actions)):
+                await self._decide(session, turn, actions, say, text, flagged=True)
+                return
+            if round_index == 0:
+                await session._speak_lines(turn, WORKING_LINE, logged=False)
+            async with self._lock:
+                try:
+                    outcome = await asyncio.to_thread(self._run, actions)
+                except Exception as exc:
+                    log.warning("desktop: action failed: %s", exc)
+                    outcome = FAILED_LINE
+            done.append(f"{'; '.join(describe_action(a) for a in actions)} -> {outcome or 'sin errores'}")
+            log.info("desktop: agent round %d: %s", round_index + 1, done[-1][:160])
+        if not done:
             await session._speak_lines(turn, say or NOT_UNDERSTOOD_LINE, logged=False)
             return
-        await self._decide(session, turn, actions, say, text, flagged=plan.get("risky") is True)
+        await session._speak_lines(turn, say or DONE_LINE, logged=False)
 
     async def _pick(self, target: str) -> dict | None:
         elements = (await asyncio.to_thread(self._scan))[:MAX_ELEMENTS]
@@ -1162,6 +1346,19 @@ class Desktop:
                     return hwnd
         return None
 
+    def _await_window(self, app: str, hints: tuple[str, ...]) -> int | None:
+        win = self._win()
+        deadline = time.monotonic() + 4.0
+        while time.monotonic() < deadline:
+            for name in (app, *hints):
+                hwnd = self._find_window(name)
+                if hwnd is not None:
+                    if win.foreground() != hwnd:
+                        win.focus(hwnd)
+                    return hwnd
+            time.sleep(0.25)
+        return None
+
     def _open(self, app: str) -> str | None:
         win = self._win()
         key, label, hints = APPS.get(app, (None, app, (app,)))
@@ -1169,14 +1366,17 @@ class Desktop:
             hwnd = self._find_window(name)
             if hwnd is not None:
                 win.focus(hwnd)
+                self._target = hwnd
                 return f"Abro {label}."
         taskbar = [e for e in self._scan() if e.get("w") == "taskbar"]
         for hint in hints:
             element = match_element(hint, taskbar)
             if element is not None:
                 win.click_at(element["x"], element["y"])
+                self._target = self._await_window(app, hints)
                 return f"Abro {label}."
         if win.launch(key or "", app):
+            self._target = self._await_window(app, hints)
             return f"Abro {label}."
         return FAILED_LINE
 
@@ -1185,9 +1385,13 @@ class Desktop:
         line = None
         for action in actions:
             kind = action["do"]
-            if kind in ("type", "run", "key") and is_jota_title(win.title_of(win.foreground())):
-                win.focus_other()
-                time.sleep(0.3)
+            if kind in ("type", "run", "key", "url"):
+                target = self._target if self._target and win.user32.IsWindow(self._target) else None
+                if target is not None and win.foreground() != target:
+                    win.focus(target)
+                if is_jota_title(win.title_of(win.foreground())):
+                    win.focus_other()
+                    time.sleep(0.3)
             if kind == "open":
                 line = self._open(action["app"])
                 if line == FAILED_LINE:
@@ -1204,6 +1408,7 @@ class Desktop:
                 hwnd = self._find_window(action["target"])
                 if hwnd is not None:
                     win.focus(hwnd)
+                    self._target = hwnd
                 else:
                     element = match_element(action["target"], self._scan())
                     if element is None:
@@ -1214,6 +1419,10 @@ class Desktop:
                 if not hwnd or is_jota_title(win.title_of(hwnd)):
                     return f"No encuentro {action.get('target') or 'la ventana'}."
                 win.close_window(hwnd)
+            elif kind == "url":
+                os.startfile(action["url"])
+                line = action.get("label") or line
+                time.sleep(0.5)
             elif kind == "search":
                 if win.class_of(win.foreground()) != "Chrome_WidgetWin_1" or is_jota_title(win.title_of(win.foreground())):
                     if self._open("navegador") == FAILED_LINE:
@@ -1225,7 +1434,11 @@ class Desktop:
                 win.keys("enter")
                 line = f"Busco {action['text']}."
             elif kind == "type":
+                where = win.title_of(win.foreground())
+                if not where or is_jota_title(where):
+                    return "No tengo ninguna ventana delante donde escribir."
                 win.type_text(action["text"])
+                line = f"Escribí {action['text'][:60]} en {_short_title(where)}."
             elif kind == "run":
                 time.sleep(0.2)
                 if (win.class_of(win.foreground()) not in TERMINAL_CLASSES

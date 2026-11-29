@@ -7,12 +7,23 @@ reconocimiento de voz, la voz y el análisis de los retratos son locales.
 
 ## Requisitos
 
-- Windows 10 u 11, Python 3.13 y Google Chrome (o Edge).
-- [Ollama](https://ollama.com/download) con dos modelos: `ollama pull gemma4:e4b` (conversación y
-  memoria; `gemma4:e2b-it-q4_K_M` si tienes menos de 16 GB de RAM) y `ollama pull embeddinggemma` (búsqueda en documentos y recuerdos). Opcional, y lo más rápido:
-  `ollama pull gemma3:1b` para el perfil «Rápido».
-- Unos 5 GB de disco para esos modelos y 0,8 GB para los de voz. En marcha ocupa unos 4 GB de RAM
-  (medido: 1,1 GB el servidor con las voces y 2,4 GB los modelos en Ollama, más el navegador).
+- **Solo Windows por ahora** (10 u 11): el badge, el control del ordenador y el arranque usan funciones de Windows.
+  Python 3.13 y Google Chrome (o Edge).
+- [Ollama](https://ollama.com/download) con dos modelos: `ollama pull gemma4:e4b` (conversación, visión y control
+  del ordenador) y `ollama pull embeddinggemma` (búsqueda en documentos y recuerdos). No hace falta ningún otro.
+- **Espacio en disco (medido el 29/11/2026; actualízalo si cambia):**
+
+  | Parte | Espacio |
+  | --- | --- |
+  | `gemma4:e4b` | 6,6 GB |
+  | `embeddinggemma` | 0,6 GB |
+  | Voces y reconocimiento de voz (`models/`) | 1,2 GB |
+  | Entorno de Python (`.venv`) | 0,2 GB |
+  | Programa y archivos web | 0,1 GB |
+  | **Total** | **unos 8,7 GB; recomendado tener 12 GB libres** |
+
+- **Memoria:** 16 GB de RAM recomendados (en marcha usa unos 5 GB entre el modelo, las voces y el navegador). Va
+  en la CPU: en un Ryzen 7 5700U `gemma4:e4b` escribe unas 9 palabras por segundo.
 - Micrófono y altavoces. Con auriculares se evita que se oiga a sí misma.
 - Opcional: una cámara, para que los personajes puedan mirar cuando se lo pides (ver «Cámara»).
 
@@ -335,11 +346,16 @@ le cayó una manzana en la cabeza, justo cuando dice «manzana» aparece una man
 Jota se muestra como un badge: un círculo negro con la esfera dentro, centrado sobre lo que tengas detrás (el
 escritorio, una página), sin ventana cuadrada; fuera del círculo puedes hacer clic normalmente. Dile «abre la
 terminal», «abre Kali», «toma el control» o «muéstrame el escritorio»: el badge se va a la esquina inferior derecha, la
-pantalla se enmarca en verde, el puntero se pone verde y sigue escuchando. Desde ahí cada cosa que digas es una orden:
+pantalla se enmarca en verde (el puntero es el de siempre) y sigue escuchando. Desde ahí cada cosa que digas es una
+orden:
 
 - «abre el bloc de notas y escribe hola», «cambia a la calculadora», «haz clic en siete», «doble clic en la papelera»,
   «clic derecho en el escritorio», «presiona control más c», «dale enter», «baja», «sube», «minimiza», «maximiza»,
-  «busca el clima en Rosario», «ejecuta el comando ls -la», «cierra la ventana», «¿qué hay en la pantalla?».
+  «ejecuta el comando ls -la», «cierra la ventana», «¿qué hay en la pantalla?».
+- Sitios y redes al instante en tu navegador: «abre Google», «abre YouTube», «entra a Instagram», «abre mis
+  historias», «abre los mensajes de Instagram», «abre WhatsApp», «abre mis chats», «abre Gmail», «pon TikTok»,
+  «busca recetas de pizza», «busca gatos en YouTube». Esas páginas sí necesitan internet; Jota no.
+- Siempre queda encima de las demás ventanas. Si no lo ves, di «Jota» y vuelve al frente.
 - Las órdenes comunes se resuelven al instante (menos de un segundo) leyendo los botones de la pantalla con la
   accesibilidad de Windows; entiende nombres en español, inglés o portugués («siete», «Seven», «Sete»). Para lo que no
   reconoce le pregunta al modelo local (unos segundos), y solo «¿qué hay en la pantalla?» usa una captura.

@@ -188,7 +188,7 @@ class Runtime:
         self.session.drawings = lambda text: (cfg.get("visuals.enabled", True) is not False
                                               and cfg.get("visuals.silent_requests", True) is not False
                                               and requests.find(text) is not None)
-        self.session.desktop = desktop.Desktop(cfg, self.llm, hub=self.hub)
+        self.session.desktop = desktop.Desktop(cfg, self.llm, hub=self.hub, live=self.owns_llm)
         self.web_dir = web_dir
         self.characters_dir = characters_dir
         self.warmup = warmup
