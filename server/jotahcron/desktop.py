@@ -2,13 +2,16 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import json
 import logging
 import os
+import queue
 import re
 import shutil
 import struct
 import subprocess
 import sys
+import threading
 import time
 import zlib
 from dataclasses import dataclass, field
@@ -19,61 +22,95 @@ from .text import fold, parse_confirmation
 log = logging.getLogger(__name__)
 
 JOTA_TITLE = "Holograma"
+
+
+def is_jota_title(title: str) -> bool:
+    return "holograma" in fold(title or "")
+
 MAX_ACTIONS = 8
 MAX_TEXT = 500
+MAX_ELEMENTS = 80
 CONFIRM_TIMEOUT_S = 60.0
+SCAN_TIMEOUT_S = 6.0
 TERMINAL_CLASSES = ("CASCADIA_HOSTING_WINDOW_CLASS", "ConsoleWindowClass", "mintty", "VirtualConsoleClass")
 
-ENTER_LINE = "Vale, te dejo el escritorio. Dime qué hago, o di que quieres hablar conmigo para volver."
+ENTER_LINE = "Te dejo el escritorio. Dime qué hago, o di que quieres hablar conmigo para volver."
 BACK_LINE = "Aquí estoy."
 DONE_LINE = "Listo."
 CANCEL_LINE = "Vale, no lo hago."
 UNSUPPORTED_LINE = "Solo sé usar el ordenador en Windows."
 NO_MODEL_LINE = "No puedo ver la pantalla: no tengo un modelo local que entienda imágenes."
 FAILED_LINE = "No he podido hacerlo."
+NOT_UNDERSTOOD_LINE = "No sé cómo hacer eso en la pantalla. Prueba con abre, haz clic en, escribe o presiona."
 NO_TERMINAL_LINE = "No tengo una terminal delante, así que no escribo el comando. Pídeme que la abra."
 
-APPS: dict[str, tuple[str, str]] = {
-    "terminal": ("terminal", "la terminal"), "consola": ("terminal", "la terminal"),
-    "la terminal": ("terminal", "la terminal"), "una terminal": ("terminal", "la terminal"),
-    "powershell": ("powershell", "PowerShell"), "cmd": ("cmd", "el símbolo del sistema"),
-    "simbolo del sistema": ("cmd", "el símbolo del sistema"),
-    "kali": ("kali", "Kali"), "kali linux": ("kali", "Kali"),
-    "explorador": ("explorer", "el explorador"), "explorador de archivos": ("explorer", "el explorador"),
-    "archivos": ("explorer", "el explorador"), "mis archivos": ("explorer", "el explorador"),
-    "navegador": ("chrome", "el navegador"), "chrome": ("chrome", "Chrome"), "google chrome": ("chrome", "Chrome"),
-    "edge": ("edge", "Edge"), "firefox": ("firefox", "Firefox"),
-    "bloc de notas": ("notepad", "el bloc de notas"), "notepad": ("notepad", "el bloc de notas"),
-    "calculadora": ("calc", "la calculadora"), "configuracion": ("settings", "la configuración"),
-    "ajustes": ("settings", "la configuración"), "administrador de tareas": ("taskmgr", "el administrador de tareas"),
-    "paint": ("paint", "Paint"), "vs code": ("code", "VS Code"), "vscode": ("code", "VS Code"),
-    "visual studio code": ("code", "VS Code"),
+APPS: dict[str, tuple[str, str, tuple[str, ...]]] = {
+    "terminal": ("terminal", "la terminal", ("terminal", "windows terminal", "powershell")),
+    "consola": ("terminal", "la terminal", ("terminal", "windows terminal", "powershell")),
+    "powershell": ("powershell", "PowerShell", ("powershell",)),
+    "cmd": ("cmd", "el símbolo del sistema", ("command prompt", "simbolo del sistema")),
+    "simbolo del sistema": ("cmd", "el símbolo del sistema", ("command prompt", "simbolo del sistema")),
+    "kali": ("kali", "Kali", ("kali",)), "kali linux": ("kali", "Kali", ("kali",)),
+    "explorador": ("explorer", "el explorador", ("file explorer", "explorador")),
+    "explorador de archivos": ("explorer", "el explorador", ("file explorer", "explorador")),
+    "archivos": ("explorer", "el explorador", ("file explorer", "explorador")),
+    "carpetas": ("explorer", "el explorador", ("file explorer", "explorador")),
+    "navegador": ("chrome", "el navegador", ("google chrome", "edge", "firefox")),
+    "chrome": ("chrome", "Chrome", ("google chrome",)), "google chrome": ("chrome", "Chrome", ("google chrome",)),
+    "google": ("chrome", "Chrome", ("google chrome",)),
+    "edge": ("edge", "Edge", ("edge",)), "firefox": ("firefox", "Firefox", ("firefox",)),
+    "bloc de notas": ("notepad", "el bloc de notas", ("notepad", "bloc de notas")),
+    "notepad": ("notepad", "el bloc de notas", ("notepad", "bloc de notas")),
+    "calculadora": ("calc", "la calculadora", ("calculator", "calculadora")),
+    "configuracion": ("settings", "la configuración", ("settings", "configuracion")),
+    "ajustes": ("settings", "la configuración", ("settings", "configuracion")),
+    "administrador de tareas": ("taskmgr", "el administrador de tareas", ("task manager",)),
+    "paint": ("paint", "Paint", ("paint",)), "teams": ("teams", "Teams", ("teams",)),
+    "vs code": ("code", "VS Code", ("visual studio code",)), "vscode": ("code", "VS Code", ("visual studio code",)),
+    "visual studio code": ("code", "VS Code", ("visual studio code",)),
+    "claude": ("claude", "Claude", ("claude",)),
 }
 
-_VERB = r"(?:abre|abreme|abrime|abrir|ejecuta|lanza|inicia|arranca|pon|open|launch|start)"
-_ART = r"(?:(?:el|la|los|las|un|una|mi|me) )?"
+_LEAD = r"^(?:(?:oye|jota|ahora|bueno|vale|ok|okay|y|luego|despues|entonces|por favor|porfa|puedes|podrias)\s+)*"
+_OPEN = r"(?:abre|abreme|abrime|abri|abrir|abrime|lanza|inicia|arranca|ejecuta|open|launch)"
+_ART = r"(?:(?:el|la|los|las|un|una|mi|me|tu) )?"
 _APP_NAMES = "|".join(sorted((re.escape(k) for k in APPS), key=len, reverse=True))
-_QUICK = re.compile(r"^(?:(?:oye|jota|por favor|porfa|puedes|podrias)\s+)*" + _VERB + r" " + _ART + r"(" + _APP_NAMES
-                    + r")(?: (?:por favor|porfa|jota|ya|ahora))*$")
+_CLICK = (r"(?:(?:haz|has|hace|hacer|da|dale|dame|da un)\s+)?(?P<double>doble\s+)?(?:clic|click|clik|clip|cli)"
+          r"(?P<right>\s+derecho)?(?:\s+(?:en|a|sobre|al|encima de))\s+")
 _ENTER = [re.compile(p) for p in (
-    r"\b(?:muestrame|ensename|dejame ver|ve|vamos|llevame|pasa|quiero ver) (?:a |al )?(?:el |mi )?escritorio\b",
-    r"\b(?:controla|maneja|usa|manejar|controlar|usar) (?:mi|el|la|tu) (?:pc|compu|computador|computadora|ordenador"
-    r"|equipo|laptop|portatil)\b",
+    r"\b(?:muestrame|ensename|dejame ver|ve|vamos|llevame|pasa|quiero ver|ir) (?:a |al )?(?:el |mi )?escritorio\b",
+    r"\b(?:controla|maneja|usa|manejar|controlar|usar|mueve|move) (?:mi|el|la|tu) (?:pc|compu|computador|computadora"
+    r"|ordenador|equipo|laptop|portatil|mouse|raton|puntero|pantalla)\b",
     r"\btoma(?:r)? (?:el )?control\b",
-    r"\b" + _VERB + r" " + _ART + r"(?:" + _APP_NAMES + r"|programa|aplicacion|app)\b",
-    r"\b(?:mira|revisa|lee) (?:mi|la) pantalla\b",
+    r"\b" + _OPEN + r" " + _ART + r"(?:" + _APP_NAMES + r"|programa|aplicacion|app)\b",
+    r"(?:^|\b)" + _CLICK,
+    r"\b(?:mira|revisa|lee|describe|describeme) (?:mi|la) pantalla\b",
     r"\bque (?:hay|ves|tengo|sale|aparece) en (?:mi|la) pantalla\b",
     r"\bopen (?:the )?(?:terminal|desktop)\b",
 )]
 _BACK = [re.compile(p) for p in (
     r"\b(?:quiero|queria|vamos a|volvamos a|podemos|quiero volver a) (?:hablar|conversar|charlar)\b",
     r"\bhablemos\b",
-    r"^(?:(?:oye|jota|ya)\s+)*(?:vuelve|regresa|ven|aparece|muestrate)(?: (?:aqui|aca|conmigo|jota|ya|por favor))*$",
-    r"\b(?:vuelve|regresa|ven) (?:conmigo|a hablar|a la pantalla)\b",
+    r"^(?:(?:oye|jota|ya)\s+)*(?:vuelve|volve|regresa|ven|veni|aparece|muestrate)(?: (?:aqui|aca|conmigo|jota|ya"
+    r"|por favor))*$",
+    r"\b(?:vuelve|volve|regresa|ven|veni) (?:conmigo|a hablar|a la pantalla)\b",
     r"\b(?:sal|salte|salir|cierra) del escritorio\b",
-    r"\b(?:deja|suelta) (?:el|mi) (?:pc|ordenador|computador|computadora|equipo|control)\b",
+    r"\b(?:deja|suelta|dejá) (?:el|mi) (?:pc|ordenador|computador|computadora|equipo|control)\b",
     r"^(?:ya )?(?:termine|terminamos|eso es todo|ya esta)$",
 )]
+_DESCRIBE = re.compile(r"\b(?:que (?:hay|ves|tengo|sale|aparece|dice)|describe|describeme|lee|leeme|mira) (?:en )?"
+                       r"(?:la|mi|esta) (?:pantalla|ventana)\b")
+_STOP = {"el", "la", "los", "las", "un", "una", "de", "del", "en", "a", "al", "mi", "tu", "boton", "icono", "enlace",
+         "pestana", "opcion", "menu", "que", "dice", "llamado", "llamada", "favor", "jota", "porfa", "ahi",
+         "aqui", "aca", "the", "button", "icon", "link", "tab"}
+_KEY_WORDS = {"control": "ctrl", "ctrl": "ctrl", "alt": "alt", "shift": "shift", "mayus": "shift", "mayusculas": "shift",
+              "windows": "win", "win": "win", "inicio": "home", "enter": "enter", "intro": "enter", "entrar": "enter",
+              "escape": "esc", "esc": "esc", "tab": "tab", "tabulador": "tab", "borrar": "backspace",
+              "retroceso": "backspace", "backspace": "backspace", "suprimir": "delete", "supr": "delete",
+              "delete": "delete", "espacio": "space", "space": "space", "arriba": "up", "abajo": "down",
+              "izquierda": "left", "derecha": "right", "fin": "end", "home": "home", "end": "end"}
+
+
 _COMMANDS = ("rm", "erase", "rmdir", "format", "diskpart", "shutdown", "reboot", "poweroff", "restart-computer",
              "stop-computer", "remove-item", "clear-content", "mkfs", "fdisk", "parted", "wipefs", "shred", "taskkill",
              "pkill", "killall", "chmod", "chown", "sudo", "runas", "cipher", "bcdedit", "vssadmin", "regedit",
@@ -99,7 +136,11 @@ _DANGER_KEYS = {"delete", "shift+delete", "alt+f4", "ctrl+shift+delete", "ctrl+w
 
 def _norm(text: str) -> str:
     folded = fold(text or "")
-    return " ".join(re.sub(r"[¿?¡!.,;:…\"'«»]+", " ", folded).split())
+    return " ".join(re.sub(r"[¿?¡!.,;:…\"'«»()]+", " ", folded).split())
+
+
+def _tokens(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9]+", fold(text or ""))
 
 
 def wants_desktop(text: str) -> bool:
@@ -112,19 +153,170 @@ def wants_back(text: str) -> bool:
     return bool(norm) and any(p.search(norm) for p in _BACK)
 
 
-def quick_app(text: str) -> tuple[str, str] | None:
-    match = _QUICK.match(_norm(text))
-    return APPS.get(match.group(1)) if match else None
-
-
 def is_pure_enter(text: str) -> bool:
-    norm = _norm(text)
-    return bool(re.search(r"\bescritorio\b|\bcontrol\b|\b(?:controla|maneja|usa|controlar|usar|manejar) (?:mi|el|la|tu)"
-                          r" \w+$", norm)) and not re.search(r"\by\b|\bluego\b|\bdespues\b", norm)
+    norm = re.sub(_LEAD, "", _norm(text))
+    return bool(re.search(r"\bescritorio$|\bcontrol(?: de (?:mi|la|el) \w+)?$|^(?:controla|maneja|usa|controlar|usar"
+                          r"|manejar|mueve) (?:mi|el|la|tu) \w+$", norm))
+
+
+def parse_keys(text: str) -> str | None:
+    parts = []
+    for token in _tokens(text):
+        if token in ("y", "mas", "la", "el", "tecla", "teclas", "boton", "a", "al", "con"):
+            continue
+        if token in _KEY_WORDS:
+            parts.append(_KEY_WORDS[token])
+        elif re.fullmatch(r"f(?:[1-9]|1[0-2])", token) or (len(token) == 1 and token.isalnum()):
+            parts.append(token)
+        else:
+            return None
+    return "+".join(parts) if parts else None
+
+
+_SYNONYMS = [set(group.split()) for group in (
+    "cero zero", "uno un one um", "dos two dois", "tres three", "cuatro four quatro", "cinco five",
+    "seis six", "siete seven sete", "ocho eight oito", "nueve nine nove", "mas plus mais suma sumar",
+    "menos minus resta restar", "por multiplicar multiply multiplicado times", "dividido dividir divide entre",
+    "igual equals igual", "aceptar ok okay accept", "cancelar cancel", "cerrar close fechar", "guardar save salvar",
+    "abrir open", "siguiente next proximo", "atras back voltar anterior", "buscar search pesquisar busqueda",
+    "nuevo new novo nueva", "archivo file arquivo", "editar edit", "ver view exibir", "ayuda help ajuda",
+    "configuracion settings ajustes configuracoes", "minimizar minimize", "maximizar maximize", "enviar send",
+    "copiar copy", "pegar paste colar", "borrar clear delete limpar eliminar", "inicio start home",
+    "escritorio desktop", "volumen volume", "red network wifi", "reloj clock hora", "papelera recycle",
+    "pantalla screen", "descargas downloads", "documentos documents", "imagenes pictures", "musica music",
+    "si yes sim", "no not nao", "recargar reload refresh", "pestana tab aba", "ventana window janela")]
+
+
+def _variants(token: str) -> set[str]:
+    found = {token}
+    for group in _SYNONYMS:
+        if token in group:
+            found |= group
+    return found
+
+
+def match_element(query: str, elements: list[dict]) -> dict | None:
+    wanted = [t for t in _tokens(query) if t not in _STOP]
+    if not wanted:
+        return None
+    best, best_score = None, 0.0
+    for element in elements:
+        name = _tokens(element.get("n", ""))
+        if not name:
+            continue
+        hits = sum(1 for t in wanted if any(v in name or (len(v) >= 4 and any(n.startswith(v) or v.startswith(n)
+                                                                              and len(n) >= 4 for n in name))
+                                            for v in _variants(t)))
+        if hits < len(wanted):
+            continue
+        score = hits * 10 - (len(name) - hits) * 0.5 + (2 if element.get("w") == "window" else 0)
+        if len(name) == len(wanted) or " ".join(wanted) == " ".join(name):
+            score += 20
+        if score > best_score:
+            best, best_score = element, score
+    return best
+
+
+def _strip_lead(raw: str) -> str:
+    raw = raw.strip()
+    while True:
+        cut = re.sub(r"^(?:oye|jota|ahora|bueno|vale|ok|okay|y|luego|despu[eé]s|entonces|por favor|porfa)\b[\s,]*",
+                     "", raw, flags=re.I)
+        if cut == raw:
+            break
+        raw = cut
+    return re.sub(r"(?:[\s,]+por favor)?[.。!]?$", "", raw).strip()
+
+
+_SPLIT = re.compile(r"[\s,]+(?:y|luego|despu[eé]s)\s+(?:(?:luego|despu[eé]s)\s+)?(?=(?:abr|escrib|tecle|presion|puls|apriet"
+                    r"|haz|has|dale|da |ejecut|corr|cierr|baj|sub|cambi|ve |pas|toc|selecciona|minimiza|maximiza"
+                    r"|doble|clic|click|busc)\w*)", re.I)
+
+
+def parse_command(text: str) -> list[dict] | None:
+    pieces = [p for p in _SPLIT.split(text or "") if p and p.strip()]
+    actions: list[dict] = []
+    for piece in pieces:
+        step = _parse_one(piece)
+        if step is None:
+            return None
+        if actions and actions[-1]["do"] == "open":
+            actions.append({"do": "wait", "seconds": 1.5})
+        actions.extend(step)
+    return actions[:MAX_ACTIONS] or None
+
+
+def _parse_one(piece: str) -> list[dict] | None:
+    raw = _strip_lead(piece)
+    norm = re.sub(_LEAD, "", _norm(raw))
+    if not norm:
+        return None
+    if _DESCRIBE.search(norm):
+        return [{"do": "describe"}]
+    if re.fullmatch(r"(?:muestra|muestrame|ensename|ve|vete|ir|pasa|vamos)(?: a| al)? (?:el |mi )?escritorio", norm):
+        return [{"do": "key", "keys": "win+d"}]
+    if re.fullmatch(r"(?:baja|bajale|bajá|desplazate|scroll|mas)(?: (?:hacia |para )?abajo)?(?: (?:un poco|mas))?",
+                    norm) or norm in ("abajo", "hacia abajo"):
+        return [{"do": "scroll", "amount": -5}]
+    if re.fullmatch(r"(?:sube|subele|subí|desplazate|scroll|mas)(?: (?:hacia |para )?arriba)?(?: (?:un poco|mas))?",
+                    norm) or norm in ("arriba", "hacia arriba"):
+        return [{"do": "scroll", "amount": 5}]
+    if re.fullmatch(r"minimiza(?:la|lo)?(?: (?:la|esta) ventana)?", norm):
+        return [{"do": "key", "keys": "win+down"}, {"do": "key", "keys": "win+down"}]
+    if re.fullmatch(r"maximiza(?:la|lo)?(?: (?:la|esta) ventana)?", norm):
+        return [{"do": "key", "keys": "win+up"}]
+    match = re.match(r"^(?:escrib[eií]|escrib[ií]me|teclea|tipea|pon(?:e|é)? el texto|escribe el texto)\s+(.+)$", raw,
+                     re.I | re.S)
+    if match:
+        body, enter = match.group(1), False
+        tail = re.search(r"[\s,]+y\s+(?:dale|presiona|pulsa|aprieta|toca)\s+(?:a\s+)?(?:enter|intro)\s*$", body, re.I)
+        if tail:
+            body, enter = body[:tail.start()], True
+        body = re.sub(r"^(?:lo siguiente|esto)\s*:?\s*", "", body.strip(), flags=re.I).strip().strip("«»\"")
+        if not body:
+            return None
+        return [{"do": "type", "text": body[:MAX_TEXT]}] + ([{"do": "key", "keys": "enter"}] if enter else [])
+    match = re.match(r"^(?:busc[aá]|googlea|search)\s+(.+?)(?:\s+en\s+(?:google|internet|la web|el navegador|chrome))?$",
+                     raw, re.I | re.S)
+    if match and not re.match(r"^(?:el|la) (?:boton|icono|ventana)", _norm(match.group(1))):
+        return [{"do": "search", "text": match.group(1).strip()[:200]}]
+    match = re.match(r"^(?:ejecut[aá]|corr[eé]|lanz[aá]|pon[eé]?)\s+(?:el\s+)?comando\s+(.+)$", raw, re.I | re.S)
+    if match:
+        return [{"do": "run", "command": match.group(1).strip()[:MAX_TEXT]}]
+    match = re.fullmatch(r"(?:presiona|pulsa|aprieta|oprime|dale a|dale|toca|usa)(?: (?:la|las) teclas?)? (.+)", norm)
+    if match:
+        keys = parse_keys(match.group(1))
+        if keys:
+            return [{"do": "key", "keys": keys}]
+        return [{"do": "click", "target": match.group(1), "button": "left", "double": False}]
+    match = re.fullmatch(_CLICK + r"(.+)", norm)
+    if match:
+        return [{"do": "click", "target": match.group(match.lastindex), "button": "right" if match.group("right")
+                 else "left", "double": bool(match.group("double"))}]
+    match = re.fullmatch(r"(?:toca|selecciona|elige|entra (?:a|en)|pincha(?: en)?) (.+)", norm)
+    if match:
+        return [{"do": "click", "target": match.group(1), "button": "left", "double": False}]
+    match = re.fullmatch(r"(?:cierra|cerra) (?:la ventana(?: de)? |el |la )?(.+)", norm)
+    if match:
+        target = match.group(1)
+        return [{"do": "close", "target": "" if target in ("esto", "eso", "ventana", "esta ventana", "la ventana")
+                 else target}]
+    if norm in ("cierra", "cierrala", "cierralo", "cierra la ventana", "cierra esta ventana"):
+        return [{"do": "close", "target": ""}]
+    match = re.fullmatch(r"(?:cambia|cambiate|pasa|ve|vete|anda|ir|pon|muestrame|muestra|trae)(?: a| al)? "
+                         r"(?:la ventana de |la ventana del |el |la )?(.+)", norm)
+    if match:
+        return [{"do": "focus", "target": match.group(1)}]
+    match = re.fullmatch(_OPEN + r" " + _ART + r"(.+)", norm)
+    if match:
+        return [{"do": "open", "app": match.group(1)}]
+    return None
 
 
 def risky(action: dict) -> bool:
     kind = action.get("do")
+    if kind == "close":
+        return True
     if kind == "run":
         return bool(_RUN_DANGER.search(fold(str(action.get("command") or ""))))
     if kind == "type":
@@ -134,28 +326,51 @@ def risky(action: dict) -> bool:
     return False
 
 
-def clean_actions(raw: Any) -> list[dict]:
+def describe_action(action: dict) -> str:
+    kind = action["do"]
+    if kind == "close":
+        return f"cerrar {action['target']}" if action.get("target") else "cerrar la ventana que tienes delante"
+    if kind == "run":
+        return f"ejecutar el comando {action['command']}"
+    if kind == "type":
+        return f"escribir {action['text']}"
+    if kind == "key":
+        return f"pulsar {action['keys']}"
+    if kind == "click":
+        return f"hacer clic en {action.get('target') or action.get('label') or 'eso'}"
+    if kind == "open":
+        return f"abrir {action['app']}"
+    return "hacer eso"
+
+
+def clean_actions(raw: Any, elements: list[dict]) -> list[dict]:
     actions: list[dict] = []
     for item in raw if isinstance(raw, list) else []:
         if not isinstance(item, dict):
             continue
         kind = str(item.get("do") or "").strip().lower()
         if kind == "open" and str(item.get("app") or "").strip():
-            actions.append({"do": "open", "app": str(item["app"]).strip()[:60]})
+            actions.append({"do": "open", "app": _norm(str(item["app"]))[:60]})
         elif kind == "click":
             try:
-                x, y = float(item.get("x")), float(item.get("y"))
+                index = int(item.get("id"))
             except (TypeError, ValueError):
                 continue
-            actions.append({"do": "click", "x": min(1000.0, max(0.0, x)), "y": min(1000.0, max(0.0, y)),
-                            "button": "right" if item.get("button") == "right" else "left",
-                            "double": bool(item.get("double"))})
+            if 0 <= index < len(elements):
+                element = elements[index]
+                actions.append({"do": "click", "x": element["x"], "y": element["y"], "label": element.get("n", ""),
+                                "button": "right" if item.get("button") == "right" else "left",
+                                "double": bool(item.get("double"))})
         elif kind == "type" and str(item.get("text") or ""):
             actions.append({"do": "type", "text": str(item["text"])[:MAX_TEXT]})
         elif kind == "run" and str(item.get("command") or "").strip():
             actions.append({"do": "run", "command": str(item["command"]).strip()[:MAX_TEXT]})
         elif kind == "key" and str(item.get("keys") or "").strip():
-            actions.append({"do": "key", "keys": str(item["keys"]).strip().lower()[:40]})
+            actions.append({"do": "key", "keys": str(item["keys"]).strip().lower().replace(" ", "")[:40]})
+        elif kind == "close":
+            actions.append({"do": "close", "target": _norm(str(item.get("target") or ""))[:60]})
+        elif kind == "focus" and str(item.get("target") or "").strip():
+            actions.append({"do": "focus", "target": _norm(str(item["target"]))[:60]})
         elif kind == "scroll":
             try:
                 amount = int(item.get("amount") or 0)
@@ -206,28 +421,50 @@ PLAN_SCHEMA = {
         "say": {"type": "string"},
         "risky": {"type": "boolean"},
         "actions": {"type": "array", "items": {"type": "object", "properties": {
-            "do": {"type": "string", "enum": ["open", "click", "type", "run", "key", "scroll", "wait"]},
-            "app": {"type": "string"}, "x": {"type": "number"}, "y": {"type": "number"},
-            "button": {"type": "string"}, "double": {"type": "boolean"}, "text": {"type": "string"},
-            "command": {"type": "string"}, "keys": {"type": "string"}, "amount": {"type": "integer"},
+            "do": {"type": "string", "enum": ["open", "click", "type", "run", "key", "scroll", "focus", "close",
+                                              "wait"]},
+            "app": {"type": "string"}, "id": {"type": "integer"}, "button": {"type": "string"},
+            "double": {"type": "boolean"}, "text": {"type": "string"}, "command": {"type": "string"},
+            "keys": {"type": "string"}, "target": {"type": "string"}, "amount": {"type": "integer"},
             "seconds": {"type": "number"}}, "required": ["do"]}},
     },
     "required": ["say", "risky", "actions"],
 }
 
+PICK_SCHEMA = {"type": "object", "properties": {"id": {"type": "integer"}}, "required": ["id"]}
+
 PLAN_SYSTEM = (
-    "Eres Jota y usas el ordenador Windows de la persona porque te lo ha pedido. Recibes una captura de su pantalla "
-    "principal y una orden hablada. Las coordenadas van de 0 a 1000 en cada eje: x desde la izquierda, y desde "
-    "arriba. Contesta solo con JSON: {\"say\": una frase corta en español para decir en voz alta, \"risky\": true o "
-    "false, \"actions\": lista}. Acciones posibles: {\"do\":\"open\",\"app\":nombre} abre una aplicación; "
-    "{\"do\":\"click\",\"x\":n,\"y\":n,\"button\":\"left\" o \"right\",\"double\":false}; {\"do\":\"type\",\"text\":t} "
-    "escribe texto donde está el cursor; {\"do\":\"key\",\"keys\":\"ctrl+l\"} pulsa teclas; {\"do\":\"run\","
-    "\"command\":c} escribe un comando en la terminal que está delante y pulsa Enter; {\"do\":\"scroll\",\"amount\":n} "
-    "negativo baja; {\"do\":\"wait\",\"seconds\":n}. Si solo te preguntan qué hay en la pantalla, deja actions vacía "
-    "y descríbelo en say. Pon risky en true si algo borra, cierra, apaga, reinicia, instala, desinstala, cambia la "
-    "configuración, envía, publica, compra o necesita permisos de administrador. Nunca escribas contraseñas ni datos "
-    f"de pago. Como mucho {MAX_ACTIONS} acciones. Haz solo lo que te piden."
+    "Eres Jota y manejas el ordenador Windows de la persona porque te lo pide. Recibes la orden hablada, la ventana "
+    "que tiene delante, las ventanas abiertas y una lista numerada de lo que se puede pulsar en pantalla (los nombres "
+    "pueden estar en inglés). Contesta solo con JSON: {\"say\": frase muy corta en español, \"risky\": true o false, "
+    "\"actions\": lista}. Acciones: {\"do\":\"click\",\"id\":número de la lista,\"button\":\"left\" o \"right\","
+    "\"double\":false}; {\"do\":\"open\",\"app\":nombre} abre una aplicación; {\"do\":\"focus\",\"target\":título} "
+    "trae delante una ventana abierta; {\"do\":\"type\",\"text\":t} escribe donde está el cursor; {\"do\":\"key\","
+    "\"keys\":\"ctrl+l\"}; {\"do\":\"run\",\"command\":c} escribe un comando en la terminal de delante y pulsa Enter; "
+    "{\"do\":\"scroll\",\"amount\":n} negativo baja; {\"do\":\"close\",\"target\":título o vacío}; {\"do\":\"wait\","
+    "\"seconds\":n}. Pon risky en true si algo borra, cierra, apaga, instala, cambia la configuración, envía, publica, "
+    "compra o necesita administrador. Nunca escribas contraseñas ni datos de pago. Si no se puede, deja actions vacía y "
+    f"explícalo en say. Como mucho {MAX_ACTIONS} acciones."
 )
+
+DESCRIBE_SYSTEM = ("Describe en español, en una o dos frases cortas para decir en voz alta, lo importante de esta captura "
+                   "de pantalla y responde a lo que te preguntan. No leas datos personales, contraseñas ni números de "
+                   "tarjetas.")
+
+
+_CLASSES = {"terminal": ("CASCADIA_HOSTING_WINDOW_CLASS", "ConsoleWindowClass"), "notepad": ("Notepad",),
+            "explorer": ("CabinetWClass",), "powershell": ("CASCADIA_HOSTING_WINDOW_CLASS", "ConsoleWindowClass"),
+            "cmd": ("ConsoleWindowClass",)}
+
+
+class Missing(str):
+    action: dict | None = None
+
+
+def _missing(text: str, action: dict) -> Missing:
+    line = Missing(text)
+    line.action = action
+    return line
 
 
 @dataclass
@@ -244,6 +481,8 @@ class Windows:
 
         self.ctypes, self.wt = ctypes, wintypes
         self.user32, self.gdi32 = ctypes.WinDLL("user32", use_last_error=True), ctypes.WinDLL("gdi32")
+        self.dwmapi = ctypes.WinDLL("dwmapi")
+        self.dwmapi.DwmGetWindowAttribute.argtypes = [wintypes.HWND, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD]
         with_handles = {"GetDC": ([wintypes.HWND], ctypes.c_void_p),
                         "ReleaseDC": ([wintypes.HWND, ctypes.c_void_p], ctypes.c_int),
                         "GetForegroundWindow": ([], wintypes.HWND),
@@ -251,7 +490,14 @@ class Windows:
                         "SwitchToThisWindow": ([wintypes.HWND, wintypes.BOOL], None),
                         "GetWindowTextW": ([wintypes.HWND, wintypes.LPWSTR, ctypes.c_int], ctypes.c_int),
                         "GetClassNameW": ([wintypes.HWND, wintypes.LPWSTR, ctypes.c_int], ctypes.c_int),
-                        "IsWindow": ([wintypes.HWND], wintypes.BOOL)}
+                        "IsWindow": ([wintypes.HWND], wintypes.BOOL),
+                        "IsWindowVisible": ([wintypes.HWND], wintypes.BOOL),
+                        "IsIconic": ([wintypes.HWND], wintypes.BOOL),
+                        "SetForegroundWindow": ([wintypes.HWND], wintypes.BOOL),
+                        "GetWindow": ([wintypes.HWND, wintypes.UINT], wintypes.HWND),
+                        "PostMessageW": ([wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM],
+                                         wintypes.BOOL),
+                        "GetCursorPos": ([ctypes.POINTER(wintypes.POINT)], wintypes.BOOL)}
         for name, (args, res) in with_handles.items():
             fn = getattr(self.user32, name)
             fn.argtypes, fn.restype = args, res
@@ -293,6 +539,9 @@ class Windows:
 
         self.INPUT, self.MOUSEINPUT, self.KEYBDINPUT = INPUT, MOUSEINPUT, KEYBDINPUT
         self.hidden: list[int] = []
+        console = ctypes.WinDLL("kernel32").GetConsoleWindow
+        console.restype = wintypes.HWND
+        self.own_console = console()
 
     def _send(self, items: list) -> None:
         array = (self.INPUT * len(items))(*items)
@@ -318,7 +567,7 @@ class Windows:
         proc = self.ctypes.WINFUNCTYPE(self.wt.BOOL, self.wt.HWND, self.wt.LPARAM)
 
         def visit(hwnd: Any, _: Any) -> bool:
-            if (self._text_of(hwnd, self.user32.GetWindowTextW) == JOTA_TITLE
+            if (is_jota_title(self._text_of(hwnd, self.user32.GetWindowTextW))
                     and self._text_of(hwnd, self.user32.GetClassNameW).startswith("Chrome_WidgetWin")):
                 found.append(hwnd)
             return True
@@ -365,21 +614,6 @@ class Windows:
             self.gdi32.DeleteDC(memory)
             self.user32.ReleaseDC(None, screen)
 
-    def foreground_class(self) -> str:
-        return self._text_of(self.user32.GetForegroundWindow(), self.user32.GetClassNameW)
-
-    def foreground_is_jota(self) -> bool:
-        return self._text_of(self.user32.GetForegroundWindow(), self.user32.GetWindowTextW) == JOTA_TITLE
-
-    def click(self, x: float, y: float, button: str, double: bool) -> None:
-        width, height = self.screen_size()
-        self.user32.SetCursorPos(int(x / 1000 * (width - 1)), int(y / 1000 * (height - 1)))
-        time.sleep(0.05)
-        down, up = (0x8, 0x10) if button == "right" else (0x2, 0x4)
-        for _ in range(2 if double else 1):
-            self._send([self._mouse(down), self._mouse(up)])
-            time.sleep(0.08)
-
     def scroll(self, amount: int) -> None:
         self._send([self._mouse(0x800, amount * 120)])
 
@@ -402,7 +636,70 @@ class Windows:
         self._send([self._key(vk, flags=f) for vk, f in zip(codes, flags)]
                    + [self._key(vk, flags=f | 0x2) for vk, f in reversed(list(zip(codes, flags)))])
 
-    def launch(self, app: str) -> bool:
+    def cursor(self) -> tuple[int, int]:
+        point = self.wt.POINT()
+        self.user32.GetCursorPos(self.ctypes.byref(point))
+        return point.x, point.y
+
+    def move_to(self, x: int, y: int) -> None:
+        start_x, start_y = self.cursor()
+        steps = 14
+        for step in range(1, steps + 1):
+            t = step / steps
+            ease = t * t * (3 - 2 * t)
+            self.user32.SetCursorPos(int(start_x + (x - start_x) * ease), int(start_y + (y - start_y) * ease))
+            time.sleep(0.012)
+
+    def click_at(self, x: int, y: int, button: str = "left", double: bool = False) -> None:
+        self.move_to(int(x), int(y))
+        time.sleep(0.05)
+        down, up = (0x8, 0x10) if button == "right" else (0x2, 0x4)
+        for _ in range(2 if double else 1):
+            self._send([self._mouse(down), self._mouse(up)])
+            time.sleep(0.08)
+
+    def foreground(self) -> int:
+        return self.user32.GetForegroundWindow() or 0
+
+    def windows(self) -> list[tuple[int, str]]:
+        found: list[tuple[int, str]] = []
+        proc = self.ctypes.WINFUNCTYPE(self.wt.BOOL, self.wt.HWND, self.wt.LPARAM)
+
+        def visit(hwnd: Any, _: Any) -> bool:
+            if (self.user32.IsWindowVisible(hwnd) and not self.user32.GetWindow(hwnd, 4) and not self._cloaked(hwnd)
+                    and hwnd != self.own_console):
+                title = self._text_of(hwnd, self.user32.GetWindowTextW)
+                if title and not is_jota_title(title) and title not in ("Program Manager", "Windows Input Experience"):
+                    found.append((hwnd, title))
+            return True
+
+        self.user32.EnumWindows(proc(visit), 0)
+        return found
+
+    def _cloaked(self, hwnd: Any) -> bool:
+        value = self.wt.DWORD()
+        try:
+            self.dwmapi.DwmGetWindowAttribute(hwnd, 14, self.ctypes.byref(value), self.ctypes.sizeof(value))
+        except Exception:
+            return False
+        return bool(value.value)
+
+    def focus(self, hwnd: int) -> None:
+        if self.user32.IsIconic(hwnd):
+            self.user32.ShowWindow(hwnd, 9)
+        self.user32.SwitchToThisWindow(hwnd, True)
+        self.user32.SetForegroundWindow(hwnd)
+
+    def close_window(self, hwnd: int) -> None:
+        self.user32.PostMessageW(hwnd, 0x0010, 0, 0)
+
+    def title_of(self, hwnd: int) -> str:
+        return self._text_of(hwnd, self.user32.GetWindowTextW) if hwnd else ""
+
+    def class_of(self, hwnd: int) -> str:
+        return self._text_of(hwnd, self.user32.GetClassNameW) if hwnd else ""
+
+    def launch(self, key: str, name: str) -> bool:
         home = os.path.expanduser("~")
         console = getattr(subprocess, "CREATE_NEW_CONSOLE", 0)
 
@@ -421,17 +718,14 @@ class Windows:
             except OSError:
                 return False
 
-        key = APPS.get(_norm(app), (_norm(app), app))[0]
-        if key == "terminal":
-            return spawn(["wt"]) or spawn(["powershell"], True)
-        if key == "powershell":
-            return spawn(["powershell"], True)
-        if key == "cmd":
-            return spawn(["cmd"], True)
-        if key == "kali":
-            return spawn(["kali"]) or spawn(["wt", "wsl", "-d", "kali-linux"]) or spawn(["wsl", "-d", "kali-linux"], True)
-        if key == "settings":
-            return shell("ms-settings:")
+        if key == "terminal" and (spawn(["wt"]) or spawn(["powershell"], True)):
+            return True
+        if key == "powershell" and spawn(["powershell"], True):
+            return True
+        if key == "cmd" and spawn(["cmd"], True):
+            return True
+        if key == "settings" and shell("ms-settings:"):
+            return True
         known = {"explorer": "explorer.exe", "chrome": "chrome.exe", "edge": "msedge.exe", "firefox": "firefox.exe",
                  "notepad": "notepad.exe", "calc": "calc.exe", "taskmgr": "taskmgr.exe", "paint": "mspaint.exe"}
         if key in known and shell(known[key]):
@@ -439,11 +733,12 @@ class Windows:
         if key == "code" and spawn(["code"]):
             return True
         self.keys("win")
-        time.sleep(0.6)
-        self.type_text(app)
-        time.sleep(0.9)
+        time.sleep(0.7)
+        self.type_text(name)
+        time.sleep(1.0)
         self.keys("enter")
         return True
+
 
 
 _EXTENDED = {0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x2D, 0x2E, 0x5B}
@@ -465,13 +760,106 @@ def _vk(name: str) -> int | None:
     return None
 
 
+
+UIA_SCRIPT = r"""
+$ErrorActionPreference = 'SilentlyContinue'
+$out = New-Object IO.StreamWriter([Console]::OpenStandardOutput(), (New-Object Text.UTF8Encoding $false))
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+$AE = [Windows.Automation.AutomationElement]
+$kinds = 'Button','MenuItem','ListItem','TabItem','Hyperlink','Edit','TreeItem','CheckBox','ComboBox','SplitButton','RadioButton','DataItem','MenuBarItem'
+$or = New-Object Windows.Automation.OrCondition(@($kinds | ForEach-Object { New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::$_) }))
+$tray = New-Object Windows.Automation.PropertyCondition($AE::ClassNameProperty, 'Shell_TrayWnd')
+function Scan($el, $where, $max) {
+  $found = New-Object Collections.ArrayList
+  if (-not $el) { return ,$found }
+  $all = $el.FindAll([Windows.Automation.TreeScope]::Descendants, $or)
+  foreach ($e in $all) {
+    if ($found.Count -ge $max) { break }
+    $c = $e.Current
+    if (-not $c.Name -or $c.IsOffscreen) { continue }
+    $r = $c.BoundingRectangle
+    if ($r.Width -le 0 -or $r.Height -le 0) { continue }
+    [void]$found.Add(@{ n = $c.Name.Substring(0, [Math]::Min(80, $c.Name.Length)); t = $c.ControlType.ProgrammaticName.Substring(12); x = [int]($r.X + $r.Width / 2); y = [int]($r.Y + $r.Height / 2); w = $where })
+  }
+  return ,$found
+}
+while (($line = [Console]::In.ReadLine()) -ne $null) {
+  $items = New-Object Collections.ArrayList
+  $h = [long]$line
+  if ($h -ne 0) { $s = Scan ($AE::FromHandle([IntPtr]$h)) 'window' 250; if ($s) { [void]$items.AddRange($s) } }
+  $s = Scan ($AE::RootElement.FindFirst([Windows.Automation.TreeScope]::Children, $tray)) 'taskbar' 60
+  if ($s) { [void]$items.AddRange($s) }
+  $out.WriteLine((ConvertTo-Json -Compress -InputObject @($items)))
+  $out.Flush()
+}
+"""
+
+
+class Automation:
+    def __init__(self) -> None:
+        self._proc: subprocess.Popen | None = None
+        self._lines: queue.Queue | None = None
+        self._lock = threading.Lock()
+
+    def _start(self) -> None:
+        self._proc = subprocess.Popen(
+            ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", UIA_SCRIPT],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
+            errors="replace", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        lines: queue.Queue = queue.Queue()
+        self._lines = lines
+        stream = self._proc.stdout
+
+        def pump() -> None:
+            for line in stream:
+                lines.put(line)
+
+        threading.Thread(target=pump, daemon=True).start()
+
+    def warm(self) -> None:
+        with self._lock:
+            if self._proc is None or self._proc.poll() is not None:
+                self._start()
+
+    def scan(self, hwnd: int) -> list[dict]:
+        with self._lock:
+            if self._proc is None or self._proc.poll() is not None:
+                self._start()
+            try:
+                self._proc.stdin.write(f"{int(hwnd or 0)}\n")
+                self._proc.stdin.flush()
+                line = self._lines.get(timeout=SCAN_TIMEOUT_S)
+            except (OSError, queue.Empty):
+                self._stop()
+                return []
+        try:
+            data = json.loads(line.lstrip("﻿"))
+        except ValueError:
+            return []
+        items = data if isinstance(data, list) else [data] if isinstance(data, dict) else []
+        return [i for i in items if isinstance(i, dict) and i.get("n")]
+
+    def _stop(self) -> None:
+        proc, self._proc = self._proc, None
+        if proc is not None:
+            try:
+                proc.kill()
+            except OSError:
+                pass
+
+    def close(self) -> None:
+        with self._lock:
+            self._stop()
+
+
 class Desktop:
-    def __init__(self, cfg: Any, llm: Any, *, system: Any = None):
+    def __init__(self, cfg: Any, llm: Any, *, system: Any = None, automation: Any = None):
         self.cfg, self.llm = cfg, llm
         self._system = system
+        self._automation = automation
         self.active = False
         self.pending: Pending | None = None
-        self._model: str | None = None
+        self._models: set[str] = set()
         self._lock = asyncio.Lock()
 
     def enabled(self) -> bool:
@@ -482,10 +870,17 @@ class Desktop:
             self._system = Windows()
         return self._system
 
+    def _uia(self) -> Any:
+        if self._automation is None and sys.platform == "win32":
+            self._automation = Automation()
+        return self._automation
+
     async def handle(self, session: Any, turn: Any) -> bool:
         if not self.enabled():
             return False
         text = turn.text or ""
+        if self.active or self.pending is not None or wants_desktop(text):
+            turn.text_handled = True
         pending, self.pending = self.pending, None
         if pending is not None and time.monotonic() - pending.at <= CONFIRM_TIMEOUT_S:
             answer = parse_confirmation(text)
@@ -505,78 +900,222 @@ class Desktop:
         if win is None:
             await session._speak_lines(turn, UNSUPPORTED_LINE, logged=False)
             return True
+        started = time.monotonic()
         entering = not self.active
         self.active = True
         if entering:
+            uia = self._uia()
+            if uia is not None:
+                asyncio.get_running_loop().run_in_executor(None, uia.warm)
             await asyncio.to_thread(win.hide_jota)
-            await asyncio.sleep(0.4)
-        app = quick_app(text)
-        if app is not None:
-            opened = await asyncio.to_thread(win.launch, app[0])
-            await session._speak_lines(turn, f"Abro {app[1]}." if opened else FAILED_LINE, logged=False)
-            return True
-        if entering and is_pure_enter(text):
-            await session._speak_lines(turn, ENTER_LINE, logged=False)
-            return True
-        await self._plan_and_act(session, turn, text)
+            await asyncio.sleep(0.3)
+            if is_pure_enter(text):
+                await session._speak_lines(turn, ENTER_LINE, logged=False)
+                return True
+        actions = parse_command(text)
+        if actions and actions[0]["do"] == "describe":
+            await self._describe(session, turn, text)
+        elif actions:
+            await self._decide(session, turn, actions, "", text)
+        else:
+            await self._plan(session, turn, text)
+        log.info("desktop: turn handled in %d ms", int((time.monotonic() - started) * 1000))
         return True
 
-    async def _plan_and_act(self, session: Any, turn: Any, text: str) -> None:
+    async def _decide(self, session: Any, turn: Any, actions: list[dict], say: str, text: str,
+                      flagged: bool = False) -> None:
+        dangerous = [a for a in actions if risky(a)]
+        if dangerous or flagged or (_SPOKEN_DANGER.search(_norm(text)) and any(a["do"] != "open" for a in actions)):
+            self.pending = Pending(actions, say)
+            what = describe_action(dangerous[0]) if dangerous else (say.rstrip(". ") or describe_action(actions[-1]))
+            await session._speak_lines(turn, f"Voy a {what[0].lower() + what[1:] if what else what}. ¿Lo hago?",
+                                       logged=False)
+            return
+        await self._execute(session, turn, actions, say, "" if say else text)
+
+    async def _plan(self, session: Any, turn: Any, text: str) -> None:
+        win, uia = self._win(), self._uia()
+        hwnd = await asyncio.to_thread(win.foreground)
+        elements = await asyncio.to_thread(uia.scan, hwnd) if uia is not None else []
+        elements = elements[:MAX_ELEMENTS]
+        titles = [t for _, t in await asyncio.to_thread(win.windows)][:20]
+        listing = "\n".join(f"{i}: {e['n']} [{e.get('t', '')}{', barra de tareas' if e.get('w') == 'taskbar' else ''}]"
+                            for i, e in enumerate(elements))
+        prompt = (f"Orden: {text}\nVentana delante: {win.title_of(hwnd) or 'ninguna'}\nVentanas abiertas: "
+                  f"{'; '.join(titles) or 'ninguna'}\nElementos:\n{listing or 'ninguno'}")
+        try:
+            model = await self.llm.resolve("chat")
+            self._models.add(model)
+            plan = await self.llm.chat_json([{"role": "system", "content": PLAN_SYSTEM},
+                                             {"role": "user", "content": prompt}], PLAN_SCHEMA, role="chat",
+                                            model=model, num_predict=300)
+        except Exception as exc:
+            log.warning("desktop: planning failed: %s", type(exc).__name__)
+            await session._speak_lines(turn, FAILED_LINE, logged=False)
+            return
+        finally:
+            prompt = listing = None
+        actions = clean_actions(plan.get("actions"), elements)
+        say = " ".join(str(plan.get("say") or "").split())[:200]
+        if not actions:
+            await session._speak_lines(turn, say or NOT_UNDERSTOOD_LINE, logged=False)
+            return
+        await self._decide(session, turn, actions, say, text, flagged=plan.get("risky") is True)
+
+    async def _pick(self, target: str) -> dict | None:
+        elements = (await asyncio.to_thread(self._scan))[:MAX_ELEMENTS]
+        if not elements:
+            return None
+        listing = "\n".join(f"{i}: {e['n']}" for i, e in enumerate(elements))
+        try:
+            model = await self.llm.resolve("chat")
+            self._models.add(model)
+            answer = await self.llm.chat_json(
+                [{"role": "user", "content": f"Elementos en pantalla (pueden estar en otro idioma):\n{listing}\n\n"
+                                             f"¿Qué número es «{target}»? Si ninguno encaja, -1."}],
+                PICK_SCHEMA, role="chat", model=model, num_predict=12)
+            index = int(answer.get("id", -1))
+        except Exception as exc:
+            log.warning("desktop: picking failed: %s", type(exc).__name__)
+            return None
+        return elements[index] if 0 <= index < len(elements) else None
+
+    async def _describe(self, session: Any, turn: Any, text: str) -> None:
         try:
             model = await self.llm.resolve("vision")
         except Exception as exc:
             log.info("desktop: no vision model: %s", exc)
             await session._speak_lines(turn, NO_MODEL_LINE, logged=False)
             return
-        self._model = model
-        max_side = int(self.cfg.get("desktop.max_side", 1280) or 1280)
+        self._models.add(model)
+        max_side = int(self.cfg.get("desktop.max_side", 768) or 768)
         try:
             image = base64.b64encode(await asyncio.to_thread(self._win().capture, max_side)).decode("ascii")
-            messages = [{"role": "system", "content": PLAN_SYSTEM},
+            messages = [{"role": "system", "content": DESCRIBE_SYSTEM},
                         {"role": "user", "content": text, "images": [image]}]
             image = None
-            plan = await self.llm.chat_json(messages, PLAN_SCHEMA, role="vision", model=model, num_predict=600)
+            reply = await self.llm.chat(messages, role="vision", model=model, num_predict=120)
             messages = None
         except Exception as exc:
-            log.warning("desktop: planning failed: %s", type(exc).__name__)
+            log.warning("desktop: describing failed: %s", type(exc).__name__)
             await session._speak_lines(turn, FAILED_LINE, logged=False)
             return
-        actions = clean_actions(plan.get("actions"))
-        say = " ".join(str(plan.get("say") or "").split())[:300]
-        if actions and (plan.get("risky") is True or any(risky(a) for a in actions)
-                        or _SPOKEN_DANGER.search(_norm(text))):
-            self.pending = Pending(actions, say)
-            await session._speak_lines(turn, f"Antes de hacerlo te pregunto: {say or 'esto puede cambiar cosas'}. "
-                                             "¿Lo hago?", logged=False)
-            return
-        await self._execute(session, turn, actions, say)
+        await session._speak_lines(turn, " ".join(reply.split())[:400] or FAILED_LINE, logged=False)
 
-    async def _execute(self, session: Any, turn: Any, actions: list[dict], say: str) -> None:
+    async def _execute(self, session: Any, turn: Any, actions: list[dict], say: str, text: str = "") -> None:
         async with self._lock:
             try:
-                problem = await asyncio.to_thread(self._run, actions)
+                line = await asyncio.to_thread(self._run, actions)
             except Exception as exc:
                 log.warning("desktop: action failed: %s", exc)
-                problem = FAILED_LINE
-        await session._speak_lines(turn, problem or say or DONE_LINE, logged=False)
+                line = FAILED_LINE
+        if isinstance(line, Missing) and line.action is not None:
+            element = await self._pick(line.action["target"])
+            if element is not None:
+                rest = actions[actions.index(line.action) + 1:]
+                clicked = {**line.action, "do": "click", "x": element["x"], "y": element["y"]}
+                clicked.pop("target", None)
+                await self._execute(session, turn, [clicked, *rest], say)
+                return
+            if text:
+                await self._plan(session, turn, text)
+                return
+        await session._speak_lines(turn, line or say or DONE_LINE, logged=False)
+
+    def _scan(self) -> list[dict]:
+        uia = self._uia()
+        win = self._win()
+        hwnd = win.foreground()
+        if is_jota_title(win.title_of(hwnd)):
+            hwnd = 0
+        return uia.scan(hwnd) if uia is not None else []
+
+    def _find_window(self, target: str) -> int | None:
+        wanted = [t for t in _tokens(target) if t not in _STOP]
+        if not wanted:
+            return None
+        aliases = APPS.get(_norm(target)) or APPS.get(" ".join(wanted))
+        names = [" ".join(wanted)] + [" ".join(t for t in _tokens(h) if t not in _STOP) for h in
+                                      (aliases[2] if aliases else ())]
+        classes = _CLASSES.get(aliases[0], ()) if aliases else ()
+        win = self._win()
+        for hwnd, title in win.windows():
+            if classes and win.class_of(hwnd) in classes:
+                return hwnd
+            words = _tokens(title)
+            for name in names:
+                if all(any(w == t or (len(t) >= 4 and w.startswith(t)) for w in words) for t in name.split()):
+                    return hwnd
+        return None
+
+    def _open(self, app: str) -> str | None:
+        win = self._win()
+        key, label, hints = APPS.get(app, (None, app, (app,)))
+        for name in (app, *hints):
+            hwnd = self._find_window(name)
+            if hwnd is not None:
+                win.focus(hwnd)
+                return f"Abro {label}."
+        taskbar = [e for e in self._scan() if e.get("w") == "taskbar"]
+        for hint in hints:
+            element = match_element(hint, taskbar)
+            if element is not None:
+                win.click_at(element["x"], element["y"])
+                return f"Abro {label}."
+        if win.launch(key or "", app):
+            return f"Abro {label}."
+        return FAILED_LINE
 
     def _run(self, actions: list[dict]) -> str | None:
         win = self._win()
+        line = None
         for action in actions:
             kind = action["do"]
-            if kind in ("type", "run") and win.foreground_is_jota():
-                return FAILED_LINE
+            if kind in ("type", "run", "key") and is_jota_title(win.title_of(win.foreground())):
+                win.hide_jota()
+                time.sleep(0.3)
             if kind == "open":
-                if not win.launch(action["app"]):
-                    return FAILED_LINE
-                time.sleep(1.5)
+                line = self._open(action["app"])
+                if line == FAILED_LINE:
+                    return line
             elif kind == "click":
-                win.click(action["x"], action["y"], action["button"], action["double"])
+                if "target" in action:
+                    element = match_element(action["target"], self._scan())
+                    if element is None:
+                        return _missing(f"No encuentro {action['target']} en la pantalla.", action)
+                    win.click_at(element["x"], element["y"], action["button"], action["double"])
+                else:
+                    win.click_at(action["x"], action["y"], action["button"], action["double"])
+            elif kind == "focus":
+                hwnd = self._find_window(action["target"])
+                if hwnd is not None:
+                    win.focus(hwnd)
+                else:
+                    element = match_element(action["target"], self._scan())
+                    if element is None:
+                        return _missing(f"No encuentro {action['target']}.", action)
+                    win.click_at(element["x"], element["y"])
+            elif kind == "close":
+                hwnd = self._find_window(action["target"]) if action.get("target") else win.foreground()
+                if not hwnd or is_jota_title(win.title_of(hwnd)):
+                    return f"No encuentro {action.get('target') or 'la ventana'}."
+                win.close_window(hwnd)
+            elif kind == "search":
+                if win.class_of(win.foreground()) != "Chrome_WidgetWin_1" or is_jota_title(win.title_of(win.foreground())):
+                    if self._open("navegador") == FAILED_LINE:
+                        return FAILED_LINE
+                    time.sleep(2.0)
+                win.keys("ctrl+l")
+                time.sleep(0.2)
+                win.type_text(action["text"])
+                win.keys("enter")
+                line = f"Busco {action['text']}."
             elif kind == "type":
                 win.type_text(action["text"])
             elif kind == "run":
-                time.sleep(0.3)
-                if win.foreground_class() not in TERMINAL_CLASSES:
+                time.sleep(0.2)
+                if (win.class_of(win.foreground()) not in TERMINAL_CLASSES
+                        or win.foreground() == getattr(win, "own_console", None)):
                     return NO_TERMINAL_LINE
                 win.type_text(action["command"])
                 win.keys("enter")
@@ -586,8 +1125,8 @@ class Desktop:
                 win.scroll(action["amount"])
             elif kind == "wait":
                 time.sleep(action["seconds"])
-            time.sleep(0.25)
-        return None
+            time.sleep(0.15)
+        return line
 
     async def leave(self) -> None:
         self.active, self.pending = False, None
@@ -605,9 +1144,11 @@ class Desktop:
                 except Exception:
                     pass
         self.active = False
-        model, self._model = self._model, None
+        if self._automation is not None and hasattr(self._automation, "close"):
+            self._automation.close()
+        models, self._models = self._models, set()
         unload = getattr(self.llm, "unload", None)
-        if model and unload is not None:
+        for model in models if unload is not None else ():
             try:
                 await unload(model)
             except Exception:

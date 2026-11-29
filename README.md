@@ -332,18 +332,23 @@ le cayó una manzana en la cabeza, justo cuando dice «manzana» aparece una man
 
 ## Usar el ordenador
 
-Jota puede usar el PC por ti, todo en local. Dile «abre la terminal», «abre Kali», «muéstrame el escritorio» o
-«controla mi ordenador»: se oculta, te deja el escritorio y sigue escuchando. Mientras tanto cada cosa que digas es una
-orden («abre el bloc de notas y escribe hola», «haz clic en el botón de guardar», «¿qué hay en la pantalla?»). Para
-órdenes que no son abrir una aplicación mira la pantalla principal con el modelo de visión local de Ollama (nunca uno
-en la nube). Para volver di «quiero hablar contigo», «vuelve» o «hablemos», y Jota reaparece a pantalla completa.
+Jota puede usar el PC por ti, todo en local. Dile «abre la terminal», «abre Kali», «toma el control» o «muéstrame el
+escritorio»: se minimiza, te deja el escritorio y sigue escuchando. Desde ahí cada cosa que digas es una orden, y mueve
+el puntero a la vista:
 
-- Antes de algo que borra, cierra, apaga, instala, envía, usa `sudo` o comandos parecidos, te dice qué va a hacer y
-  pregunta «¿Lo hago?». Contesta «sí» o «no» (la pregunta caduca al minuto). Los comandos solo se escriben si
-  hay una terminal delante.
-- Las capturas de pantalla viven solo en memoria: no se guardan en disco, no entran en el historial y no salen del
-  equipo. Al cerrar jotahcron se descarga el modelo de Ollama para que no quede nada de lo visto.
-- Se apaga con `"desktop": {"enabled": false}` en `config.json`; `max_side` fija el tamaño de la captura (1280).
+- «abre el bloc de notas y escribe hola», «cambia a la calculadora», «haz clic en siete», «doble clic en la papelera»,
+  «clic derecho en el escritorio», «presiona control más c», «dale enter», «baja», «sube», «minimiza», «maximiza»,
+  «busca el clima en Rosario», «ejecuta el comando ls -la», «cierra la ventana», «¿qué hay en la pantalla?».
+- Las órdenes comunes se resuelven al instante (menos de un segundo) leyendo los botones de la pantalla con la
+  accesibilidad de Windows; entiende nombres en español, inglés o portugués («siete», «Seven», «Sete»). Para lo que no
+  reconoce le pregunta al modelo local (unos segundos), y solo «¿qué hay en la pantalla?» usa una captura.
+- Para volver di «quiero hablar contigo», «vuelve» o «hablemos», y Jota reaparece a pantalla completa.
+- Antes de cerrar ventanas o de algo que borra, apaga, instala, envía, usa `sudo` o comandos parecidos, te dice qué va
+  a hacer y pregunta «¿Lo hago?». Contesta «sí» o «no» (la pregunta caduca al minuto). Los comandos solo se escriben
+  si hay una terminal delante, y nunca en la ventana de jotahcron.
+- Lo que ve vive solo en memoria: no se guarda en disco, no entra en el historial y nunca va a un modelo en la nube.
+  Al cerrar jotahcron se descargan los modelos de Ollama que lo vieron para que no quede nada.
+- Se apaga con `"desktop": {"enabled": false}` en `config.json`; `max_side` fija el tamaño de la captura (768).
 
 ## Mirar desde otros dispositivos
 

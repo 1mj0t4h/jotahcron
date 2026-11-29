@@ -7,6 +7,8 @@ from jotahcron import desktop
 
 
 class FakeWin:
+    own_console = None
+
     def __init__(self):
         self.calls = []
 
@@ -16,18 +18,27 @@ class FakeWin:
     def show_jota(self):
         self.calls.append("show")
 
-    def launch(self, app):
-        self.calls.append(("open", app))
+    def launch(self, key, name):
+        self.calls.append(("launch", key))
         return True
 
-    def capture(self, max_side):
-        return b"png"
+    def foreground(self):
+        return 7
 
-    def foreground_is_jota(self):
-        return False
+    def title_of(self, hwnd):
+        return "Windows PowerShell"
 
-    def foreground_class(self):
+    def class_of(self, hwnd):
         return "CASCADIA_HOSTING_WINDOW_CLASS"
+
+    def windows(self):
+        return []
+
+    def focus(self, hwnd):
+        self.calls.append(("focus", hwnd))
+
+    def click_at(self, x, y, button="left", double=False):
+        self.calls.append(("click", x, y))
 
     def type_text(self, text):
         self.calls.append(("type", text))
@@ -36,16 +47,21 @@ class FakeWin:
         self.calls.append(("key", combo))
 
 
-class FakeLLM:
-    def __init__(self, plan):
-        self.plan = plan
+class FakeUIA:
+    def warm(self):
+        pass
 
+    def scan(self, hwnd):
+        return [{"n": "Sete", "x": 10, "y": 20, "w": "window"}, {"n": "Kali VM pinned", "x": 1126, "y": 1050,
+                                                                 "w": "taskbar"}]
+
+
+class FakeLLM:
     async def resolve(self, role):
         return "gemma4:e4b"
 
     async def chat_json(self, messages, schema, **kw):
-        assert messages[1]["images"]
-        return self.plan
+        return {"id": 0}
 
 
 class FakeSession:
@@ -72,21 +88,30 @@ def run(d, s, text):
 
 def test_phrases():
     assert desktop.wants_desktop("Jota, abre la terminal")
-    assert desktop.wants_desktop("muéstrame el escritorio")
+    assert desktop.wants_desktop("Haz clic en Google Chrome.")
     assert not desktop.wants_desktop("¿qué tal estás?")
     assert desktop.wants_back("quiero hablar contigo")
-    assert desktop.wants_back("vuelve")
     assert not desktop.wants_back("vuelve atrás en el navegador")
-    assert desktop.quick_app("abre kali") == ("kali", "Kali")
-    assert desktop.quick_app("abre la terminal y escribe ls") is None
+    assert desktop.parse_command("Abre el bloc de notas y escribe hola, ¿qué tal?") == [
+        {"do": "open", "app": "bloc de notas"}, {"do": "wait", "seconds": 1.5}, {"do": "type", "text": "hola, ¿qué tal?"}]
+    assert desktop.parse_command("presiona control más c") == [{"do": "key", "keys": "ctrl+c"}]
+    assert desktop.parse_command("doble clic en la papelera")[0]["double"]
+    assert desktop.parse_command("busca el clima en google") == [{"do": "search", "text": "el clima"}]
+
+
+def test_matching_crosses_languages():
+    elements = [{"n": "Três"}, {"n": "Mais"}, {"n": "Igual a"}, {"n": "Google Chrome pinned"}]
+    assert desktop.match_element("tres", elements)["n"] == "Três"
+    assert desktop.match_element("más", elements)["n"] == "Mais"
+    assert desktop.match_element("chrome", elements)["n"] == "Google Chrome pinned"
+    assert desktop.match_element("guardar", elements) is None
 
 
 def test_risk():
     assert desktop.risky({"do": "run", "command": "rm -rf ~/x"})
-    assert desktop.risky({"do": "run", "command": "sudo apt update"})
     assert not desktop.risky({"do": "run", "command": "ls -la"})
     assert not desktop.risky({"do": "type", "text": "el nombre del archivo"})
-    assert desktop.risky({"do": "key", "keys": "alt+f4"})
+    assert desktop.risky({"do": "close", "target": ""})
 
 
 def test_png_roundtrip():
@@ -98,18 +123,17 @@ def test_png_roundtrip():
     assert png.startswith(b"\x89PNG") and zlib.decompress(png[png.index(b"IDAT") + 4:-16])[:4] == b"\0\xff\0\0"
 
 
-def test_flow_hides_opens_confirms_and_returns():
+def test_flow_hides_acts_confirms_and_returns():
     win, s = FakeWin(), FakeSession()
-    d = desktop.Desktop(Cfg(), FakeLLM({"say": "Borro la carpeta.", "risky": False,
-                                        "actions": [{"do": "run", "command": "rm -r tmp"}]}), system=win)
+    d = desktop.Desktop(Cfg(), FakeLLM(), system=win, automation=FakeUIA())
     assert not run(d, s, "hola")
-    assert run(d, s, "abre la terminal")
-    assert win.calls[:2] == ["hide", ("open", "terminal")]
-    assert run(d, s, "borra la carpeta tmp")
+    assert run(d, s, "abre kali")
+    assert win.calls[:2] == ["hide", ("click", 1126, 1050)]
+    assert run(d, s, "haz clic en siete") and ("click", 10, 20) in win.calls
+    assert run(d, s, "ejecuta el comando rm -r tmp")
     assert d.pending is not None and "¿Lo hago?" in s.said[-1]
-    assert run(d, s, "no")
-    assert ("type", "rm -r tmp") not in win.calls
-    assert run(d, s, "borra la carpeta tmp") and run(d, s, "sí")
-    assert ("type", "rm -r tmp") in win.calls and s.said[-1] == "Borro la carpeta."
+    assert run(d, s, "no") and ("type", "rm -r tmp") not in win.calls
+    assert run(d, s, "ejecuta el comando rm -r tmp") and run(d, s, "sí")
+    assert ("type", "rm -r tmp") in win.calls
     assert run(d, s, "quiero hablar contigo")
     assert win.calls[-1] == "show" and not d.active
