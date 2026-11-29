@@ -184,6 +184,10 @@ class Runtime:
                                load_model=(load_speaker_model if real else None) if speaker == "auto" else speaker)
         self.session._system_prompt = prompts.drawings_prompt(
             self.session._system_prompt, lambda: cfg.get("visuals.enabled", True) is not False)
+        requests = visuals.DrawingRequests(web_dir / "vendor" / "visuals-es.json", lambda: visuals.images_folder(cfg))
+        self.session.drawings = lambda text: (cfg.get("visuals.enabled", True) is not False
+                                              and cfg.get("visuals.silent_requests", True) is not False
+                                              and requests.find(text) is not None)
         self.web_dir = web_dir
         self.characters_dir = characters_dir
         self.warmup = warmup

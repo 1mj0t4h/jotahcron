@@ -1071,6 +1071,9 @@ class Session:
             await self._finalize(turn)
 
     async def _gates(self, turn: ActiveTurn) -> bool:
+        drawings = getattr(self, "drawings", None)
+        if drawings is not None and drawings(turn.text):
+            return True
         if self._remembers() and await self._memory_gates(turn):
             return True
         if await self._style_gate(turn):

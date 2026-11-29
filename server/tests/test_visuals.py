@@ -134,3 +134,12 @@ def test_the_matcher_in_node():
     run = subprocess.run(["node", "--test", str(test)], capture_output=True, text=True, encoding="utf-8",
                          timeout=120, cwd=ROOT)
     assert run.returncode == 0, run.stdout[-4000:] + run.stderr[-2000:]
+
+
+def test_a_drawing_request_is_drawn_without_a_spoken_reply():
+    requests = visuals.DrawingRequests(ROOT / "web" / "vendor" / "visuals-es.json", lambda: ROOT / "nada")
+    assert requests.find("dibuja una mano") == "mano"
+    assert requests.find("muéstrame unos barcos") == "barco"
+    assert requests.find("quiero ver un gato") == "gato"
+    assert requests.find("¿por qué el cielo es azul?") is None
+    assert requests.find("háblame de los barcos") is None
