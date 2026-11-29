@@ -332,9 +332,10 @@ le cayó una manzana en la cabeza, justo cuando dice «manzana» aparece una man
 
 ## Usar el ordenador
 
-Jota puede usar el PC por ti, todo en local. Dile «abre la terminal», «abre Kali», «toma el control» o «muéstrame el
-escritorio»: se minimiza, te deja el escritorio y sigue escuchando. Desde ahí cada cosa que digas es una orden, y mueve
-el puntero a la vista:
+Jota se muestra como un badge: un círculo negro con la esfera dentro, centrado sobre lo que tengas detrás (el
+escritorio, una página), sin ventana cuadrada; fuera del círculo puedes hacer clic normalmente. Dile «abre la
+terminal», «abre Kali», «toma el control» o «muéstrame el escritorio»: el badge se va a la esquina inferior derecha, la
+pantalla se enmarca en verde, el puntero se pone verde y sigue escuchando. Desde ahí cada cosa que digas es una orden:
 
 - «abre el bloc de notas y escribe hola», «cambia a la calculadora», «haz clic en siete», «doble clic en la papelera»,
   «clic derecho en el escritorio», «presiona control más c», «dale enter», «baja», «sube», «minimiza», «maximiza»,
@@ -342,7 +343,9 @@ el puntero a la vista:
 - Las órdenes comunes se resuelven al instante (menos de un segundo) leyendo los botones de la pantalla con la
   accesibilidad de Windows; entiende nombres en español, inglés o portugués («siete», «Seven», «Sete»). Para lo que no
   reconoce le pregunta al modelo local (unos segundos), y solo «¿qué hay en la pantalla?» usa una captura.
-- Para volver di «quiero hablar contigo», «vuelve» o «hablemos», y Jota reaparece a pantalla completa.
+- Para volver di «quiero hablar contigo», «vuelve» o «hablemos»: se quita el borde verde y el badge vuelve al centro.
+- Con `"desktop": {"badge": false}` Jota vuelve a ocupar toda la pantalla y se minimiza al controlar. `badge_size` y
+  `badge_center_y` ajustan el círculo central (fracción del alto) y `dock_size` el de la esquina (píxeles).
 - Antes de cerrar ventanas o de algo que borra, apaga, instala, envía, usa `sudo` o comandos parecidos, te dice qué va
   a hacer y pregunta «¿Lo hago?». Contesta «sí» o «no» (la pregunta caduca al minuto). Los comandos solo se escriben
   si hay una terminal delante, y nunca en la ventana de jotahcron.

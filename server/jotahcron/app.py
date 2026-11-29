@@ -188,7 +188,7 @@ class Runtime:
         self.session.drawings = lambda text: (cfg.get("visuals.enabled", True) is not False
                                               and cfg.get("visuals.silent_requests", True) is not False
                                               and requests.find(text) is not None)
-        self.session.desktop = desktop.Desktop(cfg, self.llm)
+        self.session.desktop = desktop.Desktop(cfg, self.llm, hub=self.hub)
         self.web_dir = web_dir
         self.characters_dir = characters_dir
         self.warmup = warmup
@@ -216,6 +216,7 @@ class Runtime:
         if self.session.tts is not None:
             self.spawn(self.session.preload_voices())
         self.spawn(self._load_providers())
+        self.spawn(self.session.desktop.watch())
         self.voice.start(delay_s=PROVIDER_LOAD_DELAY_S)
         if self.knowledge is not None and self.knowledge.has_documents():
             self.spawn(self._index_documents())

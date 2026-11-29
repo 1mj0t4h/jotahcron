@@ -14,7 +14,7 @@ body {
   position: fixed;
   inset: 0;
   background: #000;
-  transition: filter 900ms var(--ease);
+  transition: filter 900ms var(--ease), transform 320ms var(--ease);
 }
 
 .stage.asleep {

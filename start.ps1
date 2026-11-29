@@ -185,6 +185,7 @@ function Get-HologramArguments {
         '--disable-background-timer-throttling',
         '--disable-renderer-backgrounding',
         '--disable-backgrounding-occluded-windows',
+        '--disable-direct-composition',
         ('--window-position={0},{1}' -f $Placement.X, $Placement.Y),
         ('--window-size={0},{1}' -f $Placement.Width, $Placement.Height)
     )

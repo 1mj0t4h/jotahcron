@@ -69,7 +69,8 @@ def test_browser_arguments_quote_paths_with_spaces():
         "--no-default-browser-check", "--disable-features=Translate,MediaRouter,OptimizationHints",
         "--disable-background-networking", "--disable-component-update", "--disable-sync",
         "--disable-domain-reliability", "--no-pings", "--disable-background-timer-throttling",
-        "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "--window-position=1920,0",
+        "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "--disable-direct-composition",
+        "--window-position=1920,0",
         "--window-size=1280,720", "--kiosk"]
 
 

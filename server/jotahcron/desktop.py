@@ -482,6 +482,11 @@ class Windows:
         self.ctypes, self.wt = ctypes, wintypes
         self.user32, self.gdi32 = ctypes.WinDLL("user32", use_last_error=True), ctypes.WinDLL("gdi32")
         self.dwmapi = ctypes.WinDLL("dwmapi")
+        self.user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                                             ctypes.c_int, wintypes.UINT]
+        self.user32.SetWindowRgn.argtypes = [wintypes.HWND, ctypes.c_void_p, wintypes.BOOL]
+        self.user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+        self.gdi32.CreateEllipticRgn.restype = ctypes.c_void_p
         self.dwmapi.DwmGetWindowAttribute.argtypes = [wintypes.HWND, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD]
         with_handles = {"GetDC": ([wintypes.HWND], ctypes.c_void_p),
                         "ReleaseDC": ([wintypes.HWND, ctypes.c_void_p], ctypes.c_int),
@@ -587,6 +592,50 @@ class Windows:
                 self.user32.SwitchToThisWindow(hwnd, True)
         self.hidden = []
 
+    def badge(self, dock: bool, look: dict) -> list[dict]:
+        shapes = []
+        work = self.wt.RECT()
+        self.user32.SystemParametersInfoW(48, 0, self.ctypes.byref(work), 0)
+        for hwnd in self.jota_windows():
+            rect = self.wt.RECT()
+            self.user32.GetWindowRect(hwnd, self.ctypes.byref(rect))
+            width, height = rect.right - rect.left, rect.bottom - rect.top
+            if width <= 0 or height <= 0:
+                continue
+            talk = look["size"] * height
+            if dock:
+                same = (rect.left, rect.top, rect.right) == (work.left, work.top, work.right)
+                gap = max(0, rect.bottom - work.bottom) if same else 0
+                size = look["dock_size"]
+                cx, cy = width - look["dock_margin"] - size / 2, height - gap - look["dock_margin"] - size / 2
+            else:
+                size, cx, cy = talk, width / 2, look["center_y"] * height
+            shapes.append({"hwnd": hwnd, "cx": cx, "cy": cy, "size": size, "width": width, "height": height,
+                           "scale": size / talk})
+        return shapes
+
+    def clip(self, hwnd: int, cx: float, cy: float, size: float) -> None:
+        half = size / 2
+        region = self.gdi32.CreateEllipticRgn(int(cx - half), int(cy - half), int(cx + half) + 1, int(cy + half) + 1)
+        self.user32.SetWindowRgn(hwnd, region, True)
+        self.user32.SetWindowPos(hwnd, -1, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
+
+    def unclip(self) -> None:
+        for hwnd in self.jota_windows():
+            self.user32.SetWindowRgn(hwnd, None, True)
+            self.user32.SetWindowPos(hwnd, -2, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
+
+    def focus_jota(self) -> None:
+        for hwnd in self.jota_windows():
+            if self.user32.IsIconic(hwnd):
+                self.user32.ShowWindow(hwnd, 9)
+            self.user32.SwitchToThisWindow(hwnd, True)
+
+    def focus_other(self) -> None:
+        others = self.windows()
+        if others:
+            self.focus(others[0][0])
+
     def screen_size(self) -> tuple[int, int]:
         return self.user32.GetSystemMetrics(0), self.user32.GetSystemMetrics(1)
 
@@ -669,7 +718,8 @@ class Windows:
             if (self.user32.IsWindowVisible(hwnd) and not self.user32.GetWindow(hwnd, 4) and not self._cloaked(hwnd)
                     and hwnd != self.own_console):
                 title = self._text_of(hwnd, self.user32.GetWindowTextW)
-                if title and not is_jota_title(title) and title not in ("Program Manager", "Windows Input Experience"):
+                if (title and not is_jota_title(title) and title not in ("Program Manager", "Windows Input Experience")
+                        and not self._text_of(hwnd, self.user32.GetClassNameW).startswith("JotahcronOverlay")):
                     found.append((hwnd, title))
             return True
 
@@ -853,8 +903,11 @@ class Automation:
 
 
 class Desktop:
-    def __init__(self, cfg: Any, llm: Any, *, system: Any = None, automation: Any = None):
-        self.cfg, self.llm = cfg, llm
+    def __init__(self, cfg: Any, llm: Any, *, hub: Any = None, system: Any = None, automation: Any = None,
+                 overlay: Any = None):
+        self.cfg, self.llm, self.hub = cfg, llm, hub
+        self._overlay = overlay
+        self._badged: set[int] = set()
         self._system = system
         self._automation = automation
         self.active = False
@@ -869,6 +922,67 @@ class Desktop:
         if self._system is None and sys.platform == "win32":
             self._system = Windows()
         return self._system
+
+    def _frame(self) -> Any:
+        if self._overlay is None and sys.platform == "win32":
+            from .overlay import Overlay
+
+            self._overlay = Overlay()
+        return self._overlay
+
+    def badge_on(self) -> bool:
+        return self.enabled() and self.cfg.get("desktop.badge", True) is not False
+
+    def _look(self) -> dict:
+        def number(key: str, default: float) -> float:
+            try:
+                return float(self.cfg.get(f"desktop.{key}", default) or default)
+            except (TypeError, ValueError):
+                return default
+        return {"size": number("badge_size", 0.55), "center_y": number("badge_center_y", 0.455),
+                "dock_size": number("dock_size", 180), "dock_margin": number("dock_margin", 28)}
+
+    async def _show_badge(self, dock: bool) -> None:
+        win = self._win()
+        if win is None:
+            return
+        if not self.badge_on():
+            await asyncio.to_thread(win.hide_jota if dock else win.show_jota)
+            return
+        look = self._look()
+        shapes = await asyncio.to_thread(win.badge, dock, look)
+        if shapes and self.hub is not None:
+            first = shapes[0]
+            await self.hub.broadcast({"type": "badge", "dock": dock, "ox": 0.5, "oy": look["center_y"],
+                                      "x": first["cx"] / first["width"], "y": first["cy"] / first["height"],
+                                      "scale": first["scale"]})
+            if dock:
+                await asyncio.sleep(0.35)
+        for shape in shapes:
+            await asyncio.to_thread(win.clip, shape["hwnd"], shape["cx"], shape["cy"], shape["size"])
+        self._badged = {shape["hwnd"] for shape in shapes}
+
+    async def watch(self) -> None:
+        while True:
+            await asyncio.sleep(2.0)
+            win = self._win()
+            if win is None or not self.badge_on():
+                continue
+            try:
+                hwnds = set(await asyncio.to_thread(win.jota_windows))
+                if hwnds - self._badged:
+                    await self._show_badge(self.active)
+            except Exception as exc:
+                log.warning("desktop: badge failed: %s", exc)
+
+    async def _enter(self) -> None:
+        win = self._win()
+        await self._show_badge(True)
+        frame = self._frame()
+        if frame is not None:
+            frame.show()
+        if self.badge_on():
+            await asyncio.to_thread(win.focus_other)
 
     def _uia(self) -> Any:
         if self._automation is None and sys.platform == "win32":
@@ -907,8 +1021,8 @@ class Desktop:
             uia = self._uia()
             if uia is not None:
                 asyncio.get_running_loop().run_in_executor(None, uia.warm)
-            await asyncio.to_thread(win.hide_jota)
-            await asyncio.sleep(0.3)
+            await self._enter()
+            await asyncio.sleep(0.2)
             if is_pure_enter(text):
                 await session._speak_lines(turn, ENTER_LINE, logged=False)
                 return True
@@ -1072,7 +1186,7 @@ class Desktop:
         for action in actions:
             kind = action["do"]
             if kind in ("type", "run", "key") and is_jota_title(win.title_of(win.foreground())):
-                win.hide_jota()
+                win.focus_other()
                 time.sleep(0.3)
             if kind == "open":
                 line = self._open(action["app"])
@@ -1130,20 +1244,26 @@ class Desktop:
 
     async def leave(self) -> None:
         self.active, self.pending = False, None
+        if self._overlay is not None:
+            self._overlay.hide()
         win = self._win()
         if win is not None:
-            await asyncio.to_thread(win.show_jota)
+            await self._show_badge(False)
+            await asyncio.to_thread(win.focus_jota)
 
     async def close(self) -> None:
         self.pending = None
-        if self.active:
-            win = self._win()
-            if win is not None:
-                try:
-                    await asyncio.to_thread(win.show_jota)
-                except Exception:
-                    pass
+        if self._overlay is not None:
+            self._overlay.close()
+        win = self._win() if self.active or self._badged else None
+        if win is not None:
+            try:
+                await asyncio.to_thread(win.show_jota)
+                await asyncio.to_thread(win.unclip)
+            except Exception:
+                pass
         self.active = False
+        self._badged = set()
         if self._automation is not None and hasattr(self._automation, "close"):
             self._automation.close()
         models, self._models = self._models, set()
