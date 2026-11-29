@@ -67,7 +67,8 @@ export function createLexicon(index, own = []) {
       if (typeof found[0] === 'string' && found[0].startsWith('svg:')) {
         return { key, kind: 'svg', emoji: null, url: `/vendor/drawings/${found[0].slice(4)}.svg` };
       }
-      return { key, kind: 'emoji', emoji: found.map((i) => emoji[i]).filter(Boolean), url: null };
+      const files = found.map((i) => index?.files?.[i]).filter(Boolean).map((f) => `/vendor/twemoji/${f}.svg`);
+      return { key, kind: 'emoji', emoji: found.map((i) => emoji[i]).filter(Boolean), url: null, files };
     },
   };
 }

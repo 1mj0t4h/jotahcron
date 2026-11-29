@@ -154,9 +154,14 @@ test('a missed drawing frees the turn; drawings can be turned off', () => {
   assert.equal(normalizeConfig({ gap_s: 'x' }).gap_s, DEFAULTS.gap_s);
 });
 
-test('the dictionary keeps things and leaves out faces, people, symbols and flags', () => {
+test('the dictionary keeps things, hands and flags and leaves out faces, people and symbols', () => {
   const all = new Set(INDEX.emoji);
   assert.ok(INDEX.emoji.length > 700);
   for (const e of ['🍎', '🐄', '🚜', '☀️', '🌳', '🎸', '🔨', '🚀']) assert.ok(all.has(e), e);
-  for (const e of ['😀', '👍', '👩', '❤️', '➡️', '🇦🇷', '🕐', '#️⃣', '👍🏽', '♻️']) assert.ok(!all.has(e), e);
+  for (const e of ['✋', '👍', '🇦🇷', '🇲🇽']) assert.ok(all.has(e), e);
+  for (const e of ['😀', '👩', '🖕', '➡️', '🕐', '#️⃣', '👍🏽', '♻️']) assert.ok(!all.has(e), e);
+  const lex = createLexicon(INDEX);
+  assert.equal(lex.lookup('bandera de argentina').emoji[0], '🇦🇷');
+  assert.equal(lex.lookup('mano').emoji[0], '✋');
+  assert.match(lex.lookup('mano').files[0], /^\/vendor\/twemoji\/270b\.svg$/);
 });

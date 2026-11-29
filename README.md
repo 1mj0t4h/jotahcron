@@ -303,20 +303,21 @@ le cayó una manzana en la cabeza, justo cuando dice «manzana» aparece una man
   Un retrato se desvanece mientras una nube de puntos de colores sale de él y forma el
   dibujo, que queda grande, nítido y brillante donde estaba la cara; luego todo vuelve. Alrededor, negro total.
   Funciona en todos los modos de pantalla (también Pepper, pirámide y abanico, con la calibración) y en el teléfono.
-- **De dónde salen:** de los emoji a color que ya trae el sistema (Windows, el iPhone): unos 800 dibujos de cosas
-  (animales, plantas, comida, lugares, vehículos, el tiempo y el cielo, objetos, herramientas, instrumentos,
-  deporte), con un diccionario en español que entiende plurales («las vacas»), nombres de varias palabras («oso
-  polar», «pelota de fútbol») y palabras de aquí (palta, frutilla, choclo, durazno, ananá, auto, celular,
-  computadora, colectivo, heladera). No usa caras, personas, gestos, corazones, símbolos ni banderas. Todo es local
-  e instantáneo: no genera imágenes ni le pregunta nada al modelo.
+- **De dónde salen:** de un juego de unos 1100 dibujos a color que viene en `web/vendor/twemoji` (Twemoji, licencia
+  CC-BY 4.0), así se ven igual en cualquier equipo y sin internet: animales, plantas, comida, lugares, vehículos, el
+  tiempo y el cielo, objetos, herramientas, instrumentos, deporte, manos y partes del cuerpo, y las banderas de todos
+  los países («la bandera de Argentina», «bandera de México»). Un diccionario en español entiende plurales («las
+  vacas»), nombres de varias palabras («oso polar», «pelota de fútbol») y palabras de aquí (palta, frutilla, choclo,
+  durazno, ananá, auto, celular, computadora, colectivo, heladera). No usa caras, personas ni símbolos. Todo es local
+  e instantáneo: no genera imágenes ni le pregunta nada al modelo. `tools/build_visuals_index.py` lo regenera.
 - **Cuándo dibuja:** no siempre, solo para dar una idea. Como mucho un dibujo por respuesta, uno cada 10 segundos,
   nunca el mismo dos veces seguidas y ninguno en respuestas muy cortas. Solo cuando la palabra se usa como cosa
   («una manzana», «el tractor», «de soja»), y nunca con palabras que casi siempre son otra cosa («sobre», «bajo»,
   «como», «sal», «llama», «vela», «tiempo»…). Si en tu pregunta nombraste algo que se puede dibujar, dibuja eso.
 - **Pedirle uno:** «muéstrame un tractor», «dibuja una casa», «quiero ver una vaca», «mostrame», «dibujame»,
-  «¿cómo es un ornitorrinco?». Lo dibuja apenas termina de entenderte y lo deja un poco más (6 segundos); el
-  personaje dice que te lo muestra y agrega un dato de eso («Te muestro un gato. Los gatos son animales muy
-  curiosos.»). No describe el dibujo, porque no lo ve: el dibujo lo elige la página por la palabra, siempre el
+  «¿cómo es un ornitorrinco?». Lo dibuja apenas termina de entenderte y lo deja un poco más (6 segundos), sin
+  contestar hablando, para que salga al instante. Si en `config.json` pones `"visuals": {"silent_requests": false}`,
+  además dice que te lo muestra y agrega un dato de eso. No describe el dibujo, porque no lo ve: el dibujo lo elige la página por la palabra, siempre el
   mismo para cada cosa. Si le pides detalles («un gato sentado con ojos verdes»), dibuja el gato de siempre y dice
   solo «un gato». Antes inventaba cómo se veía (en 22 de 24 pedidos de prueba; ahora en ninguno).
 - **Tus propias imágenes:** pon un `.png`, `.jpg`, `.webp` o `.svg` en `kb/imagenes/` con el nombre de la palabra:

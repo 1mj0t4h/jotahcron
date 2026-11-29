@@ -6,6 +6,7 @@ import re
 import sys
 import tempfile
 import unicodedata
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -20,13 +21,19 @@ URLS = {
        for v in VARIANTS},
     **{f"der-{v}.json": (f"https://cdn.jsdelivr.net/npm/cldr-annotations-derived-full@{CLDR_VERSION}/annotationsDerived/"
                          f"{v}/annotations.json") for v in VARIANTS},
-    "emoji-test.txt": f"https://unicode.org/Public/emoji/{EMOJI_VERSION}/emoji-test.txt",
+    "emoji-test.txt": f"https://www.unicode.org/Public/{EMOJI_VERSION}.0/emoji/emoji-test.txt",
 }
 
+BODY_SUBGROUPS = {"hand-fingers-open", "hand-fingers-partial", "hand-single-finger", "hand-fingers-closed", "hands",
+                  "body-parts"}
+FLAG_SUBGROUPS = {"flag", "country-flag", "subdivision-flag"}
+TWEMOJI_VERSION = "17.0.3"
+TWEMOJI_URL = f"https://cdn.jsdelivr.net/gh/jdecked/twemoji@{TWEMOJI_VERSION}/assets/svg/{{}}.svg"
+TWEMOJI_DIR = ROOT / "web" / "vendor" / "twemoji"
 KEEP_GROUPS = {"Animals & Nature", "Food & Drink", "Travel & Places", "Activities", "Objects"}
 DROP_SUBGROUPS = {"time"}
 KEEP_ALSO = set("⌛⏳🤖👻👽💀💣🧠🫀🫁🦷🦴👣")
-DROP_ALSO = set("♠♥♦♣🀄🎴🃏🧿🪬🔣🎦🔅🔆📶📳📴🛗🏧🛐🕎🔯🧧🪅🎗🎫🎟🎐🎑🎋🎍🏮🪔🗳💮🏵")
+DROP_ALSO = set("🖕♠♥♦♣🀄🎴🃏🧿🪬🔣🎦🔅🔆📶📳📴🛗🏧🛐🕎🔯🧧🪅🎗🎫🎟🎐🎑🎋🎍🏮🪔🗳💮🏵")
 DROP_NAMES = re.compile(r"\b(hombre|mujer|persona|bandera|cara)\b")
 
 MAX_SHARED = 3
@@ -53,6 +60,9 @@ HAND = {
     "gato": "🐈", "pajaro": "🐦", "pez": "🐟", "flor": "🌸", "nube": "☁", "lluvia": "🌧", "rayo": "⚡",
     "arcoiris": "🌈", "nieve": "❄", "fuego": "🔥", "agua": "💧", "planeta tierra": "🌎", "cohete": "🚀",
     "telescopio": "🔭", "libro": "📖", "computador": "💻", "bombilla": "💡", "foco": "💡", "lampara": "💡",
+    "mano": "✋", "puño": "✊", "pulgar": "👍", "brazo": "💪", "pie": "🦶", "pierna": "🦵", "oreja": "👂", "nariz": "👃",
+    "corazon": "❤", "corazones": "❤", "ojo": "👁", "ojos": "👀", "boca": "👄", "lengua": "👅",
+    "bandera": "🚩", "banderita": "🚩", "banderin": "🚩",
 }
 
 
@@ -91,6 +101,10 @@ def kept(emoji: str, group: str, subgroup: str) -> bool:
         return False
     if base in KEEP_ALSO or emoji in KEEP_ALSO:
         return True
+    if group == "Flags":
+        return subgroup in FLAG_SUBGROUPS
+    if group == "People & Body":
+        return subgroup in BODY_SUBGROUPS
     return group in KEEP_GROUPS and subgroup not in DROP_SUBGROUPS
 
 
@@ -114,20 +128,61 @@ def usable(key: str) -> bool:
     return 0 < len(words) <= MAX_WORDS and len(key) >= 3 and re.fullmatch(r"[a-z ]+", key) is not None
 
 
+def twemoji_name(emoji: str) -> str:
+    text = emoji if "‍" in emoji else emoji.replace("️", "")
+    return "-".join(f"{ord(c):x}" for c in text)
+
+
+def twemoji_file(emoji: str) -> str | None:
+    for name in dict.fromkeys((twemoji_name(emoji), twemoji_name(emoji.replace("️", "")))):
+        if (TWEMOJI_DIR / f"{name}.svg").is_file():
+            return name
+    return None
+
+
+def fetch_twemoji(emoji_list: list[str]) -> None:
+    TWEMOJI_DIR.mkdir(parents=True, exist_ok=True)
+    for emoji in emoji_list:
+        if twemoji_file(emoji):
+            continue
+        for name in dict.fromkeys((twemoji_name(emoji), twemoji_name(emoji.replace("️", "")))):
+            try:
+                with urllib.request.urlopen(TWEMOJI_URL.format(name), timeout=30) as res:
+                    (TWEMOJI_DIR / f"{name}.svg").write_bytes(res.read())
+                break
+            except urllib.error.HTTPError:
+                continue
+
+
 def build(src: Path) -> dict:
     order = [e for e in parse_emoji_test(src / "emoji-test.txt") if kept(*e)]
     notes = load_annotations(src)
     emoji_list: list[str] = []
     weights: dict[str, dict[int, int]] = {}
-    for emoji, _, _ in order:
+    for emoji, group, _ in order:
         entry = notes.get(emoji.replace("️", ""))
         if not entry:
             continue
         names = {fold(n) for n in entry["tts"]}
-        if any(DROP_NAMES.search(n) for n in names) and emoji.replace("️", "") not in KEEP_ALSO:
+        flag = group == "Flags"
+        if not flag and any(DROP_NAMES.search(n) for n in names) and emoji.replace("️", "") not in KEEP_ALSO:
             continue
         index = len(emoji_list)
         emoji_list.append(emoji)
+        if flag:
+            for name in list(names):
+                head, sep, place = name.partition(":")
+                if not sep:
+                    continue
+                place = re.sub(r"[^a-z ]", " ", place)
+                place = " ".join(place.split())
+                names |= {f"{head} de {place}", f"{head} {place}", place}
+            if any(":" in n for n in names):
+                names = {n for n in names if ":" not in n}
+                for name in names:
+                    if usable(name):
+                        weights.setdefault(name, {})[index] = 4
+                continue
         for name in names:
             if usable(name):
                 weights.setdefault(name, {})[index] = 3
@@ -168,20 +223,25 @@ def build(src: Path) -> dict:
     return {
         "about": "Spanish word -> emoji for the drawings (README «Dibujos»), built by tools/build_visuals_index.py",
         "sources": {"cldr_annotations": CLDR_VERSION, "emoji": EMOJI_VERSION, "variants": list(VARIANTS),
-                    "license": "Unicode-3.0 (CLDR and emoji data); hand-made table and drawings: this project"},
+                    "twemoji": TWEMOJI_VERSION,
+                    "license": "Unicode-3.0 (CLDR and emoji data); Twemoji CC-BY-4.0 (web/vendor/twemoji); "
+                               "hand-made table and drawings: this project"},
         "emoji": emoji_list,
         "svg": sorted(set(svgs)),
+        "files": [twemoji_file(e) for e in emoji_list],
         "words": dict(sorted(words.items())),
     }
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Build the Spanish word -> emoji index for the drawings")
     parser.add_argument("--src", type=Path, default=Path(tempfile.gettempdir()) / "jotahcron-visuals-src",
                         help="folder for the downloads (default: one in the system's temp folder)")
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args()
     fetch(args.src)
+    index = build(args.src)
+    fetch_twemoji(index["emoji"])
     index = build(args.src)
     args.out.write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{len(index['emoji'])} drawings, {len(index['words'])} words -> {args.out} "

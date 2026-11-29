@@ -141,5 +141,6 @@ def test_a_drawing_request_is_drawn_without_a_spoken_reply():
     assert requests.find("dibuja una mano") == "mano"
     assert requests.find("muéstrame unos barcos") == "barco"
     assert requests.find("quiero ver un gato") == "gato"
+    assert requests.find("dibuja la bandera de Argentina") == "bandera de argentina"
     assert requests.find("¿por qué el cielo es azul?") is None
     assert requests.find("háblame de los barcos") is None

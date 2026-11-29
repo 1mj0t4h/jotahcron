@@ -98,6 +98,10 @@ export function imageCanvas(url) {
 export function drawingFor(entry) {
   if (!entry) return null;
   if (entry.kind === 'emoji') {
+    if (entry.files?.length) {
+      const fallback = entry.emoji;
+      return imageCanvas(entry.files[0]).then((canvas) => canvas || drawingFor({ ...entry, files: [], emoji: fallback }));
+    }
     for (const emoji of entry.emoji) {
       const canvas = emojiCanvas(emoji);
       if (canvas) return canvas;
