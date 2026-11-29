@@ -324,167 +324,11 @@ le cayó una manzana en la cabeza, justo cuando dice «manzana» aparece una man
   sección `visuals`: `hold_s` (4, cuánto dura el dibujo), `request_hold_s` (6, cuando lo pides), `gap_s` (10, el
   mínimo entre dos), `form_s` (0,7, lo que tarda en formarse), `back_s` (0,8, lo que tarda en volver) y `min_words`
   (5, las palabras mínimas de una respuesta para dibujar).
-- **Gráficas con números** (tu lote, el clima, el flete, el margen…): no son dibujos sino las escenas 3D del modo
-  Agrotech (tecla M, «Modos: Agrotech»); en un turno con escena no se dibuja nada.
-
-## Modos: Agrotech
-
-Un modo es el tema en el que trabaja Jota. Hay dos: **Normal** (como siempre) y **Agrotech** (el
-campo: tu lote, el clima, la logística y las finanzas, con escenas 3D). Más adelante se agregan otros.
-
-- **Cambiar de modo:** pulsa `X` en el holograma. Aparece «Modo» con la lista: `X` o las flechas para moverte,
-  `Enter` o el número (`1` Normal, `2` Agrotech) para elegir, `Esc` para salir sin cambiar nada. Se aplica al
-  momento, se cierra y aparece «Modo Agrotech» o «Modo Normal». Para volver, `X` y `1`: nunca queda pegado en
-  Agrotech. También se cambia en el panel → Opciones avanzadas → Modo. El teléfono no tiene selector: sigue a la PC.
-  El micrófono está en `M`.
-- **Por voz:** di solo «modo agrotech» o «modo normal» (también «modo agro», «pon el modo agrotech», «vuelve al
-  modo normal», «sal del modo agrotech», «Jota, modo agrotech»). Contesta al instante «Modo Agrotech.» o «Modo
-  normal.», sin pensar. Tiene que ser una frase corta, de seis palabras como mucho y solo con eso: «¿qué es el modo
-  agrotech?» o «pon el modo agrotech y dime cuántos camiones necesito» no cambian nada. Se apaga con
-  `vertical.voice_switch` en `config.json`. El cambio vale desde la pregunta siguiente: lo que está respondiendo no
-  se corta y cada personaje recuerda lo que venían hablando. «Agrotech» no es una palabra del español y el
-  reconocedor a veces escribe otra cosa («modo arte»); entonces no cambia nada. «Modo normal» lo entiende siempre, y
-  la tecla `X` es la forma segura.
-- **El lote: el Lote de prueba de LoTestigo.** El lote que trae el modo es el del proyecto LoTestigo: 86,7 hectáreas en Casilda, Santa Fe. No es un ejemplo inventado: jotahcron lo arma con los
-  archivos de ese proyecto y cada dato se dice como lo que es.
-  - **Real** (datos abiertos de la NASA y capas públicas que procesó LoTestigo): el contorno y la ubicación (33,08°
-    S, 61,19° O, a 80 metros de altura); la siembra del 7 de septiembre, con 6 días de margen, detectada por el
-    radar NISAR y verificada; el verdor (índice 0,34 el 31 de octubre, en subida desde 0,23, satélite HLS); la
-    lluvia (76 milímetros en los 30 días al 14 de noviembre, 16 por ciento menos de lo normal, y cada mes desde
-    mayo, satélite IMERG); el suelo (franco arcillo limoso, de SoilGrids, y 20,7 por ciento de humedad el 2 de
-    noviembre, satélite SMAP); el uso del suelo (cultivo cada año de 2020 a 2025, según MODIS); la trazabilidad
-    (un paso de siete: la siembra); y los chequeos territoriales (Casilda a 830 metros, todo el lote a menos de
-    3000 metros, donde la ley restringe la aplicación aérea de productos de clase A y B; el bosque nativo
-    protegido más cercano, a 1370 metros).
-  - **Estimado** (así lo dicen): que el cultivo es maíz, y las fechas que vienen (floración el 12 de diciembre,
-    cosecha el 10 de marzo).
-  - **De ejemplo** (LoTestigo no tiene esos datos del lote): el rinde esperado y por eso las toneladas y los
-    camiones, las zonas de vigor y la zona a revisar, el pronóstico y el riesgo de helada, las tareas, y toda la
-    logística y las finanzas (fletes, precios, costos, seguro, crédito).
-  - **Lo que no existe:** la rotación. MODIS ve que hubo cultivo cada año, no cuál; los personajes dicen «la
-    rotación no está registrada» y no inventan una.
-  - La lluvia y el verdor llegan hasta la fecha en que LoTestigo procesó el lote (mediados de noviembre): por eso
-    los personajes dicen «al 14 de noviembre» y no «este mes».
-- **Tus tres lotes:** además del de Casilda (maíz, datos reales de LoTestigo), el modo trae dos lotes de ejemplo:
-  **Rosario** (La Rinconada, en Zavalla: 120 hectáreas de soja de primera) y **Tandil** (El Mirador, en Gardey: 150
-  hectáreas de trigo, cerca de la cosecha). Cada uno tiene su campaña, clima, suelo, análisis y plan de fertilización,
-  rotación de cuatro campañas, trazabilidad, logística y finanzas.
-  - «Muéstrame mis lotes» o «¿qué lotes tengo?»: aparecen los tres dibujados y Jota los nombra y pregunta «¿Cuál?».
-  - Nombrar un lote («el de Rosario», «Tandil», «la Rinconada») lo elige: la escena muestra ese lote y Jota contesta
-    con sus datos. Si dices solo el nombre, te lo presenta y pregunta qué quieres saber.
-  - «Dime todo sobre el lote de Rosario»: un resumen completo de ese lote (estado del cultivo, lluvia, suelo y
-    fertilización, rotación, trazabilidad, rentabilidad y logística), sin el límite de dos frases.
-  - Comparaciones («¿cuál de mis lotes es más rentable?») las contesta con los tres.
-  - Fertilización: cuánto nitrógeno necesita el cultivo para el rinde esperado, cuánto aporta el suelo y el plan, y si
-    falta, cuántos kilos de urea más; si el fósforo está bajo y qué parte repone el plan. La soja fija su nitrógeno.
-  - Al nombrar otro lote, la primera respuesta tarda unos segundos más (el modelo lee los datos del lote nuevo).
-  - Los lotes están en `vertical/agrotech/` (`lote.rosario.ejemplo.json`, `lote.tandil.ejemplo.json`) y se listan en
-    `data.more` de `vertical.json`.
-- **Qué sabe Jota:** en Agrotech conoce tu lote y contesta con sus números, no con generalidades. Los números no
-  los inventa el modelo: los calcula jotahcron a partir del archivo del lote y se los da a Jota como frases listas
-  para decir. El modo tiene tres temas (tracks): **A, Logística** (camiones, días de cosecha, flete al acopio y al
-  puerto, silobolsas, el camino de tierra si llueve), **B, Finanzas** (margen, rinde de indiferencia, qué pasa si
-  baja el precio o el rinde, vender o guardar, seguro, crédito, compra conjunta) y **C, General** (el cultivo, la
-  lluvia, el suelo, la trazabilidad, la zona urbana, el bosque nativo, las fechas estimadas). Jota los ve todos.
-  Pregúntale: «¿Dónde está mi lote?», «¿Cuándo sembré?», «¿Cuántos camiones necesito para sacar la cosecha?»,
-  «¿Cuál es mi margen?», «¿Cómo viene el cultivo?».
-
-  Si creas personajes, puedes darle a cada uno un track con `"persona": "<id>"` en ese track de
-  `vertical/agrotech/vertical.json`: entonces ese personaje ve solo su track, al entrar lo dice («Hola, soy Ana.
-  Logística: fletes, acopio y puerto.») y Jota te dice quién ve cada cosa. Con `"handoff": true` en la sección
-  `vertical` de `config.json`, una pregunta clara del track de otro personaje la contesta directamente ese
-  personaje. Lo que no está en los datos (por ejemplo, el fósforo del suelo) lo dice: «no tengo ese dato». Un valor
-  de ejemplo se dice como tal («El pronóstico de ejemplo es de 38 milímetros»); si el modelo se saltea esas
-  palabras, jotahcron agrega «Es un dato de ejemplo.» al final de la frase. Lo estimado también: «La floración está
-  estimada para el 12 de diciembre», y si dice una fecha estimada sin aclararlo, jotahcron agrega «Es una fecha
-  estimada.». Lo que no es del campo («¿Cuál es la capital de Italia?») lo contesta como siempre, en dos frases como
-  mucho. La primera pregunta después de cambiar de modo puede tardar un par de segundos más; jotahcron lo prepara en
-  segundo plano apenas cambias, así que casi nunca se nota.
-- **Tus datos:** el lote que trae el modo (el de LoTestigo) está en `vertical/agrotech/lote.ejemplo.json`. Lo
-  arma `tools/agro_lot_from_lotestigo.py` leyendo la carpeta de LoTestigo, sin internet y sin cambiar nada allí:
-  `.venv\Scripts\python.exe tools\agro_lot_from_lotestigo.py --nasa ..\NASA` (la carpeta del proyecto; con `--ver`
-  solo muestra lo que encontró). Vuelve a correrlo cuando LoTestigo procese el lote otra vez (nuevas lluvias, una
-  cosecha detectada…). En el archivo, `"de_ejemplo"` lista las partes que todavía son de ejemplo; cuando cargues
-  un dato tuyo (el rinde, tus fletes, tus costos), cámbialo y quita esa parte de la lista: desde ahí se dice como
-  dato tuyo, sin «de ejemplo». Para usar otro lote, copia ese archivo a `kb/agrotech/lote.json`, cambia
-  los valores (hectáreas, rinde esperado, fechas de la campaña, lluvias, fletes, precio, costos, seguro, crédito…),
-  quita `"fuente"` (o pon la tuya) y deja en `"de_ejemplo"` solo lo que no completaste.
-  Las cuentas (toneladas, camiones, margen, riesgos) se hacen solas. jotahcron solo lee
-  ese archivo, nunca lo cambia, y lo vuelve a leer apenas lo guardas (en la pregunta siguiente). Solo lo usa si
-  está completo y bien: si falta algo, o un valor no tiene sentido (un rinde de 95 toneladas, una probabilidad de
-  140 por ciento, una fecha mal escrita), sigue con el lote que trae el modo y te dice qué está mal y dónde, en el panel, en la
-  línea «Modo» de la tecla `D` y en la lista de la tecla `X`. Por ejemplo: «No uso tu archivo
-  kb/agrotech/lote.json: «lote.hectareas» tiene que ser un número», o, si el archivo quedó mal escrito, la línea y
-  el error probable: «…en la línea 186, cerca de «"camino_cortado_dias": 2,»: sobra una coma antes de «}»», «un
-  número tiene coma decimal (va con punto: 86.7)», «no está guardado como UTF-8». Las fechas cuentan desde hoy:
-  cada día cambian los días que faltan. No es un documento: los personajes no lo buscan como a los demás archivos
-  de `kb/`, que siguen funcionando igual en todos los modos. Algunos detalles del archivo:
-  - Si copiaste el ejemplo y dejaste `"ejemplo": true`, se usan tus números, pero los personajes dicen que son de
-    ejemplo y el panel te avisa: cámbialo a `"ejemplo": false`.
-  - Los montos pueden estar en pesos: pon `"moneda": "pesos"` y `"simbolo_moneda": "$"`. Los personajes dicen
-    «pesos» y las escenas muestran «$». Las claves siguen llamándose `_us`.
-  - Las escenas muestran los números como los escribiste: si tu lote tiene 152,35 hectáreas o el precio es 185,5,
-    eso es lo que ves y lo que dice el personaje. Un nombre muy largo (del lote, del lugar, del puerto, de una
-    tarea) se acorta en la escena con puntos suspensivos; el personaje lo dice completo.
-  - `zona_baja` es el texto de la zona a revisar («la esquina norte», «el bajo del sur», «el sector noreste»): si
-    nombra un lado (norte, sur, este, oeste o sus combinaciones), la zona de vigor bajo se dibuja de ese lado del
-    lote; si no nombra ninguno, al norte.
-  - El contorno puede tener cualquier forma, también en L. Antes de la siembra y después de la cosecha el lote se
-    ve sin cultivo. Si el camino al acopio es todo asfaltado (`"km_de_tierra": 0`), la escena de caminos lo muestra
-    asfaltado y dice que la lluvia no lo corta.
-- **Quién es quién:** en Agrotech, cuando entra un personaje (o al prender el modo) aparece unos segundos su papel
-  arriba: «Jota · Agrotech», o el track del personaje que tenga uno («Ana · Logística»). En la pirámide no se
-  muestra: caería sobre la escena de la copia de arriba y solo se leería desde una cara.
-- **Las escenas:** mientras hablan del campo, el holograma muestra una escena 3D animada de lo que se nombra: tu
-  lote, el satélite, sanidad y monitoreo, clima y riesgo, la campaña, trazabilidad, la cosecha, el flete, el acopio,
-  el puerto, los caminos, el margen, los precios, los seguros, el crédito y las compras conjuntas. Lo que tú dices
-  muestra su escena enseguida, antes de que conteste, y se queda durante toda la respuesta: si preguntas «¿cuántos
-  camiones necesito?», el flete sigue ahí aunque la respuesta nombre la cosecha o el puerto. Si tu frase no nombra
-  ninguna escena, la muestra lo que dice el personaje, justo cuando nombra la palabra. Una escena a la vez: otra la
-  reemplaza recién después de 3 segundos; cuando termina de hablar queda 4 segundos más y se va; ninguna dura más
-  de 45 segundos. Si lo paras (un «no», `Esc`) la escena se va al momento. Lo que escribes en el panel también
-  muestra escenas. Cuando llamas a un personaje («pásame con Ana»), su saludo no trae escena ni dibujo, aunque
-  nombre su track entero: primero se ve al personaje, y la escena llega con tu pregunta.
-- **Qué palabras las muestran:** están en `vertical/agrotech/vertical.json` (cómo elegirlas, en
-  `vertical/README.md`). Tu lote es la escena general: aparece cuando no se nombra otra cosa («¿cómo está mi
-  lote?»), y cede ante cualquier otra («¿cuál es el margen de mi lote?» muestra el margen). Las palabras de todos
-  los días no muestran nada: «¿estás seguro?» no trae la escena de seguros; «¿cuánto sale el seguro?», sí. «La
-  cosecha» con Jota es la campaña (cuándo y cuánto falta); con un personaje del track A, la cosecha con sus
-  máquinas.
-- **Los decimales se dicen con coma y los miles sin punto:** en Agrotech, «86.7» se dice y se escribe «86,7»
-  («ochenta y seis coma siete»), aunque el modelo lo haya escrito con punto, también cuando la frase se corta justo
-  en medio del número. Los miles van sin punto en lo que dicen y en los subtítulos («12355 dólares»), porque una de
-  las voces lee «12.355» como un decimal; en las escenas se ven con punto («12.355 US$»).
-- **Cómo se ven las escenas:** una isla pequeña, como una maqueta, que flota sobre negro puro (sin cielo ni suelo
-  alrededor, así se ve bien en el Pepper ghost): tu lote con su forma real, el cultivo en la etapa de la campaña,
-  la cortina de árboles, el patio con silos y galpón, y encima los datos dibujados con luz (contornos, barras,
-  anillos, recorridos) y como mucho cuatro cifras grandes que cuentan hasta su valor («86,7 ha», «824 t»). La
-  isla gira despacio de un lado a otro para que se note la profundidad y todo se mueve (el cultivo se mece, los
-  camiones andan, la lluvia cae). Mientras hay escena, el personaje se corre a un costado, más chico, y sigue
-  hablando y moviéndose; cuando la escena se va, vuelve a su lugar. La escena queda arriba de los subtítulos, sin
-  taparse con ellos. En la pirámide y el abanico la escena va arriba y el personaje abajo; en un teléfono
-  vertical, igual. Con tres personajes a la vez no se muestran escenas. Cada
-  escena dice abajo a la izquierda de dónde sale lo que dibuja: «datos abiertos de la NASA» en las que muestran el
-  lote real (tu lote, el satélite, el clima, la campaña, la trazabilidad) y «datos de ejemplo» en las que dibujan
-  valores de ejemplo (sanidad por zonas, y todas las de logística y finanzas). Dentro de una escena real, la cifra
-  que es de ejemplo lo dice en su cartel («38 mm · próximos 7 días · ejemplo», «824 t · maíz · 9,5 t/ha ·
-  ejemplo») y la fecha estimada también («16 días · hasta floración · estimada»). La lluvia dice hasta qué día
-  llega («30 días al 14 nov») y la humedad del suelo, quién la midió («SMAP»).
-- **Escenas y dibujos:** en una respuesta con escena no hay dibujo (y un dibujo que estaba se va); en una sin escena
-  los dibujos funcionan como siempre: «muéstrame una vaca» dibuja una vaca también en Agrotech.
-- **En el panel:** Opciones avanzadas → Modo: «Normal» o «Agrotech» (la misma elección que `X`), el interruptor
-  «Escenas 3D» (apagado, el modo sigue pero no muestra escenas) y una línea que dice qué datos usa: «Lote de
-  prueba de LoTestigo. El lote, la siembra, el verdor, la lluvia, el suelo y la trazabilidad son reales (datos
-  abiertos de la NASA); el rinde, las tareas, las zonas de vigor, el pronóstico, la logística y las finanzas son
-  valores de ejemplo.», o «Tus datos (kb/agrotech/lote.json)» si pusiste tu propio archivo, y si algo anda mal,
-  qué. Con `D`, la línea «Modo» dice el modo,
-  los datos y la escena que se ve. Los tiempos se cambian en `config.json`, sección `vertical`: `scene_min_s` (3),
-  `scene_linger_s` (4) y `scene_max_s` (45).
 
 ## Mirar desde otros dispositivos
 
 Con `Q` el holograma muestra un código QR. Cualquier teléfono (iPhone o Android) conectado al mismo WiFi que la PC lo
-escanea con la cámara y ve y oye lo mismo que la PC: el holograma, los subtítulos, los dibujos, las escenas y la voz.
+escanea con la cámara y ve y oye lo mismo que la PC: el holograma, los subtítulos, los dibujos y la voz.
 Pueden mirar varios a la vez, y el cuadro del QR dice cuántos. Los que miran no tienen micrófono, ni teclas, ni panel:
 no pueden hablarle ni cambiar nada. La PC sigue escuchando y hablando como siempre (a diferencia de `T`, que pasa la
 conversación al teléfono).
@@ -578,12 +422,12 @@ cuatro pestañas, que también se recorren con las flechas, `Inicio` y `Fin`; al
 - **Opciones avanzadas**: los indicadores LLM, STT y TTS (en verde si están listos; al pulsarlos explican qué falla),
   «Decir» (que diga un texto tal cual, sin pensar), las personas y la memoria (con la memoria encendida: con quién
   habla, crear y borrar personas, «Olvidar un tema» y «Consolidar ahora»), y los ajustes de modelo, voz, audio (con
-  el modo de escucha y la fuerza del «no»), cámara, modo (ver «Modos: Agrotech») y pantalla, que se guardan solos en `config.json`. Lo que otras
+  el modo de escucha y la fuerza del «no»), cámara y pantalla, que se guardan solos en `config.json`. Lo que otras
   partes de esta guía llaman «Ajustes» está aquí. En «Cámara» se ve qué modelo mira y si el holograma tiene la cámara
   abierta.
 
 Lo que escribes en una casilla del panel nunca activa una tecla del holograma, y con un diálogo abierto tampoco
-(`Esc` cierra primero el diálogo). Fuera de eso, `M`, `X`, `C`, `S`, `K`, `D` y `?` siguen funcionando.
+(`Esc` cierra primero el diálogo). Fuera de eso, `M`, `C`, `S`, `K`, `D` y `?` siguen funcionando.
 
 **Historial** (con la memoria encendida). Si hay más de una persona, arriba se elige de quién (empieza por la que
 está hablando). Los botones de cada personaje y «Todos» eligen de quién se ve:
@@ -692,7 +536,6 @@ con estas teclas, y `?` las muestra en pantalla.
 | Tecla | Acción |
 |---|---|
 | `M` | encender o apagar el micrófono |
-| `X` | elegir el modo: Normal o Agrotech (ver «Modos: Agrotech») |
 | `C` | encender o apagar la cámara (el mismo ajuste que «Ver por la cámara» en el panel) |
 | `S` | abrir o cerrar el panel, a la derecha y encima del holograma |
 | `Espacio` (mantener) | hablar sin esperar a que te detecte; si está hablando, la para |
@@ -706,13 +549,12 @@ con estas teclas, y `?` las muestra en pantalla.
 | `D` | datos técnicos (estado, FPS, nivel del micrófono, tiempos) |
 | `?` o `H` | mostrar las teclas (cualquier tecla o un clic las oculta) |
 
-- Al pulsar `M` o `C` aparece un momento «Micrófono apagado», «Cámara encendida», etc.; al elegir un modo con `X`,
-  «Modo Agrotech» o «Modo Normal».
+- Al pulsar `M` o `C` aparece un momento «Micrófono apagado», «Cámara encendida», etc.
 - Arriba a la derecha, pequeñas y tenues, solo mientras hacen falta: un micrófono tachado si el micrófono está
   apagado, una cámara con un punto verde mientras la cámara está abierta (nunca se enciende sin esa señal) y una
   nube con un punto ámbar si se está usando el reconocimiento de voz del navegador, que necesita internet.
 - El cursor del ratón se oculta a los 2 segundos sin moverlo.
-- Con el panel abierto, `M`, `X`, `C`, `S`, `Esc`, `K`, `D` y `?` siguen funcionando, salvo mientras escribes en una
+- Con el panel abierto, `M`, `C`, `S`, `Esc`, `K`, `D` y `?` siguen funcionando, salvo mientras escribes en una
   casilla.
 - Si abres el holograma a mano en una pestaña normal, la primera tecla o el primer clic lo pone a pantalla
   completa. Ahí `Esc` sigue siendo del holograma; para salir de la pantalla completa, mantén pulsado `Esc`.
@@ -795,33 +637,6 @@ con estas teclas, y `?` las muestra en pantalla.
   te gusta cómo suena, cambia `reaction_speed` y `reaction_gain`, o deja solo «Okey…» (ver «Respuestas rápidas»).
   Con algunas voces el murmullo sale limpio más o menos dos de cada tres veces, así que al arrancar jotahcron lo
   intenta hasta seis veces y se queda con el más limpio. Si un día no le saliera, ese día dice «Okey…».
-- Agrotech, las escenas:
-  - En el abanico, mientras hay una escena, los subtítulos quedan encima del personaje chico (en un círculo no hay
-    lugar para la escena, el personaje y dos líneas de texto). En la pirámide los subtítulos cruzan la copia de
-    abajo, igual que en el modo Normal.
-  - Cuando empieza una escena la imagen se salta un cuadro (50 a 70 milésimas de segundo; la primera después de
-    abrir el holograma, hasta 135). Cuando se va, no.
-  - Solo el maíz y la soja tienen su propia planta; trigo, girasol y sorgo se ven con una planta genérica.
-  - Las escenas se probaron con Chrome sin ventana a 1280×720, 1920×1080 y con tamaño de teléfono (390×844). No se
-    probaron en un iPhone de verdad ni proyectadas: en un iPhone, si se traba con un personaje de foto y escenas a la
-    vez, baja la calidad a «baja».
-  - Con tres personajes a la vez no hay escenas, y su conversación no usa los datos del lote.
-- Agrotech, lo que dicen:
-  - El modelo es pequeño: los números los copia bien (no hace cuentas), pero con muchos datos a la vez puede
-    mezclar temas. Para un dato exacto, pregunta por el tema concreto («¿cuántos camiones necesito?»).
-  - El lote es real, pero no está al día: jotahcron no consulta a la NASA (funciona sin internet), usa lo que
-    LoTestigo dejó procesado a mediados de noviembre. La lluvia llega al 14 de noviembre y el verdor al 31 de
-    octubre, y así lo dicen. Para actualizarlo hay que volver a procesar el lote en LoTestigo y correr
-    `tools/agro_lot_from_lotestigo.py`.
-  - Siguen siendo de ejemplo, y se dicen como tales: el rinde (y por eso las toneladas y los camiones), las zonas
-    de vigor (la app de LoTestigo las pide en vivo a MODIS y no las guarda), el pronóstico, las tareas, y toda la
-    logística y las finanzas. La rotación no está registrada en ningún lado.
-  - Que un dato de ejemplo o una fecha estimada se digan como tales no depende del modelo (jotahcron lo agrega si
-    falta), pero ese agregado mira cifras y palabras conocidas: una respuesta que cuente el dato con otras palabras
-    y otro número se le puede escapar. En pantalla siempre figura: cada escena dice de dónde salen sus datos.
-  - Por voz, «modo agrotech» no siempre se reconoce (ver «Modos: Agrotech»); la tecla `X` siempre funciona.
-  - El micrófono del teléfono también puede cambiar el modo por voz (para jotahcron es tu voz); el selector y el
-    panel, no.
 - Solo se usa desde este equipo (`127.0.0.1`), con una conversación a la vez.
 
 ## Estructura del proyecto

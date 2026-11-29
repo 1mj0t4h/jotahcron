@@ -30,7 +30,7 @@ from .interfaces import STT, TTS, ForgetResult, Memory, MemoryStore, Person, Rel
 from .llm import LLMError
 from .personas import Persona, Registry
 from .text import (CLOSERS, COMPLETE, EMOJI, INCOMPLETE, TERMINATORS, PieceSplitter, SentenceSplitter,
-                   STOP_WORDS, decimal_comma, guess_emotion, is_echo, is_stop_word, open_for_speech, parse_confirmation,
+                   STOP_WORDS, guess_emotion, is_echo, is_stop_word, open_for_speech, parse_confirmation,
                    speakable, split_sentences, stop_word_spots, utterance_end, words)
 from .vision import Look
 
@@ -325,7 +325,6 @@ class Session:
         self._debate: Debate | None = None
         self.knowledge: Any = None
         self.voice_gate: Any = None
-        self.verticals: Any = None
         self._random = random.Random()
         self._reactions: dict[tuple, TTSAudio] = {}
         self._reactions_tts: Any = None
@@ -1039,10 +1038,6 @@ class Session:
                 await asyncio.wait({previous}, timeout=PREVIOUS_TURN_WAIT_S)
             if turn.kind != "greet":
                 turn.persona_id = self.personas.active_id
-            if turn.kind == "chat":
-                if self.verticals is not None and self.verticals.notice(turn.text):
-                    turn.metrics["lot"] = self.verticals.focus()
-                await self._sync_vertical()
             turn.announced = True
             await self._turn_state(turn, THINKING)
             if turn.kind == "say":
@@ -1080,20 +1075,10 @@ class Session:
             return True
         if await self._style_gate(turn):
             return True
-        if await self._mode_gate(turn):
-            return True
-        if await self._lots_gate(turn):
-            return True
         handled = await self._cast_gates(turn)
         if handled is not None:
             return handled
         target = self._switch_target(turn)
-        if target is None and self.verticals is not None and not characters.mentions(turn.text, self.personas):
-            target = self.verticals.handoff_target(turn.text, turn.persona_id)
-            if target is not None and self.personas.get(target) is not None and not self._personality():
-                turn.metrics["handoff"] = target
-                return await self._switch_now(turn, target, "handoff")
-            target = None
         if target is not None:
             if self._personality():
                 await self._leave(turn, target, utterance=turn.text, reason="voice")
@@ -1157,47 +1142,14 @@ class Session:
         await self._activate_persona(target_id, previous, reason)
         turn.persona_id = target_id
         turn.metrics.update(switch_from=previous, switch_ms=_ms_since(turn.arrived_at))
-        if reason == "handoff" or (reason == "voice" and characters.carries_request(turn.text, self.personas)):
+        if reason == "voice" and characters.carries_request(turn.text, self.personas):
             return False
-        line = ((self.verticals.greeting(target_id) if self.verticals is not None else None)
-                or GREETING_LINE.format(name=self._persona(target_id).name))
+        line = GREETING_LINE.format(name=self._persona(target_id).name)
         if reason == "voice":
             await self._log_request(turn, target_id, turn.text)
             await self._speak_lines(turn, line, logged=True)
         else:
             await self._speak_lines(turn, line, logged=False)
-        return True
-
-    async def _sync_vertical(self) -> None:
-        message = self.verticals.check() if self.verticals is not None else None
-        if message is not None:
-            await self.hub.broadcast(message)
-
-    async def _mode_gate(self, turn: ActiveTurn) -> bool:
-        if self.verticals is None:
-            return False
-        target = self.verticals.spoken_request(turn.text, self._names())
-        if target is None:
-            return False
-        turn.text_handled = True
-        if target != self.verticals.active_id():
-            self.cfg.patch({"vertical": {"active": target}})
-            log.info("mode: %s (voice)", target)
-        await self._sync_vertical()
-        turn.metrics["vertical"] = target
-        await self._speak_lines(turn, self.verticals.switch_line(target), logged=False)
-        return True
-
-    async def _lots_gate(self, turn: ActiveTurn) -> bool:
-        if self.verticals is None or self.verticals.active_id() == "normal" or self.style_language != "es":
-            return False
-        line = self.verticals.lots_reply(turn.text)
-        if not line:
-            return False
-        turn.metrics["lots_reply"] = True
-        await self._log_request(turn, turn.persona_id, turn.text)
-        await self._speak_lines(turn, line, logged=True)
-        self.schedule_prime(fresh=True)
         return True
 
     async def _greet(self, turn: ActiveTurn) -> None:
@@ -1633,13 +1585,6 @@ class Session:
         text = speakable(raw)
         if not text:
             return
-        if self.verticals is not None and self.verticals.active_id() != "normal" and self.style_language == "es":
-            before = next((c.text for c in reversed(turn.chunks) if not c.reaction), "")
-            text = decimal_comma(text, before)
-            if not open_end and logged:
-                who, said = persona_id or turn.persona_id, [c.text for c in turn.chunks if not c.reaction]
-                text += self.verticals.example_tail(who, text, said)
-                text += self.verticals.estimate_tail(who, text, said)
         speaker = persona_id or turn.persona_id
         voiced_text = open_for_speech(text, self._open_mark(speaker)) if open_end else text
         audio = await self._synthesize(turn, voiced_text, speaker)

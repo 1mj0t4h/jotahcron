@@ -7,9 +7,9 @@ const HOLO_DITHER = 0.04;
 const REAL_KNEE = 0.55;
 
 export const QUALITY = {
-  low: { maxPixelRatio: 1, samples: 0, sceneSamples: 2, glow: 0, glowGain: 0, particles: false, maxFps: 30 },
-  medium: { maxPixelRatio: 1.5, samples: 2, sceneSamples: 4, glow: 1, glowGain: 0.5, particles: true, maxFps: 30 },
-  high: { maxPixelRatio: 2, samples: 4, sceneSamples: 4, glow: 2, glowGain: 0.7, particles: true, maxFps: 60 },
+  low: { maxPixelRatio: 1, samples: 0, glow: 0, glowGain: 0, particles: false, maxFps: 30 },
+  medium: { maxPixelRatio: 1.5, samples: 2, glow: 1, glowGain: 0.5, particles: true, maxFps: 30 },
+  high: { maxPixelRatio: 2, samples: 4, glow: 2, glowGain: 0.7, particles: true, maxFps: 60 },
 };
 
 const QUALITY_GLOW = Object.fromEntries(Object.entries(QUALITY).map(([name, q]) => [name, q.glowGain]));
@@ -71,8 +71,6 @@ export class HoloPipeline {
     this.glowTargets = [];
     this.settings = null;
     this.canvasSize = '';
-    this.sceneBoost = false;
-    this.lastExtra = { triangles: 0, calls: 0 };
   }
 
   #material(fragmentShader, uniforms) {
@@ -97,7 +95,7 @@ export class HoloPipeline {
     if (mode === 'pyramid') srcW = srcH = Math.max(1, Math.round(Math.min(outW, outH) * (0.5 - PYRAMID_INNER)));
     if (mode === 'fan') srcW = srcH = Math.min(outW, outH);
 
-    const samples = this.sceneBoost ? Math.max(q.samples, q.sceneSamples ?? 0) : q.samples;
+    const samples = q.samples;
     const key = `${srcW}x${srcH}:${samples}:${q.glow}`;
     if (this.settings?.key !== key) {
       this.#disposeTargets();
@@ -172,7 +170,7 @@ export class HoloPipeline {
     this.uniforms.uShadows.value = shadows;
   }
 
-  render(avatarScene, effectsScene, camera, extra = null) {
+  render(avatarScene, effectsScene, camera) {
     const r = this.renderer;
     r.setRenderTarget(this.sceneTarget);
     r.setClearColor(0x000000, 0);
@@ -180,13 +178,6 @@ export class HoloPipeline {
     r.autoClear = false;
     if (this.fade.x >= 0) r.render(this.#quadWith(this.fadeMaterial), this.quadCamera);
     r.render(effectsScene, camera);
-    if (extra) {
-      r.clearDepth();
-      r.localClippingEnabled = true;
-      r.render(extra.scene, extra.camera);
-      r.localClippingEnabled = false;
-      this.lastExtra = { triangles: r.info.render.triangles, calls: r.info.render.calls };
-    }
     r.autoClear = true;
     r.setClearColor(0x000000, 1);
     if (this.settings.glow && !this.real) this.#glow();

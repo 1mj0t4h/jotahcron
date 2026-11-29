@@ -13,10 +13,6 @@ const STYLE = `
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;
   opacity:0;transition:opacity .45s ease;}
 .holo-caption.on{opacity:1;}
-.holo-title{position:absolute;left:6%;right:6%;top:4.5%;text-align:center;pointer-events:none;
-  font:600 clamp(18px,4.4vmin,54px)/1.25 "Segoe UI",system-ui,sans-serif;letter-spacing:.03em;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .4s ease;}
-.holo-title.on{opacity:1;}
 `;
 
 function injectStyle() {
@@ -43,17 +39,13 @@ export class Stage {
     this.caption = document.createElement('div');
     this.caption.className = 'holo-caption';
     this.caption.setAttribute('aria-live', 'polite');
-    this.title = document.createElement('div');
-    this.title.className = 'holo-title';
-    this.element.append(this.canvas, this.grid, this.caption, this.title);
+    this.element.append(this.canvas, this.grid, this.caption);
     container.appendChild(this.element);
     this.width = 1;
     this.height = 1;
     this.windowWidth = 1;
     this.windowHeight = 1;
     this.captionTimer = 0;
-    this.titleTimer = 0;
-    this.titleClearTimer = 0;
   }
 
   layout(calibration) {
@@ -82,32 +74,6 @@ export class Stage {
     } else {
       s.left = s.right = s.bottom = '';
     }
-    const t = this.title.style;
-    t.color = s.color;
-    t.textShadow = s.textShadow;
-    t.transform = s.transform;
-    t.display = mode === 'pyramid' ? 'none' : '';
-    if (mode === 'fan') {
-      const d = Math.min(this.width, this.height);
-      t.left = t.right = `${(this.width - d * 0.7) / 2}px`;
-      t.top = `${(this.height - d) / 2 + d * 0.06}px`;
-    } else {
-      t.left = t.right = t.top = '';
-    }
-  }
-
-  setTitle(text, seconds = 3.5) {
-    clearTimeout(this.titleTimer);
-    clearTimeout(this.titleClearTimer);
-    if (!text) {
-      this.title.classList.remove('on');
-      this.titleClearTimer = setTimeout(() => { this.title.textContent = ''; }, 450);
-      return;
-    }
-    this.title.textContent = text;
-    this.title.classList.add('on');
-    const ms = Math.max(0.5, Number(seconds) || 3.5) * 1000;
-    this.titleTimer = setTimeout(() => this.setTitle(null), ms);
   }
 
   setCaption(text) {
@@ -123,8 +89,6 @@ export class Stage {
 
   dispose() {
     clearTimeout(this.captionTimer);
-    clearTimeout(this.titleTimer);
-    clearTimeout(this.titleClearTimer);
     this.element.remove();
     if (this.addedHostClass) this.container.classList.remove('holo-host');
     if (this.positionedHost) this.container.style.position = '';

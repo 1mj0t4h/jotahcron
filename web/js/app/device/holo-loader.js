@@ -2,8 +2,7 @@ import { createStubHologram } from './holo-stub.js';
 
 const METHODS = ['setState', 'setAnalyser', 'setMouth', 'setMicLevel', 'setExpression', 'pulse', 'setCaption',
   'setDisplayConfig', 'getDisplayConfig', 'setCalibrating', 'loadAvatar', 'dispose'];
-const OPTIONAL = ['swapAvatar', 'setCast', 'setLayout', 'setSpeaker', 'castScreen', 'showVisual', 'clearVisual',
-  'showScene', 'clearScene', 'setTitle'];
+const OPTIONAL = ['swapAvatar', 'setCast', 'setLayout', 'setSpeaker', 'castScreen', 'showVisual', 'clearVisual'];
 
 export async function loadHologram(container, options) {
   try {
@@ -25,13 +24,6 @@ function guard(holo, kind) {
         return holo.info || {};
       } catch {
         return {};
-      }
-    },
-    get scene() {
-      try {
-        return holo.scene ?? null;
-      } catch {
-        return null;
       }
     },
   };

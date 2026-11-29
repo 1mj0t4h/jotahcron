@@ -15,8 +15,6 @@ import { createDrawer } from './drawer.js';
 import { keepScreenAwake } from './wake-lock.js';
 import { createCamera } from './camera.js';
 import { createVisuals } from './visuals.js';
-import { createScenes } from './scenes.js';
-import { createModeChooser } from './mode-chooser.js';
 import { createVoiceCalibration } from './voice-calibration.js';
 
 const BARGE_IN_FADE_S = 0.12;
@@ -31,7 +29,7 @@ const LAUNCHED = PAGE_FLAGS.has('kiosk') || PAGE_FLAGS.has('windowed');
 const REMOTE = !['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
 const VIEWER = REMOTE && PAGE_FLAGS.has('viewer');
 const EMBEDDED = PAGE_FLAGS.has('embed') && window.parent !== window;
-const EXIT_WORDS = /\b(dashboard|tablero|secinvestor)\b|^(jota )?((quiero|podemos|vamos a|dejame) )?(salir|sali|salgamos|volver|volve|volvamos|vuelve|regresar|regresa|cerrar|cerra|terminar|termina|chau)\b|\b(salir|volver|regresar|ir) (a|al) (la web|la pagina|el panel|inicio|la pantalla)\b/;
+const EXIT_WORDS = /\b(dashboard|tablero)\b|^(jota )?((quiero|podemos|vamos a|dejame) )?(salir|sali|salgamos|volver|volve|volvamos|vuelve|regresar|regresa|cerrar|cerra|terminar|termina|chau)\b|\b(salir|volver|regresar|ir) (a|al) (la web|la pagina|el panel|inicio|la pantalla)\b/;
 const CONFIG_POLL_MS = 5000;
 const SWAP_TIMEOUT_MS = 20000;
 
@@ -126,20 +124,13 @@ const holo = await loadHologram($('stage'), {
     toast(`Holograma: ${error?.message || error}`, 'error');
   },
 });
-let verticalMsg = null;
-const scenes = createScenes({
-  holo,
-  config: initialConfig.vertical,
-  nameOf: (id) => personas.find((p) => p.id === id)?.name ?? (persona?.id === id ? persona.name : id),
-  onChange: () => showVerticalHud(),
-});
-const visuals = createVisuals({ holo, config: initialConfig.visuals, blocked: (turn) => scenes.claims(turn) });
+const visuals = createVisuals({ holo, config: initialConfig.visuals });
 
 const hud = createHud($('hud'), {
   readInfo: () => {
     const info = holo.info;
     const kind = holo.kind === 'stub' ? 'orbe básico' : 'renderizador';
-    return { renderer: `${kind} · ${info.avatar ?? '—'}`, fps: info.fps, quality: info.quality, vertical: verticalText() };
+    return { renderer: `${kind} · ${info.avatar ?? '—'}`, fps: info.fps, quality: info.quality };
   },
 });
 
@@ -337,7 +328,6 @@ function setPersona(next) {
   const switched = persona?.id !== undefined && persona.id !== next.id;
   persona = { ...next, ...(personas.find((p) => p.id === next.id) || {}) };
   showCharacterText();
-  scenes.setPersona(persona.id);
   if (!refreshStage() && switched && !castable()) holo.pulse('glitch');
 }
 
@@ -346,7 +336,6 @@ function adoptConfig(config) {
   if (Array.isArray(config.personas?.list)) personas = config.personas.list;
   if (config.personas) trioEnabled = config.personas.trio === true;
   if (config.visuals) visuals.setConfig(config.visuals);
-  if (config.vertical) scenes.setConfig(config.vertical);
 }
 
 async function onPersona(next) {
@@ -390,7 +379,6 @@ function setCalibrating(on) {
   calibrating = on;
   holo.setCalibrating(on);
   if (on) drawer.close();
-  if (on) chooser.close();
 }
 
 function setCalibratingHere(on) {
@@ -413,7 +401,6 @@ const player = createPlayer(ctx, {
   onChunkStart(chunk) {
     holo.setSpeaker?.(chunk.persona);
     stanceStarts(chunk.persona);
-    scenes.chunkStarted(chunk);
     visuals.chunkStarted(chunk);
     if (!chunk.reaction) {
       caption = captionOpen && chunk.text ? `${caption} ${chunk.text}` : chunk.text;
@@ -427,7 +414,6 @@ const player = createPlayer(ctx, {
     }
   },
   onTurnEnd: (id, stopped) => {
-    scenes.turnEnded(id, stopped);
     visuals.turnEnded(id, stopped);
     caption = '';
     captionOpen = false;
@@ -811,10 +797,8 @@ function handleMessage(msg, data) {
       applyProviders(msg.providers);
       applyVision(msg.vision);
       setPhoneMode(msg.phone?.connected);
-      if (msg.vertical) onVertical(msg.vertical);
       break;
     case 'phone': setPhoneMode(msg.connected); break;
-    case 'vertical': onVertical(msg); break;
     case 'persona': onPersona(msg.persona); break;
     case 'layout': onLayout(msg); break;
     case 'stance': onStance(msg.persona, msg.value); break;
@@ -831,7 +815,6 @@ function handleMessage(msg, data) {
         leaveEmbed('voice');
         break;
       }
-      scenes.heard(msg);
       visuals.heard(msg);
       break;
     case 'audio':
@@ -842,7 +825,6 @@ function handleMessage(msg, data) {
       break;
     case 'interrupt':
       player.stop();
-      scenes.stop(msg.turn ?? null);
       pendingStances.clear();
       break;
     case 'person': holo.pulse('wake'); break;
@@ -873,7 +855,6 @@ function setServerState(state) {
   holo.setState(HOLO_STATE[serverState]);
   hud.set('state', STATE_TEXT[serverState]);
   refreshMicMode();
-  if (serverState === 'idle' && !player.active) scenes.idle();
 }
 
 const voiceCal = createVoiceCalibration({
@@ -890,7 +871,6 @@ const voiceCal = createVoiceCalibration({
     drawer.close();
     closePhone();
     showKeys(false);
-    chooser.close();
     player.stop(BARGE_IN_FADE_S);
     cancelDraft();
     if (vadOpen) socket.send({ type: 'vad', speaking: false });
@@ -968,7 +948,6 @@ function showKeys(on) {
 
 function intercept(key) {
   if (voiceCal.intercept(key)) return true;
-  if (chooser.intercept(key)) return true;
   if (!$('links').hidden) {
     if (key === '1' || key === 'escape') closeLinks();
     return true;
@@ -1005,7 +984,6 @@ function leaveEmbed(reason) {
 
 function interrupt() {
   player.stop(BARGE_IN_FADE_S);
-  scenes.stop();
   socket.send({ type: 'interrupt', reason: 'button' });
 }
 
@@ -1015,7 +993,6 @@ const keys = bindKeys({
   onCalibrationEnd: () => setCalibratingHere(false),
   onPushToTalk: VIEWER ? () => {} : setPushToTalk,
   actions: VIEWER ? { d: () => hud.toggle() } : {
-    x: () => openChooser(),
     m: toggleMute,
     c: toggleCamera,
     s: () => drawer.toggle(),
@@ -1048,69 +1025,11 @@ for (const type of ['pointerdown', 'pointerup', 'touchend', 'keydown']) {
 }
 
 window.addEventListener('pointerdown', (event) => {
-  if (chooser.isOpen) chooser.close();
-  else if (!$('keys').hidden) showKeys(false);
+  if (!$('keys').hidden) showKeys(false);
   else if (!$('phone').hidden) closePhone();
   else if (!$('viewer-qr').hidden) closeViewerQr();
   else if (drawer.open && !drawer.contains(event.target)) drawer.close();
 });
-
-const chooser = createModeChooser({
-  $,
-  toast,
-  onOpen() {
-    drawer.close();
-    closePhone();
-    showKeys(false);
-  },
-  async save(id) {
-    await api('PATCH', '/api/config', { vertical: { active: id } });
-    const seen = verticalMsg;
-    api('GET', '/api/vertical').then((view) => {
-      if (verticalMsg === seen) onVertical(view);
-    }).catch(() => {});
-  },
-  fetchVertical: () => api('GET', '/api/vertical'),
-});
-
-function openChooser() {
-  if (REMOTE || calibrating) return;
-  chooser.open();
-}
-
-function onVertical(msg) {
-  if (!msg || typeof msg !== 'object') return;
-  const before = verticalMsg?.active;
-  verticalMsg = msg;
-  scenes.setVertical(msg);
-  chooser.set(msg);
-  showVerticalHud();
-  if (before !== undefined && before !== msg.active) {
-    const name = (msg.modes || []).find((m) => m.id === msg.active)?.name || msg.active;
-    toast(`Modo ${name}`, 'info', { ms: 2400, key: 'vertical' });
-  }
-}
-
-function dataLabel(current) {
-  if (current.example) return 'datos de ejemplo';
-  if (current.own !== false) return 'tus datos';
-  const source = current.data?.fuente?.nombre;
-  return typeof source === 'string' && source ? `lote de ${source}` : 'datos del modo';
-}
-
-function verticalText() {
-  if (!verticalMsg) return 'normal';
-  const current = verticalMsg.active !== 'normal' ? verticalMsg.current : null;
-  if (!current) return verticalMsg.problem ? `normal · ${verticalMsg.problem}` : 'normal';
-  const shown = holo.scene;
-  const scene = shown ? `escena ${shown.id} (${shown.phase})` : (scenes.scene ? `escena ${scenes.scene.id}` : 'sin escena');
-  const text = `${current.name || current.id} · ${dataLabel(current)} · ${scene}`;
-  return verticalMsg.problem ? `${text} · ${verticalMsg.problem}` : text;
-}
-
-function showVerticalHud() {
-  hud.set('vertical', verticalText());
-}
 
 async function showPhone() {
   if (REMOTE) return;

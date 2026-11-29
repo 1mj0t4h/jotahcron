@@ -14,8 +14,6 @@ import { loadPhotoAvatar, isImageSource, NEUTRAL_LIPS } from './avatar-photo.js'
 import { DrawingLayer, sampleDrawing } from './drawing.js';
 import { EMOTIONS } from './motion.js';
 import { VISEMES } from './lipsync.js';
-import { SceneEngine } from './scenes/engine.js';
-import { sceneLayout, stagedPlace, avatarWindow, placeV, STAGE_MOVE_S } from './scenes/layout.js';
 
 
 const BUILTIN = new Map([['procedural', 'f'], ['procedural-f', 'f'], ['procedural-m', 'm'], ['procedural-n', 'orb'],
@@ -80,10 +78,6 @@ class Hologram {
   #drawing = new DrawingLayer();
   #visual = null;
   #visualPin = null;
-  #scenes;
-  #sceneView = null;
-  #staging = { p: 0, place: null };
-  #aspect = 16 / 9;
   #frameCost = { ms: 0 };
   #motion = new Motion();
   #lips = new LipSync();
@@ -122,13 +116,6 @@ class Hologram {
     key.position.set(0.5, 1.6, 2.0);
     this.#avatarScene.add(key, new THREE.AmbientLight(0xffffff, 0.35), this.#avatarRoot, this.#drawing.object3d);
     this.#effectsScene.add(this.#effects.group);
-    const renderer = this.#pipeline.renderer;
-    this.#scenes = new SceneEngine({
-      onError: (error) => this.#reportError(error),
-      getQuality: () => this.#display.quality,
-      anisotropy: Math.min(4, renderer.capabilities.getMaxAnisotropy?.() ?? 1),
-    });
-    this.#sceneView = { scene: this.#scenes.world, camera: this.#scenes.camera };
 
     this.#calibration = new Calibration(this.#stage, {
       getDisplay: () => this.#display,
@@ -212,7 +199,6 @@ class Hologram {
         this.#avatar?.update(step, pose, lips, this.#cues);
       }
       this.#updateVisual(dt, lips);
-      this.#updateScene(dt, lips);
       this.#effects.update(step, this.#time % 3600, {
         mic: frozen ? 0 : this.#mic,
         listening: !frozen && this.#state === 'listening',
@@ -222,7 +208,7 @@ class Hologram {
       const black = this.#fx.fade <= 0 && this.#fx.fadeTo <= 0;
       if (!black || !this.#blackShown) {
         const t0 = performance.now();
-        this.#pipeline.render(this.#avatarScene, this.#effectsScene, this.#camera, this.#scenes.active ? this.#sceneView : null);
+        this.#pipeline.render(this.#avatarScene, this.#effectsScene, this.#camera);
         this.#frameCost.ms += (performance.now() - t0 - this.#frameCost.ms) * 0.05;
       }
       this.#blackShown = black;
@@ -294,12 +280,8 @@ class Hologram {
     const d = this.#display;
     this.#stage.layout(d.calibration);
     const aspect = this.#pipeline.configure({ width: this.#stage.width, height: this.#stage.height, mode: d.mode, quality: d.quality });
-    this.#aspect = aspect;
     this.#camera.aspect = aspect;
     this.#camera.updateProjectionMatrix();
-    const staged = sceneLayout(d.mode, aspect);
-    this.#staging.place = staged.avatar;
-    this.#scenes.layout(staged.scene, aspect);
     this.#retarget();
     this.#reframe();
     this.#stage.styleCaption(d.look === 'real' ? null : d.tint, d.mode, d.effects.captions);
@@ -318,30 +300,10 @@ class Hologram {
     const frame = computeFrame(anchors, framing, this.#camera.aspect, margin);
     this.#camera.position.set(0, frame.camera.y, frame.camera.z);
     this.#camera.lookAt(0, frame.camera.y, anchors.depth);
-    const shrink = this.#stageCamera();
-    const focal = focalPixels(this.#pipeline.uniforms.uSrc.value.y) * shrink.s;
+    const focal = focalPixels(this.#pipeline.uniforms.uSrc.value.y);
     this.#effects.place(frame, focal);
     this.#avatar?.setPixelScale?.(focal);
-    this.#pipeline.fade.set(...this.#stagedFade(frame.fade, shrink));
-  }
-
-  #stageCamera() {
-    const camera = this.#camera;
-    const { p, place } = this.#staging;
-    if (p <= 0 || !place) {
-      if (camera.view?.enabled) camera.clearViewOffset();
-      return { x: 0, y: 0, s: 1 };
-    }
-    const now = stagedPlace(place, p);
-    const w = avatarWindow(now);
-    const a = this.#aspect;
-    camera.setViewOffset(a, 1, w.x * a, w.y, w.w * a, w.h);
-    return now;
-  }
-
-  #stagedFade(fade, place) {
-    if (fade[0] < 0 || place.s >= 1) return [fade[0], fade[1]];
-    return [placeV(fade[0], place), placeV(fade[1], place)];
+    this.#pipeline.fade.set(frame.fade[0], frame.fade[1]);
   }
 
   #applyLook() {
@@ -559,11 +521,10 @@ class Hologram {
       this.#castMove.blend);
     this.#camera.position.set(0, frame.camera.y, frame.camera.z);
     this.#camera.lookAt(0, frame.camera.y, solo.depth);
-    const shrink = this.#stageCamera();
-    const focal = focalPixels(this.#pipeline.uniforms.uSrc.value.y) * shrink.s;
+    const focal = focalPixels(this.#pipeline.uniforms.uSrc.value.y);
     this.#effects.place(frame, focal);
     for (const s of cast) s.avatar.setPixelScale?.(focal);
-    this.#pipeline.fade.set(...this.#stagedFade(frame.fade, shrink));
+    this.#pipeline.fade.set(frame.fade[0], frame.fade[1]);
   }
 
   #clearCast() {
@@ -649,52 +610,8 @@ class Hologram {
     else if (v.avatar.object3d) v.avatar.object3d.visible = true;
   }
 
-  #trioShown() {
-    return Boolean(this.#cast) && this.#layoutMode.mode === 'trio' && this.#display.mode === 'single';
-  }
-
-  #updateScene(dt, lips) {
-    const engine = this.#scenes;
-    if (engine.busy && this.#trioShown()) engine.clear();
-    if (engine.active || engine.busy) engine.update(this.#frozen ? 0 : dt, this.#state === 'speaking' ? lips?.open || 0 : 0);
-    const staging = this.#staging;
-    const want = engine.shown ? 1 : 0;
-    if (staging.p !== want) {
-      staging.p = want > staging.p ? Math.min(1, staging.p + dt / STAGE_MOVE_S) : Math.max(0, staging.p - dt / STAGE_MOVE_S);
-      this.#reframe();
-    }
-    if (engine.active !== this.#pipeline.sceneBoost) {
-      this.#pipeline.sceneBoost = engine.active;
-      this.#layout();
-    }
-  }
-
-  async showScene({ id, type, spec = null, data = null, persona = null, form = 0.6 } = {}) {
-    if (this.#disposed || this.#trioShown()) return false;
-    this.clearVisual();
-    try {
-      return await this.#scenes.show({ id, type: type ?? spec?.type ?? id, spec, data, persona, form });
-    } catch (error) {
-      this.#reportError(error);
-      return false;
-    }
-  }
-
-  clearScene({ instant = false } = {}) {
-    this.#scenes.clear({ instant });
-  }
-
-  get scene() {
-    return this.#scenes.state;
-  }
-
-  setTitle(text, seconds = 3.5) {
-    this.#stage.setTitle(text == null || text === '' ? null : String(text), seconds);
-  }
-
   showVisual({ source, seconds = 4, form = 0.7, back = 0.8, key = null, kind = 'drawing' } = {}) {
     if (!source || this.#disposed) return false;
-    if (this.#scenes.busy) return false;
     const next = {
       source, key, kind, seconds: Math.max(0, Number(seconds) || 0), form: Math.max(0.05, Number(form) || 0.7),
       back: Math.max(0.05, Number(back) || 0.8),
@@ -890,12 +807,12 @@ class Hologram {
         this.#visualPin = m == null ? null : clamp01(m);
       },
       scene: () => ({
-        ...this.#pipeline.lastExtra, memory: { ...this.#pipeline.renderer.info.memory },
-        renderMs: Math.round(this.#frameCost.ms * 100) / 100, staging: this.#staging.p,
+        memory: { ...this.#pipeline.renderer.info.memory },
+        renderMs: Math.round(this.#frameCost.ms * 100) / 100,
       }),
       bench: (n = 60) => this.#bench(n),
       info: () => ({
-        ...this.info, frozen: Boolean(this.#frozen), load: this.#lastLoad, kind: this.#kind(), scene: this.scene,
+        ...this.info, frozen: Boolean(this.#frozen), load: this.#lastLoad, kind: this.#kind(),
         visual: this.#visual && { ...this.visual, startedAt: this.#visual.startedAt, formedAt: this.#visual.formedAt },
       }),
     };
@@ -905,13 +822,11 @@ class Hologram {
     const pipeline = this.#pipeline;
     const gl = pipeline.renderer.getContext();
     const pixel = new Uint8Array(4);
-    const view = this.#scenes.active ? this.#sceneView : null;
-    pipeline.render(this.#avatarScene, this.#effectsScene, this.#camera, view);
+    pipeline.render(this.#avatarScene, this.#effectsScene, this.#camera);
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
     const t0 = performance.now();
     for (let i = 0; i < n; i++) {
-      this.#scenes.update(1 / 30, 0);
-      pipeline.render(this.#avatarScene, this.#effectsScene, this.#camera, view);
+      pipeline.render(this.#avatarScene, this.#effectsScene, this.#camera);
     }
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
     return Math.round(((performance.now() - t0) / n) * 100) / 100;
@@ -969,7 +884,6 @@ class Hologram {
     if (this.#cast) this.#clearCast();
     this.#avatar?.dispose();
     this.#avatar = null;
-    this.#scenes.dispose();
     this.#effects.dispose();
     this.#drawing.dispose();
     this.#pipeline.dispose();

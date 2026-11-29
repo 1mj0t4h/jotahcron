@@ -195,39 +195,6 @@ export function createSettings({ onSaved }) {
       line.dataset.state = state;
       line.textContent = text;
     },
-    setVertical(info) {
-      if (!info || typeof info !== 'object') return;
-      const modes = (Array.isArray(info.modes) ? info.modes : []).filter((m) => m && typeof m.id === 'string');
-      if (!modes.some((m) => m.id === 'normal')) modes.unshift({ id: 'normal', name: 'Normal' });
-      const box = $('vertical-modes');
-      const ids = [...box.querySelectorAll('input')].map((el) => el.value).join(' ');
-      if (ids !== modes.map((m) => m.id).join(' ')) {
-        box.replaceChildren(...modes.map((m) => h('label', { title: m.summary || '' },
-          h('input', { type: 'radio', name: 'vertical', value: m.id, 'data-path': 'vertical.active' }),
-          h('span', {}, m.name || m.id))));
-        controls = [...root.querySelectorAll('[data-path]')];
-      }
-      if (typeof info.active === 'string' && pending.vertical?.active === undefined) {
-        config = { ...config, vertical: { ...config.vertical, active: info.active } };
-      }
-      render({ only: 'vertical.' });
-      const line = $('vertical-status');
-      const current = info.active !== 'normal' ? info.current : null;
-      let text;
-      if (current?.example) {
-        text = `Datos de ejemplo. Para usar los tuyos, copia vertical/${current.id}/lote.ejemplo.json a kb/${current.id}/lote.json y edítalo.`;
-      } else if (current && current.own === false) {
-        const summary = typeof current.data?.fuente?.resumen === 'string' ? current.data.fuente.resumen : 'Datos del modo.';
-        text = `${summary} Para usar otro lote, copia vertical/${current.id}/lote.ejemplo.json a kb/${current.id}/lote.json y edítalo.`;
-      } else if (current) {
-        text = `Tus datos (kb/${current.id}/lote.json).`;
-      } else {
-        text = 'Modo normal: los personajes como siempre, sin escenas ni datos del campo.';
-      }
-      if (info.problem) text = `${text} ${info.problem}`;
-      line.dataset.state = info.problem ? 'warn' : current ? 'ready' : 'off';
-      line.textContent = text;
-    },
     setAvatars(avatars) {
       fillSelect($('avatar-select'), [{ value: 'auto', label: 'Automático' }, ...avatars.map((a) => ({
         value: a.kind === 'photo' && a.url ? a.url : a.id,

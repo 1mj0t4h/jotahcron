@@ -42,17 +42,6 @@ segundos en tu imagen.
 - jotahcron solo las lee y las muestra (también en el teléfono); nunca las cambia ni las busca como documentos. Las
   nuevas aparecen en unos 30 segundos, sin reiniciar.
 
-## Los datos de tu lote (`kb/agrotech/lote.json`)
-
-En el modo Agrotech (README, sección «Modos: Agrotech») los personajes contestan con los números de un lote: el
-que trae el modo es el Lote de prueba de LoTestigo. Para usar otro, copia `vertical/agrotech/lote.ejemplo.json` a
-`kb/agrotech/lote.json`, cambia los valores, quita `"fuente"` y deja en `"de_ejemplo"` solo las partes que no
-completaste con tus datos (las que queden ahí se dicen «de ejemplo»). jotahcron solo lo lee (nunca lo cambia), lo
-vuelve a leer apenas lo guardas y lo usa solo si está completo y bien; si no, sigue con el lote del modo y el panel
-dice qué falta o qué está mal. No es un documento: la
-búsqueda no lo lee (los `.json` no son documentos). Otros archivos que pongas en `kb/agrotech/` (notas, contratos,
-planillas) sí son documentos, como en cualquier otra carpeta, y se usan en todos los modos.
-
 ## Cómo los usa
 
 jotahcron parte cada documento en fragmentos de unos 700 caracteres (unos párrafos, o unas filas de una hoja). Con

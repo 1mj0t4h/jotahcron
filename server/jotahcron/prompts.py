@@ -53,18 +53,6 @@ def drawings_prompt(build: Callable[..., str], on: Callable[[], bool]) -> Callab
     return system
 
 
-VERTICAL_SEPARATOR = "\n\n"
-
-
-def vertical_prompt(build: Callable[..., str], block: Callable[[Any], str | None]) -> Callable[..., str]:
-    @functools.wraps(build)
-    def system(*args: Any, **kwargs: Any) -> str:
-        text = build(*args, **kwargs)
-        extra = block(args[0] if args else kwargs.get("persona"))
-        return text + VERTICAL_SEPARATOR + extra if extra else text
-    return system
-
-
 STOP_SEQUENCES = ("<context", "</context")
 
 

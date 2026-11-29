@@ -15,7 +15,6 @@
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/device.css">
   <link rel="stylesheet" href="/css/voice-calibration.css">
-  <link rel="stylesheet" href="/css/vertical.css">
   <script type="module" src="/js/app/device/main.js"></script>
 </head>
 <body>
@@ -45,7 +44,6 @@
     <h2 id="keys-title">Teclas</h2>
     <dl class="keys">
       <dt><kbd>M</kbd></dt><dd>Encender o apagar el micrófono</dd>
-      <dt><kbd>X</kbd></dt><dd>Elegir el modo: Normal o Agrotech</dd>
       <dt><kbd>1</kbd></dt><dd>Mostrar los QR de Instagram, X y GitHub</dd>
       <dt><kbd>Q</kbd></dt><dd>Mostrar un QR para que otros vean y oigan (sin hablar)</dd>
       <dt><kbd>C</kbd></dt><dd>Encender o apagar la cámara</dd>
@@ -132,21 +130,12 @@
       <button id="voice-cal-cancel" class="voice-cancel" type="button">Cancelar (Esc)</button></p>
   </section>
 
-  <section id="mode-sheet" class="mode-sheet" hidden aria-labelledby="mode-title">
-    <h2 id="mode-title">Modo</h2>
-    <ol id="mode-list" class="mode-list" role="listbox" aria-labelledby="mode-title"></ol>
-    <p id="mode-problem" class="mode-problem" role="alert" hidden></p>
-    <p class="keys-foot"><kbd>X</kbd> o las flechas para moverte, <kbd>Enter</kbd> o el número para elegir,
-      <kbd>Esc</kbd> para salir sin cambiar nada.</p>
-  </section>
-
   <aside id="hud" class="hud" hidden aria-label="Datos técnicos">
     <dl>
       <dt>Conexión</dt><dd data-hud="socket"></dd>
       <dt>Estado</dt><dd data-hud="state"></dd>
       <dt>Atención</dt><dd data-hud="attention"></dd>
       <dt>Personaje</dt><dd data-hud="persona"></dd>
-      <dt>Modo</dt><dd data-hud="vertical"></dd>
       <dt>Render</dt><dd data-hud="renderer"></dd>
       <dt>FPS</dt><dd data-hud="fps"></dd>
       <dt>Audio</dt><dd data-hud="audio"></dd>

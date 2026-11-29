@@ -130,16 +130,6 @@
     "back_s": 0.8,
     "min_words": 5
   },
-  "vertical": {
-    "active": "normal",
-    "dir": "vertical",
-    "scenes": true,
-    "scene_min_s": 3,
-    "scene_linger_s": 4,
-    "scene_max_s": 45,
-    "voice_switch": true,
-    "handoff": false
-  },
   "display": {
     "look": "real",
     "mode": "single",

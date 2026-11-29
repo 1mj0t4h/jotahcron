@@ -5,8 +5,6 @@ import copy
 import io
 import json
 import re
-import shutil
-import tempfile
 import threading
 import time
 import wave
@@ -41,31 +39,11 @@ TEST_CAST = [
     {"id": "mateo", "name": "Mateo", "gender": "m", "aliases": ["matteo", "mateus", "mati", "matu", "matto", "matheo", "mattheo", "mateyo"],
      "voice": "auto:m", "pitch": -3, "speed": 1.0, "avatar": "auto", "tint": None},
 ]
-TRACK_CAST = {"A": "mateo", "B": "marina", "C": "bruno"}
-
-
-def _test_verticals() -> Path:
-    source = DEFAULT_PATH.parent / "vertical"
-    target = Path(tempfile.mkdtemp(prefix="verticals-"))
-    shutil.copytree(source, target, dirs_exist_ok=True)
-    for definition in target.glob("*/vertical.json"):
-        raw = json.loads(definition.read_text(encoding="utf-8"))
-        if isinstance(raw.get("data"), dict):
-            raw["data"].pop("more", None)
-        for key, track in (raw.get("tracks") or {}).items():
-            if key in TRACK_CAST:
-                track["persona"] = TRACK_CAST[key]
-        definition.write_text(json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
-    return target
-
-
-TEST_VERTICALS = _test_verticals()
 
 
 def cast_defaults() -> dict:
     defaults = json.loads(DEFAULT_PATH.read_text(encoding="utf-8"))
     defaults["personas"]["list"] += copy.deepcopy(TEST_CAST)
-    defaults["vertical"]["dir"] = str(TEST_VERTICALS)
     return defaults
 
 

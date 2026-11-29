@@ -17,7 +17,6 @@ export function createHud(root, { readInfo }) {
     const info = readInfo();
     set('renderer', info.renderer);
     set('fps', info.fps ? `${info.fps} · ${info.quality || ''}` : '—');
-    if (info.vertical !== undefined) set('vertical', info.vertical);
   }
 
   return {

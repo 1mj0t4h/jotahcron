@@ -33,7 +33,6 @@ from .phone import PhoneLink, RemoteGuard, is_remote, qr_data_uri
 from .viewer import VIEWER_SCOPE, ViewerLink
 from .session import Session, memory_event
 from .text import fold
-from .verticals import VerticalState
 from .voiceprint import VoiceGate, load_speaker_model
 
 log = logging.getLogger(__name__)
@@ -185,12 +184,6 @@ class Runtime:
                                load_model=(load_speaker_model if real else None) if speaker == "auto" else speaker)
         self.session._system_prompt = prompts.drawings_prompt(
             self.session._system_prompt, lambda: cfg.get("visuals.enabled", True) is not False)
-        self.verticals = VerticalState(cfg, names=lambda persona_id: self.session.personas.name_of(persona_id))
-        self.verticals.check()
-        self.session.verticals = self.verticals
-        self.session._system_prompt = prompts.vertical_prompt(
-            self.session._system_prompt,
-            lambda persona: self.verticals.prompt_block((persona or self.session.personas.active).id))
         self.web_dir = web_dir
         self.characters_dir = characters_dir
         self.warmup = warmup
@@ -389,7 +382,6 @@ class Runtime:
                 "person": self.session.person.to_dict(), **self.characters(),
                 "providers": self.providers_view(), "vision": self.vision_view(),
                 "phone": {"connected": self.hub.phone_connected()}, "voice": self.voice.view(),
-                "vertical": self.verticals.view(),
                 "config": {"audio": self.cfg.section("audio"), "display": self.cfg.section("display")}}
 
 
@@ -410,15 +402,6 @@ class Runtime:
     def display_message(self) -> dict:
         return {"type": "display", "config": self.cfg.section("display"), "calibrate": self.calibrating}
 
-
-    async def sync_vertical(self) -> bool:
-        message = self.verticals.check()
-        if message is None:
-            return False
-        await self.hub.broadcast(message)
-        if self.warmup and self.session._turn is None and self.providers["llm"].get("ok"):
-            self.session.schedule_prime(fresh=True)
-        return True
 
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
@@ -450,12 +433,6 @@ class ClearBody(BaseModel):
 
 class CalibrateBody(BaseModel):
     on: bool
-
-
-class FocusBody(BaseModel):
-    mode: str | None = None
-    lot: str | None = None
-    greet: bool = False
 
 
 class ActivateBody(BaseModel):
@@ -523,28 +500,8 @@ async def get_config(rt: Rt) -> dict:
     return rt.cfg.data
 
 
-def _check_vertical_patch(rt: Runtime, section: Any) -> None:
-    if not isinstance(section, dict):
-        raise HTTPException(400, "«vertical» tiene que ser un objeto.")
-    if "active" in section and not rt.verticals.is_known(section["active"]):
-        raise HTTPException(400, f"No conozco el modo «{section['active']}».")
-    for key in ("scenes", "voice_switch", "handoff"):
-        if key in section and not isinstance(section[key], bool):
-            raise HTTPException(400, f"«vertical.{key}» tiene que ser true o false.")
-    for key in ("scene_min_s", "scene_linger_s", "scene_max_s"):
-        value = section.get(key, 0)
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 600:
-            raise HTTPException(400, f"«vertical.{key}» tiene que ser un número de segundos entre 0 y 600.")
-    if "dir" in section and section["dir"] != rt.cfg.get("vertical.dir"):
-        raise HTTPException(400, "«vertical.dir» se cambia a mano en config.json y pide reiniciar.")
-
-
 @router.patch("/config")
 async def patch_config(rt: Rt, patch: dict = Body(...)) -> dict:
-    if "vertical" in patch:
-        _check_vertical_patch(rt, patch["vertical"])
-        if isinstance(patch["vertical"].get("active"), str):
-            patch["vertical"]["active"] = patch["vertical"]["active"].strip().lower()
     data = rt.cfg.patch(patch)
     if "personas" in patch:
         await rt.session.reload_personas()
@@ -562,8 +519,6 @@ async def patch_config(rt: Rt, patch: dict = Body(...)) -> dict:
         rt.spawn(rt.load_speech(reload))
     if "llm" in patch:
         rt.spawn(rt.apply_llm_change())
-    if "vertical" in patch:
-        await rt.sync_vertical()
     return data
 
 
@@ -768,30 +723,6 @@ async def list_avatars(rt: Rt) -> dict:
     return {"avatars": avatars}
 
 
-@router.get("/vertical")
-async def get_vertical(rt: Rt) -> dict:
-    await rt.sync_vertical()
-    return rt.verticals.view()
-
-
-@router.post("/vertical/focus")
-async def focus_vertical(rt: Rt, body: FocusBody) -> dict:
-    mode = (body.mode or "").strip().lower()
-    if mode:
-        if not rt.verticals.is_known(mode):
-            raise HTTPException(400, f"No conozco el modo «{mode}».")
-        if rt.verticals.active_id() != mode:
-            rt.cfg.patch({"vertical": {"active": mode}})
-    await rt.sync_vertical()
-    lot = (body.lot or "").strip()
-    if lot:
-        rt.verticals.notice(lot)
-    line = rt.verticals.lots_reply(lot or "mis lotes") if body.greet else None
-    if line:
-        await rt.session.say(line)
-    return {"mode": rt.verticals.active_id(), "lot": rt.verticals.focus(), "said": line}
-
-
 @router.get("/visuals")
 async def list_visuals(rt: Rt) -> dict:
     return {"enabled": rt.cfg.get("visuals.enabled", True) is not False,
@@ -917,7 +848,6 @@ async def websocket_endpoint(ws: WebSocket) -> None:
     phone = conn.remote and conn.role == "device"
     header: dict | None = None
     try:
-        await rt.sync_vertical()
         if not await rt.hub.send(conn, rt.hello()):
             return
         if phone:

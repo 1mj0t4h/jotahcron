@@ -363,27 +363,6 @@ def speakable(text: str) -> str:
     return text if any(ch.isalnum() for ch in text) else ""
 
 
-_DECIMAL_POINT = re.compile(r"(?<![\w.,])(\d+)\.(\d{1,2})(?!\d)(?![.,]\d)")
-_NUMBER_WORD = (r"(?:cero|un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince"
-                r"|dieci\w+|veinte|veinti\w+|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien|ciento"
-                r"|\w*cientos|quinientos|mil)")
-_SPOKEN_POINT = re.compile(rf"\b({_NUMBER_WORD}) punto (?={_NUMBER_WORD}\b)", re.I)
-_POINT_AT_END = re.compile(rf"\b(?!un[ao]?\b)({_NUMBER_WORD}) punto$", re.I)
-_POINT_AT_START = re.compile(rf"^punto (?={_NUMBER_WORD}\b)", re.I)
-_ENDS_IN_NUMBER = re.compile(rf"(?:\b{_NUMBER_WORD}|\d)$", re.I)
-_THOUSANDS = re.compile(r"(?<![\w.,])[1-9]\d{0,2}(?:\.\d{3})+(?!\w)(?!\.\d)")
-
-
-def decimal_comma(text: str, before: str = "") -> str:
-    text = _THOUSANDS.sub(lambda m: m.group(0).replace(".", ""), text)
-    text = _DECIMAL_POINT.sub(r"\1,\2", text)
-    text = _SPOKEN_POINT.sub(r"\1 coma ", text)
-    text = _POINT_AT_END.sub(r"\1 coma", text)
-    if _ENDS_IN_NUMBER.search(before.rstrip()) and _POINT_AT_START.match(text):
-        text = "coma" + text[len("punto"):]
-    return text
-
-
 EMOTIONS = ("neutral", "happy", "sad", "angry", "surprised", "relaxed")
 
 _EMOTION_CUES: dict[str, tuple[str, str]] = {

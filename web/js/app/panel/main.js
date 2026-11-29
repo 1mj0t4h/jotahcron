@@ -147,9 +147,8 @@ createTabs({
 });
 
 async function loadAll() {
-  const [config, status, voices, avatars, vertical] = await Promise.allSettled([
+  const [config, status, voices, avatars] = await Promise.allSettled([
     api('GET', '/api/config'), api('GET', '/api/status'), api('GET', '/api/voices'), api('GET', '/api/avatars'),
-    api('GET', '/api/vertical'),
   ]);
   if (config.status === 'fulfilled') {
     applyMemory(config.value.memory?.enabled === true);
@@ -168,7 +167,6 @@ async function loadAll() {
     settings.setAvatars(avatars.value.avatars || []);
     characters.setAvatars(avatars.value.avatars || []);
   }
-  if (vertical.status === 'fulfilled') settings.setVertical(vertical.value);
   try {
     await people.refresh();
   } catch (error) {
@@ -195,9 +193,7 @@ function handleMessage(msg) {
       setProviders(msg.providers);
       settings.setVision(msg.vision);
       voicePanel.set(msg.voice);
-      if (msg.vertical) settings.setVertical(msg.vertical);
       break;
-    case 'vertical': settings.setVertical(msg); break;
     case 'vision': settings.setVision(msg.vision); break;
     case 'voice': voicePanel.set(msg.voice); break;
     case 'voice_calibration': voicePanel.load(); break;

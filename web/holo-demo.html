@@ -27,7 +27,6 @@ const display = {};
 for (const key of ['look', 'mode', 'tint', 'framing', 'quality', 'avatar']) if (params.has(key)) display[key] = params.get(key);
 for (const key of ['brightness', 'shadows']) if (params.has(key)) display[key] = Number(params.get(key));
 if (params.has('rim')) display.effects = { rim: Number(params.get('rim')) };
-if (params.has('scene') && !params.has('avatar')) display.avatar = 'orb';
 
 window.holoErrors = [];
 const holo = await createHologram(document.getElementById('stage'), {
@@ -179,42 +178,6 @@ function togglePanel(on) {
 togglePanel(params.get('ui') === '1');
 window.addEventListener('keydown', (e) => { if (e.key === 'h' || e.key === 'H') togglePanel(!panel.classList.contains('on')); });
 setInterval(() => { const i = holo.info; status.textContent = `${i.avatar} · ${i.fps} fps · ${i.quality}`; }, 500);
-
-window.sceneLog = [];
-async function startScenes() {
-  const wanted = params.get('scene');
-  const message = await fetch(params.get('payload') || './js/holo/scenes/ejemplo.json', { cache: 'no-store' }).then((r) => r.json());
-  const current = message.current ?? message.vertical?.current;
-  const scenes = current?.scenes ?? [];
-  const persona = params.get('persona') || 'jota';
-  const show = async (spec) => {
-    const t0 = performance.now();
-    if (params.get('title') === '1') holo.setTitle(spec.title);
-    const ok = await holo.showScene({ id: spec.id, type: spec.type, spec, data: current?.data ?? {}, persona });
-    window.sceneLog.push({ id: spec.id, ok, ms: Math.round(performance.now() - t0) });
-    return ok;
-  };
-  const after = Number(params.get('sceneAfter') ?? 0.5) * 1000;
-  await new Promise((r) => setTimeout(r, after));
-  if (wanted === 'all') {
-    const every = Number(params.get('sceneEvery') ?? 8) * 1000;
-    let i = 0;
-    const next = () => { show(scenes[i++ % scenes.length]); };
-    next();
-    setInterval(next, every);
-  } else {
-    const spec = scenes.find((s) => s.id === wanted || s.type === wanted) ?? { id: wanted, type: wanted, title: wanted, track: 'C' };
-    await show(spec);
-  }
-  if (params.has('clearAfter')) setTimeout(() => holo.clearScene(), Number(params.get('clearAfter')) * 1000);
-}
-window.showDemoScene = async (id) => {
-  const message = await fetch(params.get('payload') || './js/holo/scenes/ejemplo.json', { cache: 'no-store' }).then((r) => r.json());
-  const current = message.current ?? message.vertical?.current;
-  const spec = current.scenes.find((s) => s.id === id) ?? { id, type: id, title: id, track: 'C' };
-  return holo.showScene({ id, type: spec.type, spec, data: current.data, persona: params.get('persona') || 'jota' });
-};
-if (params.has('scene')) startScenes().catch((error) => window.holoErrors.push(`scene: ${error.message}`));
 
 window.holoReady = true;
 </script>
