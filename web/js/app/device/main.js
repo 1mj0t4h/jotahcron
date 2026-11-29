@@ -772,21 +772,8 @@ async function onLook(msg) {
 
 document.addEventListener('visibilitychange', syncCamera);
 
-function applyBadge(msg) {
-  if (REMOTE) return;
-  const stage = document.getElementById('stage');
-  if (!msg.dock) {
-    stage.style.transform = '';
-    return;
-  }
-  stage.style.transformOrigin = `${msg.ox * 100}% ${msg.oy * 100}%`;
-  stage.style.transform = `translate(${(msg.x - msg.ox) * innerWidth}px, ${(msg.y - msg.oy) * innerHeight}px) `
-    + `scale(${msg.scale})`;
-}
-
 function handleMessage(msg, data) {
   switch (msg.type) {
-    case 'badge': applyBadge(msg); break;
     case 'hello':
       voiceCal.setVoice(msg.voice);
       applyAudioConfig(msg.config?.audio);

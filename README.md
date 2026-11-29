@@ -336,11 +336,10 @@ le cayó una manzana en la cabeza, justo cuando dice «manzana» aparece una man
 
 ## Usar el ordenador
 
-Jota se muestra como un badge: un círculo negro con la esfera dentro, centrado sobre lo que tengas detrás (el
-escritorio, una página), sin ventana cuadrada; fuera del círculo puedes hacer clic normalmente. Dile «abre la
-terminal», «abre Kali», «toma el control» o «muéstrame el escritorio»: el badge se va a la esquina inferior derecha, la
-pantalla se enmarca en verde (el puntero es el de siempre) y sigue escuchando. Desde ahí cada cosa que digas es una
-orden:
+Jota ocupa toda la pantalla mientras le hablas. Dile «abre la terminal», «abre Kali», «toma el control» o
+«muéstrame el escritorio» y se vuelve un badge pequeño (un círculo negro con la esfera dentro) en la esquina superior
+izquierda, siempre encima; la pantalla se enmarca en verde (el puntero es el de siempre) y sigue escuchando. Fuera del
+círculo puedes hacer clic normalmente. Desde ahí cada cosa que digas es una orden:
 
 - «abre el bloc de notas y escribe hola», «cambia a la calculadora», «haz clic en siete», «doble clic en la papelera»,
   «clic derecho en el escritorio», «presiona control más c», «dale enter», «baja», «sube», «minimiza», «maximiza»,
@@ -348,13 +347,13 @@ orden:
 - Sitios y redes al instante en tu navegador: «abre Google», «abre YouTube», «entra a Instagram», «abre mis
   historias», «abre los mensajes de Instagram», «abre WhatsApp», «abre mis chats», «abre Gmail», «pon TikTok»,
   «busca recetas de pizza», «busca gatos en YouTube». Esas páginas sí necesitan internet; Jota no.
-- Siempre queda encima de las demás ventanas. Si no lo ves, di «Jota» y vuelve al frente.
+- Si no ves a Jota, di «Jota» y vuelve al frente.
 - Las órdenes comunes se resuelven al instante (menos de un segundo) leyendo los botones de la pantalla con la
   accesibilidad de Windows; encuentra el botón aunque la app esté en inglés («siete» encuentra «Seven»). Para lo que no
   reconoce le pregunta al modelo local (unos segundos), y solo «¿qué hay en la pantalla?» usa una captura.
-- Para volver di «quiero hablar contigo», «vuelve» o «hablemos»: se quita el borde verde y el badge vuelve al centro.
-- Con `"desktop": {"badge": false}` Jota vuelve a ocupar toda la pantalla y se minimiza al controlar. `badge_size` y
-  `badge_center_y` ajustan el círculo central (fracción del alto) y `dock_size` el de la esquina (píxeles).
+- Para volver di «quiero hablar contigo», «vuelve» o «hablemos»: se quita el borde verde y Jota vuelve a pantalla completa.
+- Con `"desktop": {"badge": false}` Jota se minimiza al controlar en vez de quedar como badge. `dock_size` y
+  `dock_margin` ajustan el tamaño y la distancia a la esquina del badge (píxeles).
 - Antes de cerrar ventanas o de algo que borra, apaga, instala, envía, usa `sudo` o comandos parecidos, te dice qué va
   a hacer y pregunta «¿Lo hago?». Contesta «sí» o «no» (la pregunta caduca al minuto). Los comandos solo se escriben
   si hay una terminal delante, y nunca en la ventana de jotahcron.

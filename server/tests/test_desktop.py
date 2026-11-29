@@ -46,20 +46,11 @@ class FakeWin:
     def keys(self, combo):
         self.calls.append(("key", combo))
 
-    def badge(self, dock, look):
-        return [{"hwnd": 1, "cx": 50, "cy": 50, "size": 40, "width": 100, "height": 100, "scale": 0.5}]
-
-    def clip(self, hwnd, cx, cy, size):
-        self.calls.append("dock" if cx == 50 and size == 40 else "clip")
-
-    def unclip(self):
-        pass
+    def orb_image(self, look):
+        return None
 
     def focus_other(self):
         pass
-
-    def focus_jota(self):
-        self.calls.append("show")
 
 
 class FakeUIA:
@@ -72,7 +63,7 @@ class FakeUIA:
 
 
 class FakeOverlay:
-    def show(self):
+    def show(self, badge=None, at=None):
         pass
 
     def hide(self):
@@ -157,7 +148,7 @@ def test_flow_hides_acts_confirms_and_returns():
     d = desktop.Desktop(Cfg(), FakeLLM(), system=win, automation=FakeUIA(), overlay=FakeOverlay())
     assert not run(d, s, "hola")
     assert run(d, s, "abre kali")
-    assert win.calls[:2] == ["dock", ("click", 1126, 1050)]
+    assert win.calls[:2] == ["hide", ("click", 1126, 1050)]
     assert run(d, s, "haz clic en siete") and ("click", 10, 20) in win.calls
     assert run(d, s, "ejecuta el comando rm -r tmp")
     assert d.pending is not None and "¿Lo hago?" in s.said[-1]
