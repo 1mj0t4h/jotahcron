@@ -38,7 +38,7 @@
     "embed_model": "embeddinggemma",
     "chat_profile": "quality",
     "auto_min_gb": 0.5,
-    "auto_max_gb": 6.0,
+    "auto_max_gb": 7.0,
     "cloud_model": "",
     "prefer_cloud": false,
     "num_ctx": 4096,

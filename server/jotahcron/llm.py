@@ -175,7 +175,7 @@ class OllamaClient:
         local = [m for m in models if m.is_chat and not m.is_cloud]
         if not local:
             raise LLMError("No hay ningún modelo de chat local en Ollama. Ejecuta: ollama pull gemma4:e2b-it-q4_K_M")
-        lo, hi = float(llm.get("auto_min_gb", 0.5)), float(llm.get("auto_max_gb", 6.0))
+        lo, hi = float(llm.get("auto_min_gb", 0.5)), float(llm.get("auto_max_gb", 7.0))
         fitting = sorted([m for m in local if lo <= m.size_gb <= hi] or local, key=lambda m: m.size_bytes)
         profile = "quality" if role == "memory" else str(llm.get("chat_profile") or "fast")
         return fitting[0].name if profile == "fast" else fitting[-1].name

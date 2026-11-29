@@ -8,8 +8,8 @@ reconocimiento de voz, la voz y el análisis de los retratos son locales.
 ## Requisitos
 
 - Windows 10 u 11, Python 3.13 y Google Chrome (o Edge).
-- [Ollama](https://ollama.com/download) con dos modelos: `ollama pull gemma4:e2b-it-q4_K_M` (conversación y
-  memoria) y `ollama pull embeddinggemma` (búsqueda en documentos y recuerdos). Opcional, y lo más rápido:
+- [Ollama](https://ollama.com/download) con dos modelos: `ollama pull gemma4:e4b` (conversación y
+  memoria; `gemma4:e2b-it-q4_K_M` si tienes menos de 16 GB de RAM) y `ollama pull embeddinggemma` (búsqueda en documentos y recuerdos). Opcional, y lo más rápido:
   `ollama pull gemma3:1b` para el perfil «Rápido».
 - Unos 5 GB de disco para esos modelos y 0,8 GB para los de voz. En marcha ocupa unos 4 GB de RAM
   (medido: 1,1 GB el servidor con las voces y 2,4 GB los modelos en Ollama, más el navegador).
@@ -486,15 +486,16 @@ micrófono), y si la empiezas desde el panel, el panel se cierra para dejar ver 
 ## Cambiar modelo, voz o avatar
 
 **Modelo** (panel → Modelo). Con «Automático», el perfil elige: «Calidad» usa el modelo local más grande de
-hasta 6 GB y «Rápido» el más pequeño. Medido en este equipo, con una frase de 7 segundos dicha por voz:
+hasta 7 GB y «Rápido» el más pequeño. Medido en este equipo, con una frase de 7 segundos dicha por voz:
 
 | Modelo | Empieza a hablar (mediana) | Cómo responde |
 |---|---|---|
-| `gemma4:e2b-it-q4_K_M` (Calidad, por defecto) | 2,4 s | 2-3 frases, usa bien los recuerdos, dice «no lo sé» |
+| `gemma4:e4b` (Calidad, por defecto) | unos 4 s | entiende mejor lo que pides y razona mejor; 6,6 GB |
+| `gemma4:e2b-it-q4_K_M` | 2,4 s | 2-3 frases, usa bien los recuerdos, dice «no lo sé» |
 | `gemma3:1b` (Rápido) | 2,2 s | 4-6 frases, inventa datos (le puso otro nombre a la gata) |
 | `gemma3:4b` (elegido a mano) | 3,3 s, y 6 s o más en el turno en que te presentas | buen español, 4-6 frases |
 
-Si instalas otro modelo de menos de 6 GB, «Automático» puede pasar a usarlo; para fijar uno, elígelo en la lista.
+Si instalas otro modelo de menos de 7 GB, «Automático» puede pasar a usarlo; para fijar uno, elígelo en la lista.
 
 **Voz** (panel → Personajes, en la tarjeta de cada uno). «Automática (femenina)» usa Claude (México) y
 «Automática (masculina)» usa Sharvard masculina (España); `setup.ps1` instala las dos. También vienen Sharvard

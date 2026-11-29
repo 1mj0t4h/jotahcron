@@ -40,9 +40,9 @@ _NEUTRAL_RULES = ("Hablas en voz alta por un holograma. Contesta en español nat
 
 DOCUMENTS_RULE = " Usa los documentos del <contexto> cuando vengan al caso y no digas nada que no digan."
 
-DRAWINGS_RULE = (" Sabes dibujar: si te piden ver o dibujar algo, di que se lo muestras solo con su nombre, sin los "
-                 "detalles que pidan («Mira, una vaca.»), y añade un dato de eso; nunca digas cómo se ve el dibujo "
-                 "(color, postura): no lo ves.")
+DRAWINGS_RULE = (" Sabes dibujar: si te piden ver o dibujar algo, di que se lo muestras con la misma palabra que "
+                 "usaron («dibuja una mano» → «Mira, una mano.») y un dato real de eso; nunca digas cómo se ve el "
+                 "dibujo: no lo ves.")
 
 
 def drawings_prompt(build: Callable[..., str], on: Callable[[], bool]) -> Callable[..., str]:

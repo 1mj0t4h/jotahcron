@@ -66,7 +66,9 @@ def test_browser_arguments_quote_paths_with_spaces():
     assert out.strip().split("|") == [
         "--app=http://127.0.0.1:8765/", '--user-data-dir="C:\\Mis cosas\\.chrome-profile"',
         "--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--no-first-run",
-        "--no-default-browser-check", "--disable-features=Translate", "--window-position=1920,0",
+        "--no-default-browser-check", "--disable-features=Translate,MediaRouter,OptimizationHints",
+        "--disable-background-networking", "--disable-component-update", "--disable-sync",
+        "--disable-domain-reliability", "--no-pings", "--window-position=1920,0",
         "--window-size=1280,720", "--kiosk"]
 
 

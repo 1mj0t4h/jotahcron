@@ -59,7 +59,7 @@ function Show-OllamaStatus {
     Write-Host 'Modelos de Ollama:'
     foreach ($model in $models) { Write-Host ('  {0,-36} {1,6:N1} GB' -f $model.name, ($model.size / 1e9)) }
 
-    $recommended = 'gemma4:e2b-it-q4_K_M'
+    $recommended = 'gemma4:e4b'
     $chat = @($models | Where-Object { $_.name -notmatch 'embed' -and $_.name -notmatch 'cloud' })
     if ($chat.Count -eq 0) {
         Write-Host 'No hay ningún modelo de chat local. Descarga uno con:' -ForegroundColor Yellow
