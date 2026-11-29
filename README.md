@@ -33,6 +33,10 @@ ya está todo). El análisis facial también se instala o comprueba por separado
 Doble clic en `start.cmd`. Arranca Ollama si hace falta, el servidor en `http://127.0.0.1:8765` y el holograma en
 Chrome a pantalla completa. En este equipo el holograma aparece a los 12 segundos y las voces están listas a los 17.
 
+Para arrancarlo desde cualquier terminal escribiendo `jotahcron`, ejecuta una vez `install-command.ps1` (añade
+`bin` al PATH del usuario) y abre una terminal nueva. Acepta las mismas opciones que `start.cmd`. Todo funciona sin
+internet: Ollama local, voces y modelos en `models` y librerías web en `webendor`.
+
 - El holograma ocupa siempre una pantalla entera, sin botones ni barras: la segunda pantalla (proyector, monitor)
   si la hay y, si no, la del portátil. Se maneja con teclas (ver «Atajos de teclado»), y el panel se abre encima
   con `S`. Para ir a otra ventana usa `Alt+Tab`; `Alt+F4` cierra el holograma.

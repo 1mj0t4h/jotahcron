@@ -176,7 +176,12 @@ function Get-HologramArguments {
         '--use-fake-ui-for-media-stream',
         '--no-first-run',
         '--no-default-browser-check',
-        '--disable-features=Translate',
+        '--disable-features=Translate,MediaRouter,OptimizationHints',
+        '--disable-background-networking',
+        '--disable-component-update',
+        '--disable-sync',
+        '--disable-domain-reliability',
+        '--no-pings',
         ('--window-position={0},{1}' -f $Placement.X, $Placement.Y),
         ('--window-size={0},{1}' -f $Placement.Width, $Placement.Height)
     )
