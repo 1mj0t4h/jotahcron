@@ -251,19 +251,12 @@ trazabilidad, rentabilidad), un carácter, sentimientos hacia ti y despedidas, y
 su rol, quién es, su temperamento y su sensibilidad (vacíos, para escribirlos), y `"personas": {"trio": true,
 "start_mode": "trio"}` vuelve a mostrar a varios juntos con su debate. Las dos cosas hacen que conteste más tarde.
 
-## Cambiar la voz y el idioma
+## Cambiar la voz
 
-Se lo pides hablando y cambia al instante, sin pasar por el modelo:
-
-- **Voz:** «habla como mujer», «háblame como una chica», «pon voz femenina», «habla como hombre», «usa una voz de
-  hombre». «Vuelve a tu voz normal» devuelve la de siempre.
-- **Idioma:** «habla en inglés» (o «speak English»), «habla en portugués» (o «fala português»), «habla en español».
-  Por defecto habla en español. Se puede pedir junto: «habla en inglés y como mujer».
-
-Las voces son locales: en inglés, Amy (mujer) y Ryan (hombre); en portugués de Brasil, Dii (mujer) y Faber (hombre);
-`setup.ps1` las instala (unos 270 MB). No cambia lo rápido que contesta: las instrucciones del modelo no cambian, solo
-se le pide el idioma en cada mensaje. La primera frase con una voz nueva tarda unos segundos más mientras se carga.
-Al cerrar jotahcron vuelve a la voz y el idioma de siempre.
+Por ahora Jota solo habla y entiende español; si le pides otro idioma te dice que solo habla español. La voz se cambia
+hablando, al instante y sin pasar por el modelo: «habla como mujer», «háblame como una chica», «pon voz femenina»,
+«habla como hombre», «usa una voz de hombre». «Vuelve a tu voz normal» devuelve la de siempre. La primera frase con
+una voz nueva tarda unos segundos más mientras se carga. Al cerrar jotahcron vuelve a la voz de siempre.
 
 ## Interrumpir
 
@@ -357,7 +350,7 @@ orden:
   «busca recetas de pizza», «busca gatos en YouTube». Esas páginas sí necesitan internet; Jota no.
 - Siempre queda encima de las demás ventanas. Si no lo ves, di «Jota» y vuelve al frente.
 - Las órdenes comunes se resuelven al instante (menos de un segundo) leyendo los botones de la pantalla con la
-  accesibilidad de Windows; entiende nombres en español, inglés o portugués («siete», «Seven», «Sete»). Para lo que no
+  accesibilidad de Windows; encuentra el botón aunque la app esté en inglés («siete» encuentra «Seven»). Para lo que no
   reconoce le pregunta al modelo local (unos segundos), y solo «¿qué hay en la pantalla?» usa una captura.
 - Para volver di «quiero hablar contigo», «vuelve» o «hablemos»: se quita el borde verde y el badge vuelve al centro.
 - Con `"desktop": {"badge": false}` Jota vuelve a ocupar toda la pantalla y se minimiza al controlar. `badge_size` y

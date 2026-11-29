@@ -50,12 +50,12 @@ async def test_a_spoken_request_switches_at_once_without_the_model_and_keeps_the
     assert llm.calls == [] and rig._persona("jota").voice == "es-f" and rig._persona("jota").pitch == 0
     system = rig._system_prompt(rig._persona("jota"))
     await rig.on_text("speak english", "panel")
-    await until(lambda: rig.style_language == "en" and rig._turn is None)
-    assert rig._persona("jota").voice == "en-f" and rig._stt_language() == "en"
-    await rig.on_text("what is the weather like?", "panel")
+    await until(lambda: rig._turn is None)
+    assert rig.style_language == "es" and rig._persona("jota").voice == "es-f" and rig._stt_language() == "es"
+    await rig.on_text("¿qué tiempo hace?", "panel")
     await until(lambda: llm.calls and rig._turn is None)
     messages = llm.calls[-1]
-    assert messages[0]["content"] == system and messages[-1]["content"].endswith("(Answer in English.)")
+    assert messages[0]["content"] == system and "(Answer in English.)" not in messages[-1]["content"]
     await rig.on_text("vuelve a tu voz normal y habla en español", "panel")
     await until(lambda: rig.style_language == "es" and rig.style_gender is None and rig._turn is None)
     assert rig._persona("jota") == jota

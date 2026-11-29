@@ -2103,7 +2103,10 @@ class Session:
         if request is None:
             return False
         turn.text_handled = True
-        language = request.language or self.style_language
+        if request.language not in (None, "es"):
+            await self._speak_lines(turn, speech_style.ONLY_SPANISH, logged=False)
+            return True
+        language = "es"
         gender = request.gender if request.gender is not None else (None if request.reset_voice else self.style_gender)
         wanted = gender or self._voice_gender(self.personas.get(turn.persona_id) or self.personas.active)
         if (gender is not None or language != "es") and self._style_voice(language, wanted) is None:

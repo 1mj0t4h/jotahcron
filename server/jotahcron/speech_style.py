@@ -5,7 +5,8 @@ from dataclasses import dataclass
 
 from .text import fold
 
-LANGUAGES = ("es", "en", "pt")
+LANGUAGES = ("es",)
+ONLY_SPANISH = "Por ahora solo hablo español."
 
 _FEMALE = r"(?:una? )?(?:mujer|chica|nena|senora|muchacha|dama|femenin[ao]|woman|female|girl|mulher|menina|feminin[ao])"
 _MALE = r"(?:un )?(?:hombre|chico|varon|senor|muchacho|masculin[ao]|man|male|guy|homem|menino|masculin[ao])"
